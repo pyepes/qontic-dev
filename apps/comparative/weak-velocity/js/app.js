@@ -4,9 +4,9 @@ import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountCoordinateTools, mountDistanceScale } from '../../../../shared/qontic-overlays.js?v=6';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticLevels } from '../../../../shared/qontic-levels.js?v=1';
-import { APP_RELEASE } from './release.js?v=0.13.0';
-import * as M from './weak-model.js?v=0.13.0';
-import { mountWeakQuiz } from './quiz.js?v=0.13.0';
+import { APP_RELEASE } from './release.js?v=0.13.1';
+import * as M from './weak-model.js?v=0.13.1';
+import { mountWeakQuiz } from './quiz.js?v=0.13.1';
 import { maximumCoreSafeSeparation, sourceTransverse } from '../../double-slit-analytical/js/source-packet-model.js?cache=20261101';
 
 mountQonticShell({
@@ -723,10 +723,14 @@ function text(s, x, y, { color, size = 12, align = 'left', base = 'alphabetic', 
 function backedText(P, s, x, y, opts = {}) {
   const size = opts.size || 12;
   ctx.font = `${opts.weight || 400} ${size}px Inter, Arial, sans-serif`;
-  const w = ctx.measureText(s).width, x0 = opts.align === 'right' ? x - w : opts.align === 'center' ? x - w / 2 : x;
+  // Keep the label inside the canvas: use the short form if given, then shift left.
+  const tf = ctx.getTransform(), cw = tf.a ? (ctx.canvas.width - tf.e) / tf.a : Infinity, at = (t) => { const w = ctx.measureText(t).width; return [w, opts.align === 'right' ? x - w : opts.align === 'center' ? x - w / 2 : x]; };
+  let [w, x0] = at(s);
+  if (opts.short && x0 + w + 12 > cw) { s = opts.short; [w, x0] = at(s); }
+  if (x0 + w + 12 > cw) x0 = Math.max(4, cw - w - 12);
   ctx.fillStyle = P.light ? 'rgba(251,253,254,0.85)' : 'rgba(7,19,29,0.78)';
   ctx.fillRect(x0 - 3, y - size, w + 6, size + 5);
-  text(s, x, y, opts);
+  text(s, x0, y, { ...opts, align: 'left' });
 }
 
 // ---------------------------------------------------------------- drag the geometry on the drawing
@@ -1008,7 +1012,7 @@ function drawWave(P, X, Yp, xa, xb) {
 
 let drawStretch = 1;
 // Shown when the two scales differ by more than 10%: the arrows' drawn angles are then not their slopes.
-const stretchNote = () => (Math.abs(drawStretch - 1) > 0.1 ? ` · drawing stretched ×${Math.max(drawStretch, 1 / drawStretch).toFixed(1)} ${drawStretch > 1 ? 'across' : 'along'} the beam (slopes in the numbers are true)` : '');   // vertical / horizontal scale of the drawing (1 = true angles)
+const stretchNote = (short = false) => (Math.abs(drawStretch - 1) > 0.1 ? ` · drawing stretched ×${Math.max(drawStretch, 1 / drawStretch).toFixed(1)} ${drawStretch > 1 ? 'across' : 'along'} the beam${short ? '' : ' (slopes in the numbers are true)'}` : '');   // vertical / horizontal scale of the drawing (1 = true angles)
 function drawApparatus(P, fullBox) {
   const D = p.screen - p.wall;
   let box = fullBox;
@@ -1309,7 +1313,7 @@ function drawApparatus(P, fullBox) {
   ctx.restore();
   appMap = { X, Yp, box, x0, x1, Yh: YH };
   drawGrips(P);
-  backedText(P, `${state.stage === 'one' ? 'One run' : state.stage === 'many' ? 'Many runs' : 'Field map'} · σₚ ${state.sw} nm · gap ${state.gap} nm${instant() ? ` · instants, σₓ ${state.packet} nm` : ''}${map ? ` · pair ${Math.min(map.index + 1, N_PLANES)}/${N_PLANES}` : ''}${stretchNote()}`, X(p.wall) + 10, keyTop - 8, {color: P.muted, size: 10});
+  backedText(P, `${state.stage === 'one' ? 'One run' : state.stage === 'many' ? 'Many runs' : 'Field map'} · σₚ ${state.sw} nm · gap ${state.gap} nm${instant() ? ` · instants, σₓ ${state.packet} nm` : ''}${map ? ` · pair ${Math.min(map.index + 1, N_PLANES)}/${N_PLANES}` : ''}${stretchNote()}`, X(p.wall) + 10, keyTop - 8, {color: P.muted, size: 10, short: `${state.stage === 'one' ? 'One run' : state.stage === 'many' ? 'Many runs' : 'Field map'} · σₚ ${state.sw} nm · gap ${state.gap} nm${instant() ? ` · instants, σₓ ${state.packet} nm` : ''}${map ? ` · pair ${Math.min(map.index + 1, N_PLANES)}/${N_PLANES}` : ''}${stretchNote(true)}`});
   return { X, Yp };
 }
 

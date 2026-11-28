@@ -1,5 +1,19 @@
 # Weak Velocity in the Double Slit — changelog
 
+## 0.13.1 — 2026-11-28
+Five-student check of the new parts of 0.13.0 (quiz, rewritten text), fixes:
+- Quiz sketches: the beam fanned out from the wall between the slits, which contradicted question 4. Now two beams, one from each slit, with fringes only where they overlap, and the flow lines start in the slits and bend (all five noticed at least one form of this).
+- Q4: the feedback now says why the arrow points inward (the strip lies in the lower half of the upper slit's beam, which spreads downward; that beam alone gives −0.16, interference doubles it to −0.34; checked numerically); a dotted centre line; "the simulation agrees with the prediction" instead of "the measurement says otherwise".
+- Q3: "spread over several hundred nanometres (σₚ = 200 nm)" instead of "about 500 nm"; "the 40–60 nm strip" instead of "a strip next to the centre".
+- Q5: plainer feedback, no reference to a blue curve; its simulation view opens with the flow lines on.
+- Q6: no "Yes. No."; the sketch no longer gives the answer; one sentence on pilot-wave (an unmeasured particle crosses every plane, but none was measured at every plane).
+- Q7: "within about 10 nm"; "up to a small pointer bias"; the weak "branches" option replaced by "each particle had the measured velocity at each plane", answered in the feedback.
+- Q1, Q4: particle language made neutral ("the mean pointer reading of the runs detected in this strip").
+- Quiz intro: one-line glossary (weak plane, strong plane, strip, arrow).
+- Instructor notes: an error of 0.01 needs about 12 million runs in total, not 5 million (1.3% of runs land in the 40–60 nm strip); run counts per level stated plainly, the unverified "40 s" dropped; "agreement with the j/|ψ|² flow lines" instead of "pilot-wave trajectories".
+- Physics: "approaches j/|ψ|²" not "equals"; "(or instant)" removed; Δτ defined; the version-history sentence in the times section replaced; "each pair measured with fresh particles" in Three stages.
+- Canvas labels stay inside the drawing (the off-scale readings note and the stage caption were cut off at 1280 px).
+
 ## 0.13.0 — 2026-11-28
 - Windows method removed (Pablo's decision: it remained the hard part for students, 2–3/5 for clarity, and Planes carries the argument). Gone: the Method switch, the three Windows stages (wone, window, wmap), window controls, Results rows and setup box, touch window handling, the Windows text in Physics, Rationale and instructor notes, and the window functions in weak-model.js with their three tests (21 tests pass). The code is in git history (0.12.2, f40310b).
 - Old links (method=windows, stage=wone|window|wmap, winl, winw…) open the same stage with planes and say so.
