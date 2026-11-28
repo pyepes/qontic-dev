@@ -5,7 +5,7 @@
 // a velocity, post-selection on the wrong measurement, a sharp pointer as better,
 // a map as the path of one particle, agreement with j/|ψ|² as a test of an
 // interpretation.
-import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=12';
+import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
 
 const light = () => document.body.classList.contains('qontic-light');
 

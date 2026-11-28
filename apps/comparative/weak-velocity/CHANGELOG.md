@@ -12,6 +12,7 @@ Five-student check of the new parts of 0.13.0 (quiz, rewritten text), fixes:
 - Quiz intro: one-line glossary (weak plane, strong plane, strip, arrow).
 - Instructor notes: an error of 0.01 needs about 12 million runs in total, not 5 million (1.3% of runs land in the 40–60 nm strip); run counts per level stated plainly, the unverified "40 s" dropped; "agreement with the j/|ψ|² flow lines" instead of "pilot-wave trajectories".
 - Physics: "approaches j/|ψ|²" not "equals"; "(or instant)" removed; Δτ defined; the version-history sentence in the times section replaced; "each pair measured with fresh particles" in Three stages.
+- Shared quiz (all apps with a quiz): on a phone the question now comes before the picture, so it is on the first screen; after Next question the page scrolls back to the new question; tapped answers no longer keep a hover look that made the next question's button seem selected. Checked on an iPhone viewport in Weak Velocity, N-Slits, Recoiling Slit, Hydrogen and Stern–Gerlach.
 - Canvas labels stay inside the drawing (the off-scale readings note and the stage caption were cut off at 1280 px).
 
 ## 0.13.0 — 2026-11-28
