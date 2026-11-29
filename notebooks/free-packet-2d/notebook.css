@@ -1,0 +1,14 @@
+/* Comparison videos of the free-particle notebook (dark in both themes, like the applets). */
+.qontic-notebook .video-card { margin: 8px 18px 14px; overflow: hidden; border: 1px solid #12263a; border-radius: 12px; background: #07101f; box-shadow: var(--qn-shadow); }
+.qontic-notebook .video-window { position: relative; background: #050b15; }
+.qontic-notebook .comparison-video { display: block; width: 100%; height: 650px; object-fit: contain; cursor: pointer; }
+.qontic-notebook .comparison-video.is-double-height { height: 1300px; }
+.qontic-notebook .comparison-video:focus-visible { outline: 3px solid var(--qn-accent); outline-offset: -3px; }
+.qontic-notebook .video-controls { position: absolute; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: auto auto minmax(6rem, 1fr); gap: .45rem .65rem; align-items: center; padding: .6rem .75rem .7rem; background: linear-gradient(180deg, rgba(5, 11, 21, .25), rgba(5, 11, 21, .95)); color: #f8fbff; }
+.qontic-notebook .video-seek { grid-column: 1 / -1; width: 100%; accent-color: #55c7e7; cursor: pointer; }
+.qontic-notebook .video-control-button { min-width: 74px; min-height: 34px; padding: .35rem .6rem; border: 1px solid rgba(217, 230, 248, .7); border-radius: 4px; background: rgba(6, 18, 37, .78); color: #f8fbff; cursor: pointer; font: 700 .86rem/1 var(--qn-font); }
+.qontic-notebook .video-control-button:hover, .qontic-notebook .video-control-button:focus-visible { border-color: #fff; background: rgba(0, 85, 170, .86); outline: none; }
+.qontic-notebook .video-time { justify-self: end; color: #d9e6f8; font-size: .86rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qontic-notebook .video-card figcaption { display: grid; gap: .2rem; padding: .75rem .85rem .85rem; border-top: 1px solid var(--qn-line); background: var(--qn-card2); color: var(--qn-muted); font-size: 14px; line-height: 1.45; }
+.qontic-notebook .video-card strong { color: var(--qn-head); }
+@media (max-width: 860px) { .qontic-notebook .comparison-video { height: 560px; } .qontic-notebook .comparison-video.is-double-height { height: 1120px; } }

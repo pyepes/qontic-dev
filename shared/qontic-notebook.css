@@ -204,6 +204,17 @@ body.qontic-notebook main.shell { max-width: 1280px; margin: 0 auto; padding: 0 
   .qontic-notebook .applet-shell { margin-inline: 10px; }
 }
 
+/* Applet notebooks: poster behind the play button, two-column theory, equation labels, and
+   sections without a demonstration (theory, discussion) offered in Full only. */
+.qontic-notebook .applet-stage { background-position: center; background-size: cover; background-repeat: no-repeat; }
+.qontic-notebook .theory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 28px; }
+.qontic-notebook .theory-grid > div { min-width: 0; }
+.qontic-notebook .eq-label { display: block; margin-bottom: 4px; color: var(--qn-head); font: 700 13.5px var(--qn-font); }
+.qontic-notebook .section > h3 { margin: 14px 18px 4px; color: var(--qn-head); font-size: 16px; }
+.qontic-notebook .qn-intro p { max-width: 920px; }
+.qontic-notebook .qn-depth-note { margin: 18px 0 0; color: var(--qn-muted); font-size: 13.5px; }
+@media (max-width: 860px) { .qontic-notebook .theory-grid { grid-template-columns: 1fr; } }
+
 /* Reading depth: Brief shows .qn-brief and hides .qn-full; Full the reverse. */
 body.qontic-notebook.qn-depth-brief .qn-full,
 body.qontic-notebook.qn-depth-full .qn-brief { display: none !important; }
