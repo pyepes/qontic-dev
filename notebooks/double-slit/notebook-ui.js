@@ -1,4 +1,5 @@
-import { mountQonticNotebook } from '../../shared/qontic-notebook.js?v=1.2';
+import { mountQonticNotebook } from '../../shared/qontic-notebook.js?v=1.6';
+import { NOTEBOOKS } from '../sequence.js?v=1';
 
 // Use the shared notebook shell for navigation, reading depth and quizzes.
 mountQonticNotebook({
@@ -7,6 +8,7 @@ mountQonticNotebook({
   version: 'Double-slit notebook',
   purpose: 'Build the double-slit pattern from single electrons, amplitudes and which-slit records, and compare the Orthodox, Pilot Wave and Many Worlds views of the same experiment; optional: the full equation with N-Slits.',
   depth: 'brief',
+  sequence: NOTEBOOKS,
   compactHeader: true,
   homeHref: '../../index.html',
 });

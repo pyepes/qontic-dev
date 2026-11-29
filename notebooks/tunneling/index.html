@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tunneling — Q-Ontic Lab</title>
+<title>Tunneling: Step by Step — Q-Ontic Lab</title>
 <meta name="description" content="An interactive notebook about quantum tunneling, reflected and transmitted wave packets, and Bohmian trajectories.">
 <script src="../simulation-speed-host.js" type="module"></script>
 <script>
@@ -16,10 +16,10 @@
     };
   </script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-<link rel="stylesheet" href="../../shared/qontic-shell.css?v=3.7"><link rel="stylesheet" href="../../shared/qontic-notebook.css?v=1.5"><link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
+<link rel="stylesheet" href="../../shared/qontic-shell.css?v=3.7"><link rel="stylesheet" href="../../shared/qontic-notebook.css?v=1.6"><link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
 </head>
 <body class="qontic-notebook">
-<main class="shell qn-narrow"><header><div><p class="eyebrow">Q-Ontic notebook</p><h1>Tunneling</h1></div></header><div class="qn-intro"><p class="lead">Follow a wave packet and its Bohmian trajectories as they meet a finite potential barrier.</p></div><section class="section" data-nav-label="Above-barrier transmission" id="transmission"><div class="section-head"><h2>Above-barrier transmission</h2></div><div class="prose"><p>
+<main class="shell qn-narrow"><header><div><p class="eyebrow">Q-Ontic notebook</p><h1>Tunneling: Step by Step</h1></div></header><div class="qn-intro"><div class="qn-intro-text"><p class="lead">Follow a wave packet and its Bohmian trajectories as they meet a finite potential barrier.</p></div><figure class="qn-hero"><img src="transmissionPoster.png" alt="A quantum wave packet and Bohmian trajectories interacting with a potential barrier"></figure></div><section class="section" data-nav-label="Above-barrier transmission" id="transmission"><div class="section-head"><h2>Above-barrier transmission</h2></div><div class="prose"><p>
         Begin with an incoming packet whose mean kinetic energy exceeds the barrier height.
         The barrier still distorts the wave and can produce partial reflection, but transmission
         is not classically forbidden.
@@ -124,13 +124,15 @@
 </div>
 </div></div></section><section class="section" data-nav-label="Full Applet" id="full-applet"><div class="section-head"><h2>Full Applet</h2></div><div class="prose"><p>Open the original-scale simulation with its complete controls in a separate browser tab.</p></div><div class="applet-actions"><a class="primary-button" href="full-applet.html" rel="noopener" target="_blank">Open Full Applet</a></div></section></main>
 <script type="module">
-import { mountQonticNotebook } from '../../shared/qontic-notebook.js?v=1.3';
+import { mountQonticNotebook } from '../../shared/qontic-notebook.js?v=1.6';
+import { NOTEBOOKS } from '../sequence.js?v=1';
 mountQonticNotebook({
-  title: "Tunneling",
+  title: "Tunneling: Step by Step",
   eyebrow: 'Q-Ontic notebook',
-  version: "Tunneling notebook 2.0",
+  version: "Tunneling: Step by Step · notebook 2.1",
   purpose: "A wave packet meeting a potential barrier, with pilot-wave trajectories.",
   depth: 'full',
+  sequence: NOTEBOOKS,
   compactHeader: true,
   homeHref: '../../index.html',
 });

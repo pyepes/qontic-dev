@@ -46,7 +46,7 @@ const params = {
   showPhase: 1,
 
   showParticles: 1,
-  dotSize: 16.0,
+  dotSize: 7.0,
   dotSigma: 0.28,
   dotGain: 1.,
 
@@ -75,7 +75,7 @@ const embeddedBasePreset = {
   spinSign: 1,
   showPhase: 1,
   showParticles: 1,
-  dotSize: 16.0,
+  dotSize: 7.0,
   dotGain: 1.0,
   showTrail: 1,
   trailHalfLife: 30.0,

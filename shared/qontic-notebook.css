@@ -220,6 +220,23 @@ body.qontic-notebook main.shell { max-width: 1280px; margin: 0 auto; padding: 0 
 .qontic-notebook main.shell.qn-narrow { max-width: 1194px; }
 .qontic-notebook .prose:has(> .theory-grid) { max-width: none; }
 
+/* Intro picture (optional) and the previous / next notebook links. */
+.qontic-notebook .qn-intro:has(> .qn-hero) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 360px); gap: 18px; align-items: center; }
+.qontic-notebook .qn-hero { margin: 0; overflow: hidden; border: 1px solid #12263a; border-radius: 10px; background: #000; }
+.qontic-notebook .qn-hero img { display: block; width: 100%; aspect-ratio: 1100 / 650; object-fit: cover; }
+.qontic-notebook .qn-pager { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; margin-top: 18px; }
+.qontic-notebook .qn-pager a { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 10px 14px; border: 1px solid var(--qn-line); border-radius: 12px; background: var(--qn-card); color: var(--qn-head); font-weight: 650; text-decoration: none; }
+.qontic-notebook .qn-pager a:hover { border-color: var(--qn-accent); }
+.qontic-notebook .qn-pager a small { color: var(--qn-muted); font-weight: 500; font-size: 12.5px; }
+.qontic-notebook .qn-pager .prev { grid-column: 1; }
+.qontic-notebook .qn-pager .all { grid-column: 2; color: var(--qn-accent); font-weight: 600; font-size: 13.5px; text-align: center; }
+.qontic-notebook .qn-pager .next { grid-column: 3; text-align: right; }
+@media (max-width: 700px) {
+  .qontic-notebook .qn-intro:has(> .qn-hero) { grid-template-columns: 1fr; }
+  .qontic-notebook .qn-pager { grid-template-columns: 1fr; }
+  .qontic-notebook .qn-pager .prev, .qontic-notebook .qn-pager .all, .qontic-notebook .qn-pager .next { grid-column: 1; text-align: left; }
+}
+
 /* Reading depth: Brief shows .qn-brief and hides .qn-full; Full the reverse. */
 body.qontic-notebook.qn-depth-brief .qn-full,
 body.qontic-notebook.qn-depth-full .qn-brief { display: none !important; }

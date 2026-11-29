@@ -180,6 +180,31 @@ export function mountQonticNotebook(options = {}) {
   try { depth = localStorage.getItem(DEPTH_KEY); } catch (_) { /* storage unavailable */ }
   applyDepth(depth || settings.depth || 'brief');
   applyTheme(document.documentElement.classList.contains('qontic-light') ? 'light' : 'dark');
+  // Optional "Previous / Next notebook" links: sequence = [{ slug, title }] in reading order;
+  // the current notebook is found from its folder name.
+  if (shell && Array.isArray(settings.sequence) && !shell.querySelector(':scope > .qn-pager')) {
+    const parts = location.pathname.split('/').filter(Boolean);
+    const here = parts[parts.length - 1] === 'index.html' ? parts[parts.length - 2] : parts[parts.length - 1];
+    const at = settings.sequence.findIndex((n) => n.slug === here);
+    if (at >= 0) {
+      const pager = document.createElement('nav');
+      pager.className = 'qn-pager';
+      pager.setAttribute('aria-label', 'Other notebooks');
+      const link = (entry, label, cls) => {
+        const a = document.createElement('a');
+        a.className = cls; a.href = `../${entry.slug}/`;
+        a.innerHTML = `<small>${label}</small><span></span>`;
+        a.querySelector('span').textContent = entry.title;
+        return a;
+      };
+      if (at > 0) pager.append(link(settings.sequence[at - 1], '← Previous notebook', 'prev'));
+      const all = document.createElement('a');
+      all.className = 'all'; all.href = `${settings.homeHref || '../../index.html'}?tab=notebooks`; all.textContent = 'All notebooks';
+      pager.append(all);
+      if (at < settings.sequence.length - 1) pager.append(link(settings.sequence[at + 1], 'Next notebook →', 'next'));
+      shell.append(pager);
+    }
+  }
   wireQuizzes(document);
   wireApplets(document);
   return { wireQuizzes: () => wireQuizzes(document), setTheme: (t) => { applyTheme(t); } };
