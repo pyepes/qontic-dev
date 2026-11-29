@@ -2,7 +2,7 @@ import { mountQonticNotebook } from '../../shared/qontic-notebook.js?v=1.2';
 
 // Use the shared notebook shell for navigation, reading depth and quizzes.
 mountQonticNotebook({
-  title: 'Double Slit — Notebook',
+  title: 'Double Slit',
   eyebrow: 'Q-Ontic notebook',
   version: 'Double-slit notebook',
   purpose: 'Build the double-slit pattern from single electrons, amplitudes and which-slit records, and compare the Orthodox, Pilot Wave and Many Worlds views of the same experiment; optional: the full equation with N-Slits.',
