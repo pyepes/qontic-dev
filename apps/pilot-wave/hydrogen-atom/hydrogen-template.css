@@ -123,6 +123,7 @@ body[data-view="physics"] :is(.qontic-media-toolbar, .qontic-media-menu-toggle) 
 #physics a { color: var(--accent, #4fd1e8); text-decoration: underline; }
 .display-settings { display: grid; gap: 6px; }
 .reading-label { margin-bottom: 4px; }
+.level-note { margin: 0 0 8px; }
 .predict-in-stage { padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-panel); }
 .hydrogen-stage-actions .qontic-app-toggle { display: inline-flex; align-items: center; justify-content: center; }
 @media (max-width: 600px) {

@@ -1,5 +1,15 @@
 # Hydrogen Atom — changelog
 
+## 1.2.22 · 2026-11-29
+Levels, from the ten-student review (approved by Pablo).
+- One line above the level switch says what each level adds.
+- The two views are shown as two buttons labelled "View" (as in N-Slits); the caption "Reading of the display", which sat above the level switch, is gone.
+- Basic states are now 1s, 2pₓ, 2p₊₁ and 1s + 2p₀: 2pₓ, the orbital drawn in chemistry, replaces 2p₀ (2p₀ is at Standard). A line under them says where the other states are.
+- Quiz: "Watch it in the simulation" raises the level when the question's state is not listed at the current level.
+- A level that comes from a link (or is raised for a link or a quiz) is for that visit only; the level chosen with the switch is the one remembered.
+- Physics text says which controls are at the Expert level.
+- Shared levels helper 2: optional rememberLinkLevel and set(level, { remember }) (defaults unchanged for other apps).
+
 ## 1.2.21 · 2026-11-29
 - The n row follows the selected superposition or real orbital (with 3d_xy selected, n=2 stayed highlighted).
 

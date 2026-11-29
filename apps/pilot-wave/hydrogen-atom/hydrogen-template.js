@@ -4,8 +4,8 @@ import { mountQonticMedia } from '../../../shared/qontic-media.js?v=2';
 import { mountDistanceScale } from '../../../shared/qontic-overlays.js';
 import { mountQonticShortcuts } from '../../../shared/qontic-shortcuts.js';
 import { mountQonticQuiz } from '../../../shared/qontic-quiz.js?v=10';
-import { mountQonticLevels } from '../../../shared/qontic-levels.js?v=1';
-import { APP_RELEASE } from './release.js?v=1.2.21';
+import { mountQonticLevels } from '../../../shared/qontic-levels.js?v=2';
+import { APP_RELEASE } from './release.js?v=1.2.22';
 
 const controls = document.querySelector('qontic-controls');
 const canvas = document.getElementById('c');
@@ -116,7 +116,7 @@ if (matchMedia('(pointer: coarse)').matches) {
 //   Expert:   the Pauli spin term in the guidance law and the spinor presets.
 // A setting hidden by the level returns to its default; the user's own choice is kept
 // and comes back when the level shows the setting again.
-const BASIC_STATES = new Set(['orb:0', 'orb:2', 'orb:3', 'sup:sp']);   // 1s, 2p₀, 2p₊₁, 1s + 2p₀
+const BASIC_STATES = new Set(['orb:0', 'sup:px', 'orb:3', 'sup:sp']);   // 1s, 2pₓ, 2p₊₁, 1s + 2p₀
 const stateKey = () => (superKey !== 'none' ? `sup:${superKey}` : `orb:${orbIdx}`);
 function stateAllowed(key, level) {
   if (level === 'expert') return true;
@@ -154,6 +154,7 @@ const levelOfState = () => (spinEnabled || stateKey().startsWith('sup:spin_') ? 
 const levels = mountQonticLevels({
   controls,
   storageKey: 'qontic-hydrogen-atom',
+  rememberLinkLevel: false,   // a level that comes from a link is for that visit only
   settings: [
     { id: 'spin', min: 'expert', get: () => spinEnabled, set: (on) => { if (spinEnabled !== on) toggleSpin(); }, value: false },
     // Touch screens use shorter trails by default (set below, after this mount).
@@ -172,7 +173,7 @@ const levels = mountQonticLevels({
 });
 
 // A link that names a level below what its state needs still opens at the level that shows the state.
-if (levels.rank(levelOfState()) > levels.rank(levels.level())) levels.set(levelOfState());
+if (levels.rank(levelOfState()) > levels.rank(levels.level())) levels.set(levelOfState(), { remember: false });
 
 // Sidebar fade when more content is below (laptops with short screens).
 {
@@ -315,5 +316,9 @@ mountQonticQuiz({
       plain: 'The density itself oscillates: that is a prediction of quantum mechanics, whatever one says about the electron.',
       explain: 'There are no jumps: the state stays a superposition, and an energy measurement gives 1s or 2p₀ with probability ½ at any time. Moving electrons are the pilot-wave reading. The watch view uses the Orthodox reading, so you see only |ψ|².' },
   ],
-  onWatch: () => setRunning(true),
+  onWatch: () => {
+    // A quiz state that the current level does not list is shown at the level that lists it.
+    if (levels.rank(levelOfState()) > levels.rank(levels.level())) levels.set(levelOfState(), { remember: false });
+    setRunning(true);
+  },
 });

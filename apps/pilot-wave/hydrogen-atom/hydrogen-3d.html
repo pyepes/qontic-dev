@@ -24,21 +24,22 @@
     <section class="qontic-workspace" id="simulation" aria-label="Hydrogen simulation">
       <div class="qontic-sidebar hydrogen-sidebar">
       <aside class="qontic-panel qontic-control-panel" id="sidebar" aria-label="Simulation controls">
-        <div class="slabel reading-label">Reading of the display (tap or click to switch)</div>
+        <p class="hydrogen-prompt level-note"><b>Level.</b> Basic: four states. Standard: all orbitals and superpositions, trajectory settings. Expert: the spin term and diagnostics.</p>
         <qontic-controls running="true" speed="1" speed-min="0.1" speed-max="10" speed-step="0.1"
           show-reset="true" show-autorun="false" interpretations="cpn,pw" interpretation="pw" active-tab="core"
-          levels="basic:Basic,standard:Standard,expert:Expert" level="basic" tab-levels="advanced:standard"></qontic-controls>
+          levels="basic:Basic,standard:Standard,expert:Expert" level="basic" tab-levels="advanced:standard" interpretation-style="segmented"></qontic-controls>
         <div class="qontic-control-body">
           <div data-control-pane="core">
       <section class="quick-start" aria-label="Suggested states">
         <div class="slabel">Explore a state</div>
         <div class="quick-orbitals">
           <button type="button" class="qontic-app-toggle" data-orbital-index="0">1s</button>
-          <button type="button" class="qontic-app-toggle" data-orbital-index="2">2p₀</button>
+          <button type="button" class="qontic-app-toggle" data-super="px" title="The 2p orbital drawn in chemistry, with lobes along x">2pₓ</button>
           <button type="button" class="qontic-app-toggle active" data-orbital-index="3" aria-pressed="true">2p₊₁</button>
           <button type="button" class="qontic-app-toggle" id="beatPreset">1s + 2p₀</button>
         </div>
       </section>
+      <p class="hydrogen-prompt" data-level-max="basic">More orbitals (2s, 2p₀, 3d…) and superpositions: Standard level.</p>
       <details class="options-group" data-level-min="standard">
         <summary>More orbitals and superpositions</summary>
       <div>
@@ -285,7 +286,7 @@
             <h2>1 &mdash; What you are looking at</h2>
             <p>The density displays (Volume, Slices, Lobes, Cloud) show |ψ|&sup2; for the chosen hydrogen state.</p>
             <p>The moving dots and their trails show <em>pilot-wave (de Broglie&ndash;Bohm) theory</em>. Each dot is the electron of a separate hydrogen atom prepared in the same state. Its starting position is drawn at random from |ψ|&sup2;, and it then moves with the guidance velocity of section 3.</p>
-            <p>The density |ψ|&sup2; is the same in every formulation of quantum mechanics: it gives the probability of finding the electron in a region if its position is measured. The button next to Reset switches between two readings of the display. <b>Orthodox</b> shows only |ψ|&sup2;: in the standard (Dirac&ndash;von Neumann) reading an electron has a definite position only when its position is measured, so there are no dots or trails, and the Cloud view shows possible outcomes of position measurements on many atoms. The probability current j = (ħ/m<sub>e</sub>) Im(ψ*&nabla;ψ) is also standard quantum mechanics (it circulates about z when m &ne; 0); reading j/|ψ|&sup2; as the velocity of an electron that always has a position is the pilot-wave step. <b>Pilot Wave</b> adds the electrons and their trajectories. No measurement takes place in this app, so the two readings agree on everything it shows. Many-worlds and spontaneous-collapse (GRW) theories are not offered separately: an isolated atom does not branch, and a GRW collapse of a single atom happens about once in 3&times;10<sup>8</sup> years (rate 10<sup>&minus;16</sup> s<sup>&minus;1</sup>, reference 10), so both would draw the same picture as Orthodox. They read it differently: in many-worlds |ψ|&sup2; gives the weights of the branches in a later measurement; in the mass-density version of GRW it is how the electron's matter is spread. Switching does not reset the clock.</p>
+            <p>The density |ψ|&sup2; is the same in every formulation of quantum mechanics: it gives the probability of finding the electron in a region if its position is measured. The View buttons in the controls switch between two readings of the display. <b>Orthodox</b> shows only |ψ|&sup2;: in the standard (Dirac&ndash;von Neumann) reading an electron has a definite position only when its position is measured, so there are no dots or trails, and the Cloud view shows possible outcomes of position measurements on many atoms. The probability current j = (ħ/m<sub>e</sub>) Im(ψ*&nabla;ψ) is also standard quantum mechanics (it circulates about z when m &ne; 0); reading j/|ψ|&sup2; as the velocity of an electron that always has a position is the pilot-wave step. <b>Pilot Wave</b> adds the electrons and their trajectories. No measurement takes place in this app, so the two readings agree on everything it shows. Many-worlds and spontaneous-collapse (GRW) theories are not offered separately: an isolated atom does not branch, and a GRW collapse of a single atom happens about once in 3&times;10<sup>8</sup> years (rate 10<sup>&minus;16</sup> s<sup>&minus;1</sup>, reference 10), so both would draw the same picture as Orthodox. They read it differently: in many-worlds |ψ|&sup2; gives the weights of the branches in a later measurement; in the mass-density version of GRW it is how the electron's matter is spread. Switching does not reset the clock.</p>
             <p>Units are atomic units (a&#x2080; = ħ = m<sub>e</sub> = e = 1): lengths in Bohr radii, a&#x2080; = 52.9&nbsp;pm; one atomic unit of time is 24.2 attoseconds (as). The clock shows attoseconds; 1 fs = 1000 as.</p>
           </section>
 
@@ -316,7 +317,7 @@
 
           <section class="tp-sec">
             <h2>4 &mdash; The optional spin term</h2>
-            <p>For a spin-&frac12; electron the wave function is a two-component spinor Ψ = (ψ<sub>&uarr;</sub>, ψ<sub>&darr;</sub>)<sup>T</sup> with density ρ = |ψ<sub>&uarr;</sub>|&sup2; + |ψ<sub>&darr;</sub>|&sup2;. The continuity equation fixes the probability current only up to a divergence-free term, so a pilot-wave theory has to choose its guidance law. The <b>Spin term</b> button (Advanced) switches between two choices. On an orbital it adds a spin direction together with the spin term. On a spin preset (1s↑ + 2s↓ …) or a j-state it changes only the guidance law and keeps the state, so you can watch the same spinor under both laws:</p>
+            <p>For a spin-&frac12; electron the wave function is a two-component spinor Ψ = (ψ<sub>&uarr;</sub>, ψ<sub>&darr;</sub>)<sup>T</sup> with density ρ = |ψ<sub>&uarr;</sub>|&sup2; + |ψ<sub>&darr;</sub>|&sup2;. The continuity equation fixes the probability current only up to a divergence-free term, so a pilot-wave theory has to choose its guidance law. The <b>Spin term</b> button (Advanced tab, Expert level) switches between two choices. On an orbital it adds a spin direction together with the spin term. On a spin preset (1s↑ + 2s↓ …) or a j-state it changes only the guidance law and keeps the state, so you can watch the same spinor under both laws:</p>
             <div class="tp-eq"><b>v</b> = Im(Ψ<sup>&dagger;</sup>&nabla;Ψ) / ρ &nbsp;&nbsp;(convective; spin off)</div>
             <div class="tp-eq"><b>v</b> = Im(Ψ<sup>&dagger;</sup>&nabla;Ψ) / ρ &nbsp;+&nbsp; (&nabla;&times;<b>S</b>) / (2ρ) &nbsp;&nbsp;(with the spin term)</div>
             <p>where <b>S</b> = Ψ<sup>&dagger;</sup><b>σ</b>Ψ is the spin density and <b>σ</b> the Pauli matrices. Holland argued that the second law is the one fixed by the nonrelativistic limit of the Dirac current; Colijn and Vrscay computed hydrogen trajectories with it (references 4&ndash;7).</p>
@@ -331,7 +332,7 @@
             <h2>5 &mdash; Spin states in this app</h2>
             <h3>Product mode</h3>
             <p>Ψ = ψ<sub>n,l,m</sub>(<b>r</b>) &otimes; |<b>n&#x0302;</b>&rang;, with |<b>n&#x0302;</b>&rang; = cos(θ/2)|&uarr;&rang; + e<sup>iφ</sup>sin(θ/2)|&darr;&rang;. The θ and φ sliders set the spin direction. Orbital and spin are not entangled.</p>
-            <h3>j-state mode</h3>
+            <h3>j-state mode (Expert level)</h3>
             <p>With spin&ndash;orbit coupling the eigenstates are labelled by total angular momentum j = l &plusmn; &frac12; and its projection m<sub>j</sub>. They are built with Clebsch&ndash;Gordan coefficients, for example</p>
             <div class="tp-eq">|j=3/2, m<sub>j</sub>=+1/2&rang; = &radic;(2/3)|m=0&rang;|&uarr;&rang; + &radic;(1/3)|m=+1&rang;|&darr;&rang;</div>
             <p>The list offers every (j, m<sub>j</sub>) for the selected (n, l). The app keeps the nonrelativistic Coulomb energies and does not compute fine-structure splittings. For l = 0 the j-states are pure |&uarr;&rang; or |&darr;&rang;, the same as product mode with θ = 0 or π.</p>
@@ -346,7 +347,7 @@
               <li>Eigenstates use the exact rotation about z. Superpositions and the spin term use fourth-order Runge&ndash;Kutta with finite-difference gradients (h = 0.07 a&#x2080;). Speeds above 25 a.u., which occur only very near nodes of ψ, are capped.</li>
               <li>Cloud samples are exact draws from |ψ|&sup2;. When the density changes in time the cloud is redrawn each frame, so its dots are not trajectories. With the spin term the cloud's dots follow trajectories (step 0.12 a.u.), and their number is limited to 500.</li>
               <li>Lobes are drawn where |ψ|&sup2; equals a set fraction of its peak (Display: Lobe level), not as the surface that encloses 90% of the probability often drawn in chemistry books, so their size depends on that setting.</li>
-              <li>The Checks panel compares ⟨r⟩ summed over the rendering grid with the exact value ⟨r⟩ = (3n&sup2; − l(l+1))/2 for an eigenstate. In 1s + 2s, ⟨r⟩ oscillates in time (the 1s&ndash;2s cross term is nonzero); in 1s + 2p<sub>0</sub> it does not.</li>
+              <li>The Checks panel (Expert level) compares ⟨r⟩ summed over the rendering grid with the exact value ⟨r⟩ = (3n&sup2; − l(l+1))/2 for an eigenstate. In 1s + 2s, ⟨r⟩ oscillates in time (the 1s&ndash;2s cross term is nonzero); in 1s + 2p<sub>0</sub> it does not.</li>
             </ul>
           </section>
 
@@ -377,7 +378,7 @@
     </div>
     <pre id="diagnostic-results-text" tabindex="0" aria-label="Diagnostic output" aria-live="polite"></pre>
   </dialog>
-  <script src="hydrogen-3d.js?v=28"></script>
-  <script type="module" src="hydrogen-template.js?v=27"></script>
+  <script src="hydrogen-3d.js?v=29"></script>
+  <script type="module" src="hydrogen-template.js?v=28"></script>
 </body>
 </html>

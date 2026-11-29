@@ -2440,7 +2440,7 @@ function runAnalyticalChecks(){
     const ok=maxErr<0.02;
     lines.push(`${ok?PASS:FAIL} m≠0 azimuthal v: max err ${(maxErr*100).toFixed(2)}% (expect <2%) ${ok?'':'— FD grid too coarse near axis?'}`);
   } else if(!spinEnabled && comps.length===1 && comps[0].m===0){
-    lines.push(`${WARN} m = 0 eigenstate: without the spin term v should be 0 everywhere. Turn on the spin term (Advanced) to test the spin velocity.`);
+    lines.push(`${WARN} m = 0 eigenstate: without the spin term v should be 0 everywhere. Turn on the spin term (Advanced tab, Expert level) to test the spin velocity.`);
   }
 
   // ── Test 2: 1s product spin — |v| = sin∠(r̂, n̂) ─────────────
@@ -3075,8 +3075,8 @@ function selectPureOrbital(index){
 }
 
 function updateQuickPresets(){
-  document.querySelectorAll('[data-orbital-index], #beatPreset').forEach(button=>{
-    const active=button.id==='beatPreset' ? superKey==='sp' : superKey==='none'&&Number(button.dataset.orbitalIndex)===orbIdx;
+  document.querySelectorAll('[data-orbital-index], [data-super], #beatPreset').forEach(button=>{
+    const active=button.id==='beatPreset' ? superKey==='sp' : button.dataset.super ? superKey===button.dataset.super : superKey==='none'&&Number(button.dataset.orbitalIndex)===orbIdx;
     button.classList.toggle('active',active);
     button.setAttribute('aria-pressed',String(active));
   });
@@ -3084,6 +3084,13 @@ function updateQuickPresets(){
 
 document.querySelectorAll('[data-orbital-index]').forEach(button=>{
   button.addEventListener('click',()=>selectPureOrbital(Number(button.dataset.orbitalIndex)));
+});
+document.querySelectorAll('[data-super]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const dropdown=document.getElementById('superSel');
+    dropdown.value=button.dataset.super;
+    dropdown.dispatchEvent(new Event('change'));
+  });
 });
 document.getElementById('beatPreset').addEventListener('click',()=>{
   const dropdown=document.getElementById('superSel');
