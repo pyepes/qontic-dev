@@ -3117,6 +3117,11 @@ document.getElementById('superSel').onchange=function(){
   if(showCloud){initCloudParts();}else{particles=sampleParticles(nPart);}
   syncSlicePlaneToState();
   fitZoom();
+  // The n row shows the highest n in the selected state (3d_xy is an n = 3 state).
+  if(superKey!=='none'&&comps.length){
+    selectedN=comps.reduce((a,c)=>Math.max(a,c.n),1);
+    document.querySelectorAll('.nbtn').forEach(button=>{const on=button.textContent===`n=${selectedN}`;button.classList.toggle('active',on);button.setAttribute('aria-pressed',String(on));});
+  }
   refreshOrbGrid();
 
   // Per-preset lobe threshold

@@ -126,7 +126,7 @@ body.qontic-notebook main.shell { max-width: 1280px; margin: 0 auto; padding: 0 
 .qontic-notebook .buttons { display: flex; gap: 6px; margin-bottom: 10px; }
 .qontic-notebook .button { flex: 1; padding: 7px 9px; border: 1px solid var(--qn-accent-strong); border-radius: 9px; background: transparent; color: var(--qn-accent); font: 600 13px var(--qn-font); cursor: pointer; }
 .qontic-notebook .button:hover { background: var(--qn-accent-soft); }
-.qontic-notebook .button.primary { background: var(--qn-accent-strong); color: #fff; }
+.qontic-notebook .button.primary { background: var(--qn-accent-strong); color: var(--qn-on-accent); }
 .qontic-notebook .button.primary:hover { filter: brightness(1.1); }
 .qontic-notebook .readout { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; padding: 8px 10px; border: 1px solid var(--qn-line); border-radius: 10px; background: var(--qn-field); color: var(--qn-ink); font-size: 12.5px; }
 .qontic-notebook .readout output { color: var(--qn-head); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
@@ -194,7 +194,7 @@ body.qontic-notebook main.shell { max-width: 1280px; margin: 0 auto; padding: 0 
 .qontic-notebook .eq-label { display: block; margin-bottom: 4px; color: var(--qn-accent); font-size: 12px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
 .qontic-notebook .prose h3 { margin: 16px 0 4px; color: var(--qn-head); font-size: 16px; }
 .qontic-notebook .applet-actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 18px 16px; }
-.qontic-notebook .primary-button { display: inline-block; padding: 8px 14px; border: 1px solid var(--qn-accent-strong); border-radius: 9px; background: var(--qn-accent-strong); color: #fff !important; font-size: 14px; font-weight: 600; text-decoration: none; }
+.qontic-notebook .primary-button { display: inline-block; padding: 8px 14px; border: 1px solid var(--qn-accent-strong); border-radius: 9px; background: var(--qn-accent-strong); color: var(--qn-on-accent) !important; font-size: 14px; font-weight: 600; text-decoration: none; }
 .qontic-notebook .primary-button:hover { filter: brightness(1.1); }
 @media (max-width: 860px) {
   .qontic-notebook .applet-stage { min-height: 560px; }
@@ -220,6 +220,19 @@ body.qontic-notebook main.shell { max-width: 1280px; margin: 0 auto; padding: 0 
 .qontic-notebook main.shell.qn-narrow { max-width: 1194px; }
 .qontic-notebook .prose:has(> .theory-grid) { max-width: none; }
 
+/* Contrast (4.5:1 or better): the header stays dark in the light theme, so its links keep the
+   dark-theme colour; the footer text is darker in the light theme. */
+body.qontic-notebook.qontic-light .qontic-app-header a { color: #8fdbe6; }
+body.qontic-notebook.qontic-light .qontic-footer, body.qontic-notebook.qontic-light .qontic-footer span { color: #4a6272; }
+/* Phones: more room for the section links, and touch-sized switches. */
+@media (max-width: 560px) {
+  .qontic-notebook .qn-theme span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (pointer: coarse) {
+  .qontic-notebook .qn-depth button, .qontic-notebook .qn-theme { min-height: 36px; }
+  .qontic-notebook .qn-sections a { padding-block: 8px; }
+}
+
 /* Intro picture (optional) and the previous / next notebook links. */
 .qontic-notebook .qn-intro:has(> .qn-hero) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 360px); gap: 18px; align-items: center; }
 .qontic-notebook .qn-hero { margin: 0; overflow: hidden; border: 1px solid #12263a; border-radius: 10px; background: #000; }
@@ -242,5 +255,5 @@ body.qontic-notebook.qn-depth-brief .qn-full,
 body.qontic-notebook.qn-depth-full .qn-brief { display: none !important; }
 .qontic-notebook .qn-depth { flex: none; display: inline-flex; padding: 2px; border: 1px solid var(--qn-line); border-radius: 8px; background: var(--qn-card); }
 .qontic-notebook .qn-depth button { padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--qn-muted); font: 12.5px var(--qn-font); cursor: pointer; }
-.qontic-notebook .qn-depth button[aria-pressed="true"] { background: var(--qn-accent-strong); color: #fff; }
+.qontic-notebook .qn-depth button[aria-pressed="true"] { background: var(--qn-accent-strong); color: var(--qn-on-accent); font-weight: 650; }
 .qontic-notebook .qn-more { display: inline; margin-left: 4px; padding: 0; border: 0; background: none; color: var(--qn-accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

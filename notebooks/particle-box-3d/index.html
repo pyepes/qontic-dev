@@ -16,7 +16,7 @@
     };
   </script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-<link rel="stylesheet" href="../../shared/qontic-shell.css?v=3.7"><link rel="stylesheet" href="../../shared/qontic-notebook.css?v=1.6"><link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
+<link rel="stylesheet" href="../../shared/qontic-shell.css?v=3.7"><link rel="stylesheet" href="../../shared/qontic-notebook.css?v=1.7"><link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
 </head>
 <body class="qontic-notebook">
 <main class="shell qn-narrow"><header><div><p class="eyebrow">Q-Ontic notebook</p><h1>Particle in a 3D Box</h1></div></header><div class="qn-intro"><div class="qn-intro-text"><p class="lead">Explore the stationary states, the Pauli spin current, and Bohmian motion.</p></div><figure class="qn-hero"><img src="groundStatePoster.png" alt="Ground-state density and Bohmian trajectories inside a three-dimensional box"></figure></div><section class="section" data-nav-label="Ground-state" id="ground-state"><div class="section-head"><h2>Ground-state</h2></div><div class="prose"><p>
@@ -130,6 +130,16 @@
 <script type="module">
 import { mountQonticNotebook } from '../../shared/qontic-notebook.js?v=1.6';
 import { NOTEBOOKS } from '../sequence.js?v=1';
+// These applets need WebGPU. Say so on the page when the browser has none.
+(async () => {
+  let adapter = null;
+  try { adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null; } catch (_) { /* no WebGPU */ }
+  if (adapter) return;
+  const note = document.createElement('p');
+  note.className = 'notice'; note.setAttribute('role', 'status'); note.style.margin = '12px 0 0'; note.style.gridColumn = '1 / -1';
+  note.innerHTML = '<b>These simulations need WebGPU, which this browser does not provide.</b> The frames below will stay black. Current Chrome, Edge and Safari on a recent computer have it.';
+  document.querySelector('.qn-intro')?.append(note);
+})();
 mountQonticNotebook({
   title: "Particle in a 3D Box",
   eyebrow: 'Q-Ontic notebook',

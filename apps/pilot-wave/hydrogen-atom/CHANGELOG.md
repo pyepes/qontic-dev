@@ -1,5 +1,8 @@
 # Hydrogen Atom — changelog
 
+## 1.2.21 · 2026-11-29
+- The n row follows the selected superposition or real orbital (with 3d_xy selected, n=2 stayed highlighted).
+
 ## 1.2.20 · 2026-11-29
 Fixes from the ten-student review of the levels.
 - Touch screens keep the 400-step default trail after a level change (1.2.19 restored 800).

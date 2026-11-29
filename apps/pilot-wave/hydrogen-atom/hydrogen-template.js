@@ -5,7 +5,7 @@ import { mountDistanceScale } from '../../../shared/qontic-overlays.js';
 import { mountQonticShortcuts } from '../../../shared/qontic-shortcuts.js';
 import { mountQonticQuiz } from '../../../shared/qontic-quiz.js?v=10';
 import { mountQonticLevels } from '../../../shared/qontic-levels.js?v=1';
-import { APP_RELEASE } from './release.js?v=1.2.20';
+import { APP_RELEASE } from './release.js?v=1.2.21';
 
 const controls = document.querySelector('qontic-controls');
 const canvas = document.getElementById('c');

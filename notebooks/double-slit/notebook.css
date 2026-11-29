@@ -95,6 +95,6 @@
 /* Optional part: collapsed */
 .qontic-notebook details.ns-optional { margin: 10px 0 0; border: 1px dashed rgba(125,211,252,.4); border-radius: 12px; padding: 8px 14px; }
 .qontic-notebook details.ns-optional > summary { cursor: pointer; font-weight: 600; color: #7dd3fc; padding: 6px 0; }
-.qontic-notebook .ns-glossary { font-size: .92em; color: #b8c7d6; }
-.qontic-notebook .ns-glossary b { color: #dfe8f2; }
+.qontic-notebook .ns-glossary { font-size: .92em; color: var(--qn-muted); }
+.qontic-notebook .ns-glossary b { color: var(--qn-head); }
 .qontic-notebook .ns-key-swatch { display:inline-block; width:22px; vertical-align:middle; border-top:3px solid; margin:0 4px 0 0; }

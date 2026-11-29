@@ -1034,11 +1034,11 @@
       <h4>Wavefunction (exact analytic solution)</h4>
       <p><strong>Gaussian wave packet (free-particle propagator):</strong></p>
       <div class="math">&psi;(x,t) = [&sigma;<sub>0</sub>/&sigma;(t)]<sup>1/2</sup>
-        &middot; exp(&minus;(x&minus;x&#773;)&sup2; / 4&sigma;<sub>0</sub>&sigma;(t))
+        &middot; exp(&minus;(x&minus;x&#773;)&sup2; / 4&sigma;(t)&sup2;)
         &middot; e<sup>i&phi;(x,t)</sup></div>
       <p>
         where &sigma;(t) = &sigma;<sub>0</sub>&radic;(1+&tau;&sup2;),
-        &tau;&nbsp;=&nbsp;&hbar;t/(m&sigma;<sub>0</sub>&sup2;),
+        &tau;&nbsp;=&nbsp;&hbar;t/(2m&sigma;<sub>0</sub>&sup2;),
         x&#773;(t) = x<sub>0</sub> + v<sub>g</sub>t,
         and the phase &phi; includes a carrier wave, a chirp term, and a
         Gouy-like phase.
@@ -1379,6 +1379,6 @@
 })();
 </script>
 
-<script type="module" src="js/template-adapter.js?v=20"></script>
+<script type="module" src="js/template-adapter.js?v=21"></script>
 </body>
 </html>

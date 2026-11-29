@@ -1,5 +1,8 @@
 # Free Particle — changelog
 
+## 1.16 · 2026-11-29
+- Physics tab, exact solution: τ = ħt/(2mσ₀²) and envelope exp(−(x − x̄)²/4σ(t)²), as the app computes and as the spreading formula above it already said (the text had τ = ħt/(mσ₀²) and 4σ₀σ(t)). Checked in the review: σ = 2.702 nm at 62.8 fs for σ₀ = 2 nm.
+
 ## 1.15 · 2026-11-29
 - The share link carries the level (from the ten-student review of the levels).
 
