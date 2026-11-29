@@ -33,3 +33,7 @@ test('Branch weights add up and reproduce the detector probabilities', () => {
   const pd1 = list[0].weight * .5 + list[1].weight * list[1].portWeights.p1;
   assert.ok(Math.abs(pd1 - (1 + c) / 2) < 1e-12);
 });
+test('Flag-row display rule: "clearly raised" row as often as that branch weighs', () => {
+  for (const D of [.3, .6, .9]) { const setup = { bs2: true, object: 'marker', markerSize: 'micro', flagD: D }, c = flagOverlap(setup), n = 200000; let k = 0;
+    for (let i = 0; i < n; i++) k += outcome(setup, rng(), rng()).flagRow; const want = (1 - c * c) / 2; assert.ok(Math.abs(k / n - want) < 5 * Math.sqrt(want * (1 - want) / n) + 1e-4, `${k / n} vs ${want}`); }
+});
