@@ -11,6 +11,7 @@ Fixes from a ten-student review of 0.21 (counts matched (1 + c)/2 for all ten).
 - Macroscopic flag: slider shows 100% while disabled. Slider has aria-valuetext, a focus ring and a readable value in the light theme; Physics-tab links readable; "All accounts agree" line darker in the light theme.
 - Physics tab: Statistics rows for the partial flag; "A partial record" rewritten (visibility defined, direction of the recoiling-slit trade-off, Bohr's reply). Glossary: Fringe visibility, Path information; qualifiers "completely different" where the text assumed a perfect flag. Many-Worlds text without BS2 corrected.
 - Test for the flag-row frequency.
+- From the fairness review: flag-size hint no longer claims the statistics never change, and the macroscopic flag's perfect record is labelled a modelling choice (Advanced note and Spontaneous Collapse text). Many Worlds gives its own answer in the side-by-side view with a partial flag. The per-atom Pilot Wave answer says whether both parts of the wave or practically one were present at the flag's actual position.
 
 ## 0.21 — 2026-11-28
 

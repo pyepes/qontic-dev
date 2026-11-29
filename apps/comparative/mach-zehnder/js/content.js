@@ -50,7 +50,7 @@ export const EXPLAIN = {
     'out-marker': 'Nothing recombines, so there is no interference to lose; collapse happens at whichever detector clicks.',
     'in-bomb': 'Exploded and intact bombs differ macroscopically, so collapse picks one within about 100 ns. If the bomb stays intact, the upper part of the wave is gone; the lower one alone reaches the second beam splitter, and D1 and D2 are equally likely.',
     'out-bomb': 'Collapse at the bomb picks explosion or no explosion. If the bomb stays intact, the atom reaches D1.',
-    'in-partial': 'A microscopic flag does not collapse the state; it is only partly entangled with the path, so part of the interference survives: D1 is favoured but D2 is no longer dark. Collapse happens at the detectors. A macroscopic flag (Advanced tab) is always a perfect record.',
+    'in-partial': 'A microscopic flag does not collapse the state; it is only partly entangled with the path, so part of the interference survives: D1 is favoured but D2 is no longer dark. Collapse happens at the detectors. The app treats a macroscopic flag (Advanced tab) as a perfect record, a modelling choice.',
     'out-partial': 'Nothing recombines, so a partial record changes nothing in the counts; collapse happens at whichever detector clicks.',
   },
 };
@@ -115,7 +115,7 @@ const markerOutAnswers = {
 const partialQ = 'Why does D2 click now, but less often than D1?';
 const partialAnswers = {
   orthodox: 'The flag’s two states overlap, so the flag records the path only partly. The overlapping part of the state still interferes and favours D1; the clearly marked part goes either way.',
-  'pilot-wave': ({ arm }) => `This atom took the ${arm} arm. At the flag’s actual position both parts of the wave were still present, with unequal weights, so they still steered the atom together, though less strongly than with no flag.`,
+  'pilot-wave': ({ arm, both }) => both ? `This atom took the ${arm} arm. At the flag’s actual position both parts of the wave were still present, with unequal weights, so they still steered the atom together, though less strongly than with no flag.` : `This atom took the ${arm} arm. At the flag’s actual position practically only one part of the wave was present, so for this atom the flag acted like a perfect record and it could reach either detector.`,
   'many-worlds': 'The world split only partly. In the copy where the flag looks down, both arms are still present and interfere; in the copy where it is clearly raised, they do not.',
   'spontaneous-collapse': 'No collapse at a microscopic flag. The partial entanglement removes only part of the interference.',
 };

@@ -273,7 +273,7 @@ function syncPanel() {
   if (macro) flagInput.value = '1';
   document.getElementById('mz-flagD-out').value = `${Math.round(shownP * 100)}%`;
   flagInput.setAttribute('aria-valuetext', `${Math.round(shownP * 100)} percent`);
-  if (flagNote) { const c = flagOverlap({ ...state.setup, object: 'marker' }); flagNote.textContent = macro ? 'A macroscopic flag is always a perfect record (100%).' : state.setup.flagD >= 1 ? 'Perfect record: the flag’s two states are completely different, so the arms cannot interfere. With the flag in the upper arm, D1 and D2 each click half the time.' : `The flag’s two states are not completely different: their overlap (an amplitude) is c = ${c.toFixed(2)}. With the flag in the upper arm and the second beam splitter in place, D1 clicks (1 + c)/2 = ${(50 * (1 + c)).toFixed(0)}% of the time: the fringe visibility is V = c = ${c.toFixed(2)}. Here V² + P² = 1, the most quantum mechanics allows (in general V² + P² ≤ 1).`; }
+  if (flagNote) { const c = flagOverlap({ ...state.setup, object: 'marker' }); flagNote.textContent = macro ? 'The app treats a macroscopic flag as a perfect record (100%): a modelling choice, since its two states practically do not overlap.' : state.setup.flagD >= 1 ? 'Perfect record: the flag’s two states are completely different, so the arms cannot interfere. With the flag in the upper arm, D1 and D2 each click half the time.' : `The flag’s two states are not completely different: their overlap (an amplitude) is c = ${c.toFixed(2)}. With the flag in the upper arm and the second beam splitter in place, D1 clicks (1 + c)/2 = ${(50 * (1 + c)).toFixed(0)}% of the time: the fringe visibility is V = c = ${c.toFixed(2)}. Here V² + P² = 1, the most quantum mechanics allows (in general V² + P² ≤ 1).`; }
   evaluate();
   const fb = document.getElementById('mz-feedback');
   // In prediction mode the explanation waits for the verdict (100 atoms), so one atom
@@ -658,9 +658,9 @@ function answerFor(name, s, result) {
   const a = ANSWERS[textKey()];
   const atom = state.atom;
   if (!atom) return a.q;
-  if (name === 'many-worlds') { const t = mwText(s); if (t) return t; }
+  if (name === 'many-worlds' && !partial()) { const t = mwText(s); if (t) return t; }
   let text = a[name];
-  if (typeof text === 'function') text = text({ arm: atom.o.arm === 'U' ? 'upper' : 'lower', result, done: s >= G.total - 1 || (result === 'bomb' && s >= G.sObj), pastObject: s >= G.sObj });
+  if (typeof text === 'function') text = text({ arm: atom.o.arm === 'U' ? 'upper' : 'lower', both: atom.o.wU == null || (atom.o.wU > .05 && atom.o.wU < .95), result, done: s >= G.total - 1 || (result === 'bomb' && s >= G.sObj), pastObject: s >= G.sObj });
   return text;
 }
 
