@@ -2,6 +2,7 @@ import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js';
 import '../../../../shared/qontic-controls.js?v=3.2';
 import { mountDistanceScale, mountCoordinateTools } from '../../../../shared/qontic-overlays.js?v=6';
+import { mountQonticLevels } from '../../../../shared/qontic-levels.js?v=1';
 
 // The shared component owns presentation; the original engine owns all state.
 // Keep legacy controls as hidden event endpoints so keyboard and export behavior
@@ -54,6 +55,7 @@ function mountFreeParticleTemplate() {
     'show-reset':'true', 'interpretation':'pw', 'theme':document.documentElement.dataset.theme || 'light',
     'show-tabs':'true', 'show-advanced':'false', 'show-appearance':'false', 'active-tab':'core',
     'speed-min':'0.1', 'speed-max':'16', 'speed-step':'0.01', 'speed':String(fp.speed),
+    'levels':'basic:Basic,standard:Standard,expert:Expert', 'level':'basic',
   })) controls.setAttribute(name, value);
   const controlPanel = document.createElement('section');
   controlPanel.className = 'fp-control-panel qontic-panel qontic-control-panel';
@@ -338,10 +340,50 @@ function mountFreeParticleTemplate() {
   results.classList.add('fp-results');
   controlPanel.after(results);
 
-  mountQonticShell({title:'Free Particle', purpose:'Explore wave-packet spreading and detector outcomes in three quantum interpretations.',
-    version:'Free Particle · Version 1.13 · 2026-11-07', homeHref:'../../../index.html'});
+  mountQonticShell({title:'Free Particle', navigation:'breadcrumbs', purpose:'Explore wave-packet spreading and detector outcomes in three quantum interpretations.',
+    version:'Free Particle · Version 1.14 · 2026-11-29', homeHref:'../../../index.html'});
   document.body.classList.add('fp-template');
   sync(); syncPage();
+
+  // Levels of detail (Basic · Standard · Expert), as in N-Slits.
+  //   Basic:    the energy, the three views, Start/Reset and speed.
+  //   Standard: packet width σ₀, detector pixels, Many-Worlds branch choice.
+  //   Expert:   vertical spread σy, the displayed quantity (Re ψ, Im ψ, phase), Many-Worlds time in grid.
+  // A setting hidden by the level returns to its default; the user's own value is kept
+  // and comes back when the level shows the setting again.
+  $('fp-sigma-row').dataset.levelMin = 'standard';
+  $('fp-bin-control').dataset.levelMin = 'standard';
+  $('fp-mw-controls').dataset.levelMin = 'standard';
+  $('fp-sigma-y-row').dataset.levelMin = 'expert';
+  quantitySection.dataset.levelMin = 'expert';
+  $('fp-mw-choice-delay').closest('label').dataset.levelMin = 'expert';
+  const ranged = (id, pairedId) => {
+    const input = $(id);
+    return {
+      get: () => Number(input.value),
+      set: value => {
+        input.value = value; input.dispatchEvent(new Event('input', {bubbles:true}));
+        const paired = pairedId && $(pairedId);
+        if (paired && Number(paired.value) !== Number(value)) { paired.value = value; paired.dispatchEvent(new Event('change', {bubbles:true})); }
+      },
+      value: Number(input.defaultValue),
+    };
+  };
+  const quantity = () => document.querySelector('input[name="fp-display"]:checked')?.value || 'prob';
+  mountQonticLevels({
+    controls, storageKey:'qontic-free-particle',
+    settings: [
+      { id:'width', min:'standard', ...ranged('fp-sigma-slider', 'fp-sigma-input') },
+      { id:'pixels', min:'standard', ...ranged('fp-nsect-slider', 'fp-nsect-input') },
+      { id:'branch', min:'standard', get:() => $('fp-mw-choice-mode').value,
+        set:value => { $('fp-mw-choice-mode').value = value; $('fp-mw-choice-mode').dispatchEvent(new Event('change', {bubbles:true})); }, value:'auto' },
+      { id:'spread', min:'expert', ...ranged('fp-sigmay-slider', 'fp-sigmay-input') },
+      { id:'quantity', min:'expert', get:quantity,
+        set:value => { const radio = document.querySelector(`input[name="fp-display"][value="${value}"]`); radio.checked = true; radio.dispatchEvent(new Event('change', {bubbles:true})); }, value:'prob' },
+      { id:'grid-time', min:'expert', ...ranged('fp-mw-choice-delay') },
+    ],
+    onChange: () => { sync(); window.dispatchEvent(new Event('resize')); },
+  });
   // Existing resize handler refreshes all canvases after the layout changes.
   window.dispatchEvent(new Event('resize'));
 }

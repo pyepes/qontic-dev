@@ -1,0 +1,13 @@
+# Free Particle — changelog
+
+## 1.14 · 2026-11-29
+Levels of detail, as in N-Slits (shared level switch above Start; no other new control).
+- Basic (first visit): the energy, the three views, Start/Reset and speed, and the Display tab.
+- Standard: adds the packet width σ₀, the number of detector pixels and the Many-Worlds branch choice.
+- Expert: adds the vertical spread σy, the displayed quantity (Re ψ, Im ψ, phase) and the Many-Worlds time in grid.
+- A setting hidden by the level returns to its default (σ₀ = 2 nm, 6 pixels, random branch, σy = 11 nm, |ψ|², 1.5 s); the user's own value comes back when the level shows it again. The level is remembered.
+- Header uses the breadcrumb navigation of the other apps.
+- Physics, Physics and Views text unchanged.
+
+## 1.13 · 2026-11-07
+Thermal palette as the default wave palette. Earlier history is in the git log.
