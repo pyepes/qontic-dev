@@ -1,5 +1,10 @@
 # Hydrogen Atom — changelog
 
+## 1.2.20 · 2026-11-29
+Fixes from the ten-student review of the levels.
+- Touch screens keep the 400-step default trail after a level change (1.2.19 restored 800).
+- A link that names a level lower than its state needs (for example a 3s state with level=basic) opens at the level that shows the state.
+
 ## 1.2.19 · 2026-11-29
 Levels of detail, as in N-Slits (shared level switch above Start; no other new control).
 - Basic (first visit): the four suggested states, the number of electrons, the Orthodox and Pilot Wave views, and the Display tab.

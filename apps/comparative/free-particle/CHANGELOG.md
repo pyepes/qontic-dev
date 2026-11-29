@@ -1,5 +1,8 @@
 # Free Particle — changelog
 
+## 1.15 · 2026-11-29
+- The share link carries the level (from the ten-student review of the levels).
+
 ## 1.14 · 2026-11-29
 Levels of detail, as in N-Slits (shared level switch above Start; no other new control).
 - Basic (first visit): the energy, the three views, Start/Reset and speed, and the Display tab.

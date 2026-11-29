@@ -45,7 +45,7 @@
     {
       "id": "pilot-wave-in-depth",
       "title": "Pilot-Wave Theory in Depth",
-      "description": "Topics treated in the pilot-wave account only: relaxation to the Born distribution and relativistic wave packets.",
+      "description": "Notebooks that follow pilot-wave trajectories further: relaxation to the Born distribution, and relativistic (Dirac) wave packets.",
       "items": [
         { "type": "module", "id": "quantum-non-equilibrium" },
         { "type": "module", "id": "klein-tunneling" },

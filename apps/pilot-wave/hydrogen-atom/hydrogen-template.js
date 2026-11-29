@@ -5,7 +5,7 @@ import { mountDistanceScale } from '../../../shared/qontic-overlays.js';
 import { mountQonticShortcuts } from '../../../shared/qontic-shortcuts.js';
 import { mountQonticQuiz } from '../../../shared/qontic-quiz.js?v=10';
 import { mountQonticLevels } from '../../../shared/qontic-levels.js?v=1';
-import { APP_RELEASE } from './release.js?v=1.2.19';
+import { APP_RELEASE } from './release.js?v=1.2.20';
 
 const controls = document.querySelector('qontic-controls');
 const canvas = document.getElementById('c');
@@ -103,6 +103,13 @@ mountQonticMedia({
   endRecording(wasRunning) { setRunning(wasRunning); },
 });
 
+// Touch devices: shorter default trails, so 50 electrons stay smooth.
+if (matchMedia('(pointer: coarse)').matches) {
+  const trail = document.getElementById('sTR');
+  trail.value = 400;
+  trail.dispatchEvent(new Event('input'));
+}
+
 // Levels of detail (Basic · Standard · Expert), as in N-Slits.
 //   Basic:    the four suggested states, the number of electrons, the two views.
 //   Standard: every orbital and superposition, trajectory settings, P(r) and projections.
@@ -149,7 +156,8 @@ const levels = mountQonticLevels({
   storageKey: 'qontic-hydrogen-atom',
   settings: [
     { id: 'spin', min: 'expert', get: () => spinEnabled, set: (on) => { if (spinEnabled !== on) toggleSpin(); }, value: false },
-    { id: 'trail', min: 'standard', ...slider('sTR') },
+    // Touch screens use shorter trails by default (set below, after this mount).
+    { id: 'trail', min: 'standard', ...slider('sTR'), value: matchMedia('(pointer: coarse)').matches ? 400 : 800 },
     { id: 'step', min: 'standard', ...slider('sDT') },
     { id: 'radial', min: 'standard', get: () => showInset, set: (on) => { if (showInset !== on) toggleInset(); }, value: false },
     { id: 'projections', min: 'standard', get: () => showProjections, set: (on) => { if (showProjections !== on) toggleProjections(); }, value: false },
@@ -163,6 +171,9 @@ const levels = mountQonticLevels({
   },
 });
 
+// A link that names a level below what its state needs still opens at the level that shows the state.
+if (levels.rank(levelOfState()) > levels.rank(levels.level())) levels.set(levelOfState());
+
 // Sidebar fade when more content is below (laptops with short screens).
 {
   const side = document.querySelector('.hydrogen-sidebar');
@@ -172,12 +183,6 @@ const levels = mountQonticLevels({
   [...side.children].forEach(child => new ResizeObserver(mark).observe(child));
   window.addEventListener('resize', mark);
   mark();
-}
-// Touch devices: shorter default trails, so 50 electrons stay smooth.
-if (matchMedia('(pointer: coarse)').matches) {
-  const trail = document.getElementById('sTR');
-  trail.value = 400;
-  trail.dispatchEvent(new Event('input'));
 }
 
 mountQonticShortcuts({

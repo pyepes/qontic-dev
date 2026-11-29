@@ -115,7 +115,7 @@ def migrate(folder):
 <title>{bs4.dammit.EntitySubstitution.substitute_xml(title)} — Q-Ontic Lab</title>
 <meta name="description" content="{bs4.dammit.EntitySubstitution.substitute_xml(desc).replace('"', "&quot;")}">
 {chr(10).join(head_scripts)}
-<link rel="stylesheet" href="../../shared/qontic-shell.css?v=3.7"><link rel="stylesheet" href="../../shared/qontic-notebook.css?v=1.4">{extra_css}<link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
+<link rel="stylesheet" href="../../shared/qontic-shell.css?v=3.7"><link rel="stylesheet" href="../../shared/qontic-notebook.css?v=1.5">{extra_css}<link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
 </head>
 <body class="qontic-notebook">
 {body}
@@ -126,7 +126,7 @@ mountQonticNotebook({{
   eyebrow: 'Q-Ontic notebook',
   version: {json.dumps(title + ' notebook 2.0', ensure_ascii=False)},
   purpose: {json.dumps(meta.get("description", desc), ensure_ascii=False)},
-  depth: 'brief',
+  depth: 'full',
   compactHeader: true,
   homeHref: '../../index.html',
 }});

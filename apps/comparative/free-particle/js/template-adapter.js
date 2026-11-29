@@ -315,8 +315,10 @@ function mountFreeParticleTemplate() {
     host:canvasHost, storageKey:'qontic-free-particle-grid-visible', formatValue:formatDistance,
     getBounds:() => ({xMin:fp.xMin_nm, xMax:fp.xMax_nm, yMin:fp.yMin_nm, yMax:fp.yMax_nm}),
   });
+  let levels = null;
   media = mountQonticMedia({
     stage, controls, filename:'qontic-free-particle',
+    getShareUrl: () => { const u = new URL(location.href); u.searchParams.set('level', levels?.level() || 'basic'); return u.href; },
     coordinateControl:coordinates, scaleControl:scale,
     getCanvases: () => [...stage.querySelectorAll('#fpYProjCanvas, #fpWaveCanvas, #fpPartCanvas, #fpDetCanvas, #fpProbCanvas, .mw-mini-wrap canvas'), scale.canvas, coordinates.canvas],
     onRecord: () => $('fp-btn-record').click(),
@@ -341,7 +343,7 @@ function mountFreeParticleTemplate() {
   controlPanel.after(results);
 
   mountQonticShell({title:'Free Particle', navigation:'breadcrumbs', purpose:'Explore wave-packet spreading and detector outcomes in three quantum interpretations.',
-    version:'Free Particle · Version 1.14 · 2026-11-29', homeHref:'../../../index.html'});
+    version:'Free Particle · Version 1.15 · 2026-11-29', homeHref:'../../../index.html'});
   document.body.classList.add('fp-template');
   sync(); syncPage();
 
@@ -370,7 +372,7 @@ function mountFreeParticleTemplate() {
     };
   };
   const quantity = () => document.querySelector('input[name="fp-display"]:checked')?.value || 'prob';
-  mountQonticLevels({
+  levels = mountQonticLevels({
     controls, storageKey:'qontic-free-particle',
     settings: [
       { id:'width', min:'standard', ...ranged('fp-sigma-slider', 'fp-sigma-input') },

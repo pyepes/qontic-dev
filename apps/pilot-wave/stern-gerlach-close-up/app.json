@@ -4,7 +4,7 @@
   "requires": "WebGPU",
   "type": "app",
   "category": "pilot-wave",
-  "description": "Follow a Pauli spinor and pilot-wave trajectories as a magnetic-field gradient separates the packet.",
+  "description": "Follow a Pauli spinor as a magnetic-field gradient separates the packet, in the Orthodox and Pilot Wave views.",
   "tags": [
     "Pilot-wave",
     "WebGPU",
@@ -18,6 +18,7 @@
     "measurement"
   ],
   "interpretations": [
+    "orthodox",
     "pilot-wave"
   ],
   "level": "advanced"
