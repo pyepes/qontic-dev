@@ -4,7 +4,8 @@ import { mountQonticMedia } from '../../../shared/qontic-media.js?v=2';
 import { mountDistanceScale } from '../../../shared/qontic-overlays.js';
 import { mountQonticShortcuts } from '../../../shared/qontic-shortcuts.js';
 import { mountQonticQuiz } from '../../../shared/qontic-quiz.js?v=10';
-import { APP_RELEASE } from './release.js?v=1.2.18';
+import { mountQonticLevels } from '../../../shared/qontic-levels.js?v=1';
+import { APP_RELEASE } from './release.js?v=1.2.19';
 
 const controls = document.querySelector('qontic-controls');
 const canvas = document.getElementById('c');
@@ -91,7 +92,7 @@ mountQonticMedia({
   controls,
   scaleControl: scale,
   filename: 'hydrogen-atom',
-  getShareUrl: () => hydrogenShareUrl(),
+  getShareUrl: () => { const u = new URL(hydrogenShareUrl()); u.searchParams.set('level', levels.level()); return u.href; },
   axesControl: { getVisible: () => showAxes, setVisible: visible => { if (visible !== showAxes) toggleAxes(); } },
   getCanvases: () => [canvas, scale.canvas],
   beginRecording() {
@@ -100,6 +101,66 @@ mountQonticMedia({
     return wasRunning;
   },
   endRecording(wasRunning) { setRunning(wasRunning); },
+});
+
+// Levels of detail (Basic · Standard · Expert), as in N-Slits.
+//   Basic:    the four suggested states, the number of electrons, the two views.
+//   Standard: every orbital and superposition, trajectory settings, P(r) and projections.
+//   Expert:   the Pauli spin term in the guidance law and the spinor presets.
+// A setting hidden by the level returns to its default; the user's own choice is kept
+// and comes back when the level shows the setting again.
+const BASIC_STATES = new Set(['orb:0', 'orb:2', 'orb:3', 'sup:sp']);   // 1s, 2p₀, 2p₊₁, 1s + 2p₀
+const stateKey = () => (superKey !== 'none' ? `sup:${superKey}` : `orb:${orbIdx}`);
+function stateAllowed(key, level) {
+  if (level === 'expert') return true;
+  if (key.startsWith('sup:spin_')) return false;
+  return level === 'standard' || BASIC_STATES.has(key);
+}
+function setState(key) {
+  const [kind, id] = key.split(':');
+  if (kind === 'sup') {
+    const menu = document.getElementById('superSel');
+    menu.value = id;
+    menu.dispatchEvent(new Event('change'));
+  } else selectPureOrbital(Number(id));
+}
+const slider = (id) => {
+  const input = document.getElementById(id);
+  return { get: () => Number(input.value), set: (v) => { input.value = v; input.dispatchEvent(new Event('input')); }, value: Number(input.value) };
+};
+// The state has three tiers, so it is handled here, before the shared helper applies the
+// other settings: a state the new level hides is replaced by 2p₊₁ and comes back when the
+// level shows it again, unless the user has chosen another state in the meantime.
+let keptState = null;
+controls.addEventListener('qontic:level', ({ detail }) => {
+  const key = stateKey();
+  if (!stateAllowed(key, detail.level)) {
+    keptState = key;
+    setState('orb:3');
+  } else if (keptState && stateAllowed(keptState, detail.level)) {
+    const kept = keptState;
+    keptState = null;
+    if (key === 'orb:3' && kept !== key) setState(kept);
+  }
+});
+const levelOfState = () => (spinEnabled || stateKey().startsWith('sup:spin_') ? 'expert' : BASIC_STATES.has(stateKey()) ? 'basic' : 'standard');
+const levels = mountQonticLevels({
+  controls,
+  storageKey: 'qontic-hydrogen-atom',
+  settings: [
+    { id: 'spin', min: 'expert', get: () => spinEnabled, set: (on) => { if (spinEnabled !== on) toggleSpin(); }, value: false },
+    { id: 'trail', min: 'standard', ...slider('sTR') },
+    { id: 'step', min: 'standard', ...slider('sDT') },
+    { id: 'radial', min: 'standard', get: () => showInset, set: (on) => { if (showInset !== on) toggleInset(); }, value: false },
+    { id: 'projections', min: 'standard', get: () => showProjections, set: (on) => { if (showProjections !== on) toggleProjections(); }, value: false },
+  ],
+  // A link to a state or a guidance law that a lower level hides opens at the level that shows it.
+  minimumLevel: levelOfState,
+  onChange(level) {
+    // Spinor presets are an Expert choice: not selectable below it (disabled also covers browsers that show hidden options).
+    const group = document.getElementById('spinPresetGroup');
+    group.hidden = group.disabled = level !== 'expert';
+  },
 });
 
 // Sidebar fade when more content is below (laptops with short screens).

@@ -26,7 +26,8 @@
       <aside class="qontic-panel qontic-control-panel" id="sidebar" aria-label="Simulation controls">
         <div class="slabel reading-label">Reading of the display (tap or click to switch)</div>
         <qontic-controls running="true" speed="1" speed-min="0.1" speed-max="10" speed-step="0.1"
-          show-reset="true" show-autorun="false" interpretations="cpn,pw" interpretation="pw" active-tab="core"></qontic-controls>
+          show-reset="true" show-autorun="false" interpretations="cpn,pw" interpretation="pw" active-tab="core"
+          levels="basic:Basic,standard:Standard,expert:Expert" level="basic" tab-levels="advanced:standard"></qontic-controls>
         <div class="qontic-control-body">
           <div data-control-pane="core">
       <section class="quick-start" aria-label="Suggested states">
@@ -38,7 +39,7 @@
           <button type="button" class="qontic-app-toggle" id="beatPreset">1s + 2p₀</button>
         </div>
       </section>
-      <details class="options-group">
+      <details class="options-group" data-level-min="standard">
         <summary>More orbitals and superpositions</summary>
       <div>
         <div class="slabel">Orbital |n, l, m⟩</div>
@@ -64,7 +65,7 @@
             <option value="dx2y2">3d_x²−y²</option>
             <option value="dz2">3d_z² [= 3d₀]</option>
           </optgroup>
-          <optgroup label="With the Pauli spin term (pilot-wave)">
+          <optgroup id="spinPresetGroup" label="With the Pauli spin term (pilot-wave)">
             <option value="spin_ss">1s↑ + 2s↓ [stationary density]</option>
             <option value="spin_sp">1s↑ + 2p₀↓ [stationary density]</option>
             <option value="spin_circ">2p₊₁↑ + 3d₊₁↓ [stationary density]</option>
@@ -84,7 +85,7 @@
           </div>
           <div data-control-pane="advanced" hidden>
       <div class="display-settings">
-      <div id="spinSection">
+      <div id="spinSection" data-level-min="expert">
         <div class="slabel spin-slabel">
           <span>Pilot-wave guidance law</span>
           <button class="qontic-app-toggle" id="spinToggleBtn" aria-pressed="false" onclick="toggleSpin()"
@@ -194,9 +195,9 @@
           <span class="crow-val" id="vPS">3</span>
         </div>
         <div style="display:flex;gap:5px;margin-top:4px">
-          <button class="qontic-app-toggle" id="insetBtn" aria-pressed="false" onclick="toggleInset()"
+          <button class="qontic-app-toggle" id="insetBtn" data-level-min="standard" aria-pressed="false" onclick="toggleInset()"
             title="Radial probability P(r) = r²|R_nl|²" style="flex:1">P(r)</button>
-          <button class="qontic-app-toggle" id="projBtn" aria-pressed="false" onclick="toggleProjections()"
+          <button class="qontic-app-toggle" id="projBtn" data-level-min="standard" aria-pressed="false" onclick="toggleProjections()"
             title="Density integrated along each axis: XZ, XY and YZ panels" style="flex:1">Projections</button>
         </div>
       </div>
@@ -208,7 +209,7 @@
         <section class="qontic-panel hydrogen-diagnostics" aria-labelledby="diagnostics-title">
           <div class="diagnostics-heading">
             <h2 id="diagnostics-title">State and diagnostics</h2>
-            <div class="qontic-app-toggle-group diagnostics-actions">
+            <div class="qontic-app-toggle-group diagnostics-actions" data-level-min="expert">
             <button class="qontic-app-toggle" id="verifyBtn" onclick="runAnalyticalChecks()"
               title="Run analytical spot-checks of the velocity field against known exact formulas">Verify</button>
             <button class="qontic-app-toggle" id="sweepBtn" onclick="runSweep()"
@@ -220,7 +221,7 @@
         <div class="stat-grid" id="stGrid">
           <div class="stat"><span class="stat-label" id="stELabel">Energy</span><span class="stat-val" id="stE">—</span></div>
           <div class="stat"><span class="stat-label" id="stNLMLabel">n, l, m</span><span class="stat-val" id="stNLM">—</span></div>
-          <div class="stat"><span class="stat-label">Spin term</span><span class="stat-val" id="stSpin">Off</span></div>
+          <div class="stat" data-level-min="expert"><span class="stat-label">Spin term</span><span class="stat-val" id="stSpin">Off</span></div>
           <div class="stat"><span class="stat-label" title="Exact mean distance from the proton, (3n² − l(l+1))/2 Bohr radii for an eigenstate">⟨r⟩ (mean radius)</span><span class="stat-val" id="stRmean">—</span></div>
           <div class="stat"><span class="stat-label">Sim time (attoseconds)</span><span class="stat-val" id="stT">—</span></div>
           <div id="expertRows" style="display:contents">
@@ -323,7 +324,7 @@
             <h3>1s with a fixed spin direction</h3>
             <p>For 1s &otimes; |<b>n&#x0302;</b>&rang;, <b>S</b> = ρ <b>n&#x0302;</b>, so &nabla;&times;<b>S</b> = &nabla;ρ &times; <b>n&#x0302;</b> with &nabla;ρ = &minus;2ρ <b>r&#x0302;</b>:</p>
             <div class="tp-eq"><b>v</b> = <b>n&#x0302;</b> &times; <b>r&#x0302;</b> &nbsp;&nbsp; |<b>v</b>| = sin &ang;(<b>r&#x0302;</b>, <b>n&#x0302;</b>)</div>
-            <p>The electron circles the spin axis with angular speed 1/r (ħ/(m<sub>e</sub>a&#x2080;r) in SI units), as found by Colijn and Vrscay. The Verify button (State and diagnostics) compares the app's velocity field with this formula.</p>
+            <p>The electron circles the spin axis with angular speed 1/r (ħ/(m<sub>e</sub>a&#x2080;r) in SI units), as found by Colijn and Vrscay. The Verify button (State and diagnostics, Expert level) compares the app's velocity field with this formula.</p>
           </section>
 
           <section class="tp-sec">
@@ -377,6 +378,6 @@
     <pre id="diagnostic-results-text" tabindex="0" aria-label="Diagnostic output" aria-live="polite"></pre>
   </dialog>
   <script src="hydrogen-3d.js?v=27"></script>
-  <script type="module" src="hydrogen-template.js?v=24"></script>
+  <script type="module" src="hydrogen-template.js?v=25"></script>
 </body>
 </html>

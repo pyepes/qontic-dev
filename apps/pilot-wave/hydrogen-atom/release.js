@@ -1,1 +1,1 @@
-export const APP_RELEASE = Object.freeze({ version: '1.2.18', date: '2026-11-19' });
+export const APP_RELEASE = Object.freeze({ version: '1.2.19', date: '2026-11-29' });

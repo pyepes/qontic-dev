@@ -1,5 +1,14 @@
 # Hydrogen Atom — changelog
 
+## 1.2.19 · 2026-11-29
+Levels of detail, as in N-Slits (shared level switch above Start; no other new control).
+- Basic (first visit): the four suggested states, the number of electrons, the Orthodox and Pilot Wave views, and the Display tab.
+- Standard: adds "More orbitals and superpositions", the Advanced tab with the trajectory settings, and the P(r) and Projections buttons.
+- Expert: adds the Pauli spin term, the three spinor presets, and the Verify, Sweep and Checks diagnostics.
+- A setting hidden by the level returns to its default (state 2p₊₁, spin term off, default trail and time step, P(r) and projections off); the user's own choice comes back when the level shows it again.
+- The level is remembered and is part of the share link. A link to a state or guidance law that a lower level hides opens at the level that shows it.
+- Physics text, quiz and physics engine unchanged.
+
 ## 1.2.18 · 2026-11-19
 - Axes on/off moved to the tool buttons at the top right (new axes icon next to the distance scale); the Axes button in the Display tab is gone.
 - Removed the Stop button and the "Controls ↓" link under the canvas: Start/Stop is in the controls panel, and the link only jumped to it on narrow screens.
