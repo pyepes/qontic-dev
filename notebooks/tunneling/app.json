@@ -1,6 +1,6 @@
 {
   "id": "tunneling-pilot-wave-notebook",
-  "title": "Pilot-Wave Tunneling — Notebook",
+  "title": "Tunneling",
   "type": "notebook",
   "category": "pilot-wave",
   "module": "quantum-tunneling",
@@ -12,7 +12,7 @@
     "pilot-wave"
   ],
   "level": "intermediate",
-  "description": "Tunneling with pilot-wave theory. Bohmian trajectories and wave-packet dynamics are shown.",
+  "description": "A wave packet meeting a potential barrier, with pilot-wave trajectories.",
   "tags": [
     "Notebook",
     "Pilot-wave",

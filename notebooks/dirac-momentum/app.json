@@ -1,6 +1,8 @@
 {
   "id": "dirac-momentum-notebook",
-  "title": "Dirac Momentum — Notebook",
+  "title": "Dirac Momentum",
+  "level": "advanced",
+  "interpretations": ["pilot-wave"],
   "type": "notebook",
   "category": "pilot-wave",
   "module": "dirac-momentum",

@@ -1,6 +1,7 @@
 {
   "id": "step-potential-notebook",
-  "title": "Step Potential Scattering: Orthodox and Bohmian Accounts",
+  "title": "Step Potential",
+  "level": "introductory",
   "type": "notebook",
   "category": "comparative",
   "description": "A guided step-potential scattering notebook with a split-operator wavepacket solver, probability current, reflection/transmission, and orthodox versus Bohmian interpretations.",

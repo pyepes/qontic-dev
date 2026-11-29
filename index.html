@@ -41,6 +41,8 @@
     .module-count { color:var(--muted); font-size:.82rem; white-space:nowrap; }
     .status-badge { display:inline-block; margin-right:.4rem; padding:.12rem .45rem; border-radius:999px; background:#fff0c2; color:#7a5200; border:1px solid #e5bd55; font-size:.72rem; font-weight:700; text-transform:capitalize; }
     .status-badge.review { background:#e8f1ff; color:#174f91; border-color:#9bbce4; }
+    .badges { display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.35rem; }
+    .badge { display:inline-block; background:#e8eef6; color:#34495e; border-radius:999px; padding:.12rem .5rem; font-size:.72rem; }
     .module-arrow { color:var(--blue2); font-weight:700; margin-left:.35rem; }
     .empty { color:var(--muted); font-style:italic; padding:1rem; }
     footer { margin-top:2rem; padding:1.3rem 1rem; text-align:center; color:#52606d; background:#eef2f7; border-top:1px solid var(--border); font-size:.88rem; }
@@ -214,21 +216,38 @@
     return status === "published" ? "" : `<span class="status-badge ${esc(status)}">${esc(status)}</span>`;
   }
 
+  function isPublished(resource) {
+    return String(resource?.status || "published").toLowerCase() === "published";
+  }
+
+  // Badges (views covered, level, browser requirement) come from the catalog build; the type is implied by the list.
+  function badgeHtml(resource, { withType = false } = {}) {
+    const badges = (resource.badges || []).slice(withType ? 0 : 1);
+    return badges.length ? `<span class="badges">${badges.map(badge => `<span class="badge">${esc(badge)}</span>`).join("")}</span>` : "";
+  }
+
+  function resourceRow(resource, { withType = false } = {}) {
+    const search = [resource.title, resource.description, resource.category, ...(resource.badges || []), ...(resource.topics || []), ...(resource.tags || [])].join(" ").toLowerCase();
+    const kind = resource.type === "app" ? "Open app" : resource.type === "notebook" ? "Open notebook" : "Open";
+    return `<a class="module-row catalog-row" href="${esc(resource.url)}" data-search="${esc(search)}">
+      <span class="module-title">${esc(resource.title)}</span>
+      <span class="module-summary">${esc(resource.description || "")}${badgeHtml(resource, { withType })}</span>
+      <span class="module-count">${statusBadge(resource)}${kind} <span class="module-arrow">→</span></span>
+    </a>`;
+  }
+
   function renderResourcePanel(resources, type, title, rootId) {
-    const items = resources.filter(resource => resource.type === type).sort((a, b) => a.title.localeCompare(b.title));
-    const rows = items.map(resource => {
-      const search = [resource.title, resource.description, resource.category, ...(resource.topics || []), ...(resource.tags || [])].join(" ").toLowerCase();
-      const kind = type === "app" ? "Open app" : "Open notebook";
-      return `<a class="module-row catalog-row" href="${esc(resource.url)}" data-search="${esc(search)}">
-        <span class="module-title">${esc(resource.title)}</span>
-        <span class="module-summary">${esc(resource.description || "")}</span>
-        <span class="module-count">${statusBadge(resource)}${kind} <span class="module-arrow">→</span></span>
-      </a>`;
-    }).join("");
+    const items = resources.filter(resource => resource.type === type && isPublished(resource)).sort((a, b) => a.title.localeCompare(b.title));
+    const drafts = resources.filter(resource => resource.type === type && !isPublished(resource)).sort((a, b) => a.title.localeCompare(b.title));
+    const rows = items.map(resource => resourceRow(resource)).join("");
+    const draftSection = drafts.length ? `<section class="collection-section">
+      <div class="section-header"><h2>In development</h2><p>Not released: these may change or contain errors.</p></div>
+      <div class="module-list">${drafts.map(resource => resourceRow(resource)).join("")}</div>
+    </section>` : "";
     document.getElementById(rootId).innerHTML = `<section class="collection-section">
       <div class="section-header"><h2>${esc(title)}</h2><p>${items.length} available</p></div>
       <div class="module-list">${rows || '<p class="empty">No resources yet.</p>'}</div>
-    </section>`;
+    </section>${draftSection}`;
   }
 
   function renderVideoPanel(modules) {
@@ -264,7 +283,8 @@
       const rows = (section.items || []).filter(item => item.type === "module").map(item => {
         const module = modules.get(item.id);
         if (!module) return "";
-        const moduleResources = (module.resources || []).map(id => resources.get(id)).filter(Boolean);
+        // Only released resources count here; drafts are listed together under "In development".
+        const moduleResources = (module.resources || []).map(id => resources.get(id)).filter(Boolean).filter(isPublished);
         const count = moduleResources.length;
         if (count === 0) return "";
         const href = count === 1 ? moduleResources[0].url : `modules/${encodeURIComponent(module.id)}/`;
@@ -272,7 +292,7 @@
         return `<a class="module-row catalog-row" href="${esc(href)}" data-search="${esc(search)}">
           <span class="module-title">${esc(module.title)}</span>
           <span class="module-summary">${esc(module.summary || "")}</span>
-          <span class="module-count">${count === 1 ? statusBadge(moduleResources[0]) : ""}${resourceLabel(count)} <span class="module-arrow">→</span></span>
+          <span class="module-count">${resourceLabel(count)} <span class="module-arrow">→</span></span>
         </a>`;
       }).join("");
 
@@ -282,6 +302,14 @@
         <div class="module-list">${rows}</div>
       </section>`;
     }).join("");
+
+    const drafts = (data.resources || []).filter(resource => !isPublished(resource)).sort((a, b) => a.title.localeCompare(b.title));
+    if (drafts.length) {
+      root.innerHTML += `<section class="collection-section">
+        <div class="section-header"><h2>In development</h2><p>Not released: these may change or contain errors.</p></div>
+        <div class="module-list">${drafts.map(resource => resourceRow(resource, { withType: true })).join("")}</div>
+      </section>`;
+    }
   }
 
   function applySearch() {

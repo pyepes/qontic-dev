@@ -6,25 +6,50 @@
   "order": 0,
   "sections": [
     {
-      "id": "core-concepts",
-      "title": "Core Concepts",
-      "description": "Central quantum concepts and experiments used across introductory study.",
+      "id": "waves-and-particles",
+      "title": "Waves and Particles",
+      "description": "Wave packets, interference, tunneling and bound states: the first topics of a quantum mechanics course.",
       "items": [
         { "type": "module", "id": "free-particle" },
         { "type": "module", "id": "double-slit" },
         { "type": "module", "id": "quantum-tunneling" },
-        { "type": "module", "id": "potential-well" },
+        { "type": "module", "id": "potential-well" }
+      ]
+    },
+    {
+      "id": "spin-and-entanglement",
+      "title": "Spin and Entanglement",
+      "description": "Spin measurements on one particle and correlations between two.",
+      "items": [
         { "type": "module", "id": "stern-gerlach" },
         { "type": "module", "id": "bell-correlations" }
       ]
     },
     {
-      "id": "beyond-the-basics",
-      "title": "Beyond the Basics",
-      "description": "Extensions, deeper conceptual questions, and more specialized topics.",
+      "id": "measurement",
+      "title": "Measurement",
+      "description": "What happens when a quantum system meets a measuring device, where the views differ most.",
       "items": [
-        { "type": "module", "id": "measurement" },
-        { "type": "module", "id": "delayed-choice" }
+        { "type": "module", "id": "measurement" }
+      ]
+    },
+    {
+      "id": "experiments",
+      "title": "Experiments",
+      "description": "Recent and landmark experiments, simulated with the parameters the experimenters published. Each app shows what was measured and what it does and does not decide.",
+      "items": [
+        { "type": "module", "id": "nanoparticle-interference" },
+        { "type": "module", "id": "recoiling-slit" }
+      ]
+    },
+    {
+      "id": "pilot-wave-in-depth",
+      "title": "Pilot-Wave Theory in Depth",
+      "description": "Topics treated in the pilot-wave account only: relaxation to the Born distribution and relativistic wave packets.",
+      "items": [
+        { "type": "module", "id": "quantum-non-equilibrium" },
+        { "type": "module", "id": "klein-tunneling" },
+        { "type": "module", "id": "dirac-momentum" }
       ]
     },
     {
@@ -34,24 +59,6 @@
       "items": [
         { "type": "module", "id": "michelson-morley" },
         { "type": "module", "id": "bell-spaceships" }
-      ]
-    },
-    {
-      "id": "experiments",
-      "title": "Experiments",
-      "description": "Recent and landmark experiments, simulated with the parameters the experimenters published. Each app shows what was measured and what it does and does not decide.",
-      "items": [
-        { "type": "module", "id": "nanoparticle-interference" }
-      ]
-    },
-    {
-      "id": "advanced-modules",
-      "title": "Advanced Modules",
-      "description": "Relativistic quantum mechanics and other advanced topics.",
-      "items": [
-        { "type": "module", "id": "quantum-non-equilibrium" },
-        { "type": "module", "id": "dirac-momentum" },
-        { "type": "module", "id": "klein-tunneling" }
       ]
     }
   ]
