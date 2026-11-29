@@ -83,7 +83,7 @@ body.qontic-notebook main.shell { max-width: 1280px; margin: 0 auto; padding: 0 
 .qontic-notebook .qn-intro p.prereq { margin: 10px 0 0; padding: 9px 12px; border-left: 3px solid var(--qn-gold); border-radius: 0 8px 8px 0; background: var(--qn-gold-soft); font-size: 13.5px; max-width: 920px; }
 .qontic-notebook .qn-intro p.prereq b { color: var(--qn-gold-ink); }
 .qontic-notebook .qn-intro p.progress { margin: 10px 0 0; font-size: 13px; color: var(--qn-muted); }
-.qontic-notebook .qn-bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 8px; margin: 12px -18px 0; padding: 8px 18px; background: color-mix(in srgb, var(--qn-page) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--qn-line2); }
+.qontic-notebook .qn-bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 8px; margin: 12px -18px 0; padding: 8px 18px; background: var(--qn-page); border-bottom: 1px solid var(--qn-line2); }
 .qontic-notebook .qn-sections { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; flex: 1; min-width: 0; }
 .qontic-notebook .qn-sections a { flex: none; padding: 5px 10px; border: 1px solid var(--qn-line); border-radius: 999px; background: var(--qn-card); color: var(--qn-ink); font-size: 12.5px; text-decoration: none; white-space: nowrap; }
 .qontic-notebook .qn-sections a:hover { border-color: var(--qn-accent); color: var(--qn-accent); }
@@ -214,6 +214,9 @@ body.qontic-notebook main.shell { max-width: 1280px; margin: 0 auto; padding: 0 
 .qontic-notebook .qn-intro p { max-width: 920px; }
 .qontic-notebook .qn-depth-note { margin: 18px 0 0; color: var(--qn-muted); font-size: 13.5px; }
 @media (max-width: 860px) { .qontic-notebook .theory-grid { grid-template-columns: 1fr; } }
+
+/* Applet notebooks keep the column width their applets were built for (1118 px frames). */
+.qontic-notebook main.shell.qn-narrow { max-width: 1156px; }
 
 /* Reading depth: Brief shows .qn-brief and hides .qn-full; Full the reverse. */
 body.qontic-notebook.qn-depth-brief .qn-full,

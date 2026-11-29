@@ -18,7 +18,7 @@ def migrate(folder):
     new = bs4.BeautifulSoup("", "html.parser")
     T = lambda name, cls=None, **kw: new.new_tag(name, attrs=({"class": cls} if cls else {}) | kw)
 
-    shell = T("main", "shell")
+    shell = T("main", "shell qn-narrow")
     header = T("header"); d = T("div"); eb = T("p", "eyebrow"); eb.string = "Q-Ontic notebook"; h1 = T("h1"); h1.string = title
     d.append(eb); d.append(h1); header.append(d); shell.append(header)
     intro = T("div", "qn-intro"); shell.append(intro)
@@ -115,7 +115,7 @@ def migrate(folder):
 <title>{bs4.dammit.EntitySubstitution.substitute_xml(title)} — Q-Ontic Lab</title>
 <meta name="description" content="{bs4.dammit.EntitySubstitution.substitute_xml(desc).replace('"', "&quot;")}">
 {chr(10).join(head_scripts)}
-<link rel="stylesheet" href="../../shared/qontic-shell.css?v=3.7"><link rel="stylesheet" href="../../shared/qontic-notebook.css?v=1.3">{extra_css}<link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
+<link rel="stylesheet" href="../../shared/qontic-shell.css?v=3.7"><link rel="stylesheet" href="../../shared/qontic-notebook.css?v=1.4">{extra_css}<link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg">
 </head>
 <body class="qontic-notebook">
 {body}
