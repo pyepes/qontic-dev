@@ -1213,15 +1213,20 @@ function sampledSpinColor(x,y,z,density){
 // chosen so that the brightest line of sight reaches the same level in every state. The opacity
 // per step is not changed, so what hides what (nodes, shells) is as before. The gain is fixed
 // for a state: it does not follow the density in time, so a density that sloshes still gets
-// brighter and dimmer as it should. Dark theme only (on a light background brighter is paler).
-const VOL_TARGET_LUM=0.62, VOL_MAX_GAIN=4;
+// brighter and dimmer as it should.
+// Light theme: brighter is paler on a light background, so the density is drawn as ink instead.
+// The brightness a line of sight has in the dark theme (with the same gain) becomes the amount
+// of ink: opacity and darkness grow with it, so the light picture is the negative of the dark
+// one and shows the same nodes and shells. What happens along the ray is not changed.
+const VOL_TARGET_LUM=0.62, VOL_MAX_GAIN=4, VOL_INK_ALPHA=0.92;
 let volExposure=1, volExposureKey='';
 function updateVolExposure(){
   const key=[superKey,orbIdx,spinColouring(),spinMode,spinTheta,spinPhi,densOp,isoOp,VRES,lightTheme,showPhase,densityPalette].join('|');
   if(key===volExposureKey) return volExposure;
-  volExposureKey=key;
   volExposure=1;
-  if(!voxelVals||lightTheme||showPhase||voxelMaxV<=1e-30) return volExposure;
+  if(!voxelVals||voxelMaxV<=1e-30) return volExposure;   // grid not ready: ask again next frame
+  volExposureKey=key;
+  if(showPhase) return volExposure;
   const N=VRES, rm=rMax();
   let best=0, at=0;
   for(let i=0;i<voxelVals.length;i++) if(voxelVals[i]>best){best=voxelVals[i];at=i;}
@@ -1253,6 +1258,24 @@ function updateVolExposure(){
   return volExposure;
 }
 
+// Ink colours of the light theme: pale end and dense end, from the density palette.
+function volInk(){
+  const lum=c=>0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+  let dark=palColor(0.25,densityPalette), mid=palColor(0.55,densityPalette);
+  const k=lum(dark)>70?70/lum(dark):1;   // palettes whose low end is not dark enough for a light background
+  dark=dark.map(v=>v*k);
+  return {mid,dark};
+}
+// One finished line of sight in the light theme -> straight colour and opacity (see updateVolExposure).
+// accR.. are the accumulated colours (0-255, gain included).
+function inkPixel(accR,accG,accB,accA,spin,ink){
+  if(accA<=1e-5) return [0,0,0,0];
+  const light=spin?Math.max(accR,accG,accB)/255:(0.2126*accR+0.7152*accG+0.0722*accB)/255/VOL_TARGET_LUM;
+  const a=Math.min(1,light)*VOL_INK_ALPHA;
+  if(spin){const m=Math.max(accR,accG,accB,1)/153; return [accR/m,accG/m,accB/m,a];}
+  return [ink.mid[0]+(ink.dark[0]-ink.mid[0])*a,ink.mid[1]+(ink.dark[1]-ink.mid[1])*a,ink.mid[2]+(ink.dark[2]-ink.mid[2])*a,a];
+}
+
 function renderVolume(cam,preview=false){
   // proj() maps world point P to screen as:
   //   sx = W/2 + dot(P, right) * sc
@@ -1281,6 +1304,7 @@ function renderVolume(cam,preview=false){
   // Calibrated at STEPS=90 → baseDens=0.30; scales as 90/STEPS for larger step counts.
   const baseDens=27/STEPS;
   const gain=showPhase?1:updateVolExposure();
+  const inked=lightTheme&&!showPhase, ink=inked?volInk():null, inkSpin=!!(spinColouring()&&voxelRhoUp);
 
   for(let py=0;py<rh;py++){
     for(let px=0;px<rw;px++){
@@ -1323,7 +1347,8 @@ function renderVolume(cam,preview=false){
         const sa=ca*baseDens*densOp*(1-accA); // densOp: per-step absorption (low=ray penetrates deeper)
         accR+=cr*sa*gain; accG+=cg*sa*gain; accB+=cb*sa*gain; accA+=sa;
       }
-      accA=Math.max(accA,Math.min(1,Math.max(accR,accG,accB)/255));
+      if(inked) [accR,accG,accB,accA]=inkPixel(accR,accG,accB,accA,inkSpin,ink);
+      else accA=Math.max(accA,Math.min(1,Math.max(accR,accG,accB)/255));
 
       const idx=(py*rw+px)*4;
       img.data[idx  ]=Math.min(255,accR)|0;
@@ -1414,6 +1439,9 @@ uniform float u_t;
 uniform float u_en;
 uniform float u_volmode; // 0=isosurface lobes  1=density volume  2=phase volume
 uniform float u_densOp;  // opacity multiplier passed from JS densOp
+uniform float u_ink;     // 1: light theme, draw the density as ink (0.62 = VOL_TARGET_LUM, 0.92 = VOL_INK_ALPHA)
+uniform vec3 u_inkMid;
+uniform vec3 u_inkDark;
 uniform float u_gain;    // colour gain of the density volume (exposure, see updateVolExposure)
 uniform float u_isoOp;   // fog-clip threshold passed from JS isoOp
 // Spin dual-channel uniforms (u_spinMode=0 → original behaviour unchanged)
@@ -1481,6 +1509,15 @@ void main(){
       }
       acc.rgb+=col*sa*u_gain;
       acc.a+=sa;
+    }
+    if(u_ink>0.5){
+      if(acc.a<=1e-5){outColor=vec4(0.0);return;}
+      float mx=max(acc.r,max(acc.g,acc.b));
+      float light=u_spinMode>0.5?mx:dot(acc.rgb,vec3(0.2126,0.7152,0.0722))/0.62;
+      float a=min(1.0,light)*0.92;
+      vec3 c=u_spinMode>0.5?acc.rgb/max(mx,0.004)*0.6:mix(u_inkMid,u_inkDark,a);
+      outColor=vec4(c,a);
+      return;
     }
     acc.rgb=min(acc.rgb,vec3(1.0));
     acc.a=max(acc.a,max(acc.r,max(acc.g,acc.b)));
@@ -1592,7 +1629,7 @@ void main(){
   gl2.bindVertexArray(null);
 
   // Uniform locations
-  ['u_vol','u_res','u_thresh','u_sc','u_rm','u_cf','u_cr','u_cu','u_phase','u_t','u_en','u_volmode','u_phaseTex','u_densTex','u_densOp','u_gain','u_isoOp','u_spinMode','u_sign','u_spinUpCol','u_spinDnCol']
+  ['u_vol','u_res','u_thresh','u_sc','u_rm','u_cf','u_cr','u_cu','u_phase','u_t','u_en','u_volmode','u_phaseTex','u_densTex','u_densOp','u_gain','u_ink','u_inkMid','u_inkDark','u_isoOp','u_spinMode','u_sign','u_spinUpCol','u_spinDnCol']
     .forEach(n=>{lobeUnif[n]=gl2.getUniformLocation(lobeProg,n);});
 
   // Create RGBA8 3D texture (R=density, G=Re(ψ) in [0,1], B=Im(ψ) in [0,1]).
@@ -1708,6 +1745,10 @@ function renderLobesGL(cam, volmode=0){
   gl2.uniform1f(lobeUnif['u_volmode'],volmode);
   gl2.uniform1f(lobeUnif['u_densOp'],densOp);
   gl2.uniform1f(lobeUnif['u_gain'],updateVolExposure());
+  { const inked=lightTheme&&!showPhase, ink=volInk();
+    gl2.uniform1f(lobeUnif['u_ink'],inked?1.0:0.0);
+    gl2.uniform3f(lobeUnif['u_inkMid'],ink.mid[0]/255,ink.mid[1]/255,ink.mid[2]/255);
+    gl2.uniform3f(lobeUnif['u_inkDark'],ink.dark[0]/255,ink.dark[1]/255,ink.dark[2]/255); }
   gl2.uniform1f(lobeUnif['u_isoOp'],isoOp);
   const pureEn=0;   // global phase e^{−iEt} not shown (see psiForPhase)
   gl2.uniform1f(lobeUnif['u_t'],t);
@@ -3035,11 +3076,13 @@ function updateLegend(){
   const div=document.getElementById('legend');
   const curPal=PAL_META.find(p=>p.key===densityPalette)||PAL_META[0];
   const curPhasePal=PHASE_PAL_META.find(p=>p.key===phasePalette)||PHASE_PAL_META[0];
-  const palRow=(lbl)=>`<button id="density-palette-button" class="lrow-btn" onclick="openLegPalPop(event)" title="Change palette"><span class="lsw" style="background:${curPal.grad}"></span>${lbl}</button>`;
+  // Light theme, Volume: the swatch shows the ink actually drawn (pale = little density, dark = dense).
+  const inkGrad=()=>{const k=volInk(),c=v=>`rgb(${v.map(Math.round).join(',')})`;return `linear-gradient(90deg,#f0f4ff,${c(k.mid)},${c(k.dark)})`;};
+  const palRow=(lbl,grad=null)=>`<button id="density-palette-button" class="lrow-btn" onclick="openLegPalPop(event)" title="Change palette"><span class="lsw" style="background:${grad||curPal.grad}"></span>${lbl}</button>`;
   const phaseRow=(lbl)=>`<button id="phase-palette-button" class="lrow-btn" onclick="openLegPhasePalPop(event)" title="Change phase palette"><span class="lsw" style="background:${curPhasePal.grad}"></span>${lbl}</button>`;
   const volRows   = showPhase
     ? phaseRow(phaseLegendText())
-    : spinColouring() ? '<div class="lrow">Spin density volume</div>' : palRow('|ψ|² volume');
+    : spinColouring() ? '<div class="lrow">Spin density volume</div>' : palRow('|ψ|² volume',lightTheme?inkGrad():null);
   const lobeRows  = showPhase
     ? phaseRow(phaseLegendText())
     : spinColouring() ? '<div class="lrow">Spin density isosurface</div>' : (psiRealUpToPhase()
@@ -3424,6 +3467,7 @@ const hydrogenSimulation={
   setTheme(theme){
     lightTheme=theme==='light';
     document.body.classList.toggle('light',lightTheme);
+    cachedVolCanvas=null; updateLegend();
   },
   getCanvasScale:()=>Math.min(W,H)*0.47/rMax()*camDist,
 };

@@ -4,8 +4,8 @@ import { mountQonticMedia } from '../../../shared/qontic-media.js?v=2';
 import { mountDistanceScale } from '../../../shared/qontic-overlays.js';
 import { mountQonticShortcuts } from '../../../shared/qontic-shortcuts.js';
 import { mountQonticQuiz } from '../../../shared/qontic-quiz.js?v=10';
-import { mountQonticLevels } from '../../../shared/qontic-levels.js?v=2';
-import { mountQonticDefaults } from '../../../shared/qontic-defaults.js?v=1';
+import { mountQonticLevels } from '../../../shared/qontic-levels.js?v=3';
+import { mountQonticDefaults } from '../../../shared/qontic-defaults.js?v=2';
 import { APP_RELEASE } from './release.js?v=1.3.2';
 
 const controls = document.querySelector('qontic-controls');
@@ -210,9 +210,16 @@ const levels = mountQonticLevels({
 // A link that names a level below what its state needs still opens at the level that shows the state.
 if (levels.rank(levelOfState()) > levels.rank(levels.level())) levels.set(levelOfState(), { remember: false });
 
-// Restore default settings: the app keeps no settings between visits (only the level and the
-// theme, which stay), so the plain address is the default state.
-mountQonticDefaults({ host: document.getElementById('sidebar') });
+// Restore default settings: the plain address is the default state. The remembered level is
+// forgotten too, so the next person at a shared computer starts at Basic.
+mountQonticDefaults({ host: document.getElementById('sidebar'), clear: () => levels.forget(),
+  title: 'Put every setting of this simulation back to its starting value, and the level back to Basic.' });
+
+// Phones show two lines of the caption under the atom; a tap opens or closes the rest.
+{
+  const story = document.querySelector('.hydrogen-story');
+  story.addEventListener('click', () => { if (matchMedia('(max-width: 600px)').matches) story.classList.toggle('open'); });
+}
 
 // Sidebar fade when more content is below (laptops with short screens).
 {
@@ -290,7 +297,7 @@ mountQonticQuiz({
   panel: document.getElementById('quiz'),
   tab: document.querySelector('button[data-view="quiz"]'),
   simulationTab: document.querySelector('button[data-view="simulation"]'),
-  intro: 'Questions 1–5 use pilot-wave theory with the standard guidance law v = (ħ/mₑ) Im(∇ψ/ψ), without the spin term of Physics § 4. Each dot in the simulation is the electron of a separate atom.',
+  intro: 'Questions 1–5 use pilot-wave theory with the standard guidance law v = (ħ/mₑ) Im(∇ψ/ψ), without the spin term of Physics § 4. The Simulation tab opens with the spin term, so its electrons move differently (in 1s they circle); the quiz switches to the standard law, and “With spin term” in the Core tab switches back. Each dot in the simulation is the electron of a separate atom.',
   shuffle: true,
   score: true,
   shareLink: true,

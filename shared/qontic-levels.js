@@ -60,5 +60,7 @@ export function mountQonticLevels({ controls, storageKey, levels = ['basic', 'st
   // rememberLinkLevel: false keeps a level that came from the link (or was raised for it) out of
   // storage, so the next visit starts again from the level the user last chose with the switch.
   apply(start, { remember: rememberLinkLevel || start === read(LEVEL_KEY) || (!levels.includes(fromLink) && !levels.includes(read(LEVEL_KEY)) && start === levels[0]) });
-  return { level: () => current, set: apply, rank };
+  // forget(): drop the remembered level (used by Restore default settings before it reloads).
+  const forget = () => { try { localStorage.removeItem(LEVEL_KEY); localStorage.removeItem(SAVED_KEY); } catch (e) { /* storage unavailable */ } };
+  return { level: () => current, set: apply, rank, forget };
 }

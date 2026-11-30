@@ -117,7 +117,7 @@ Reference apps: `apps/comparative/n-slits` (its own helper) and `apps/comparativ
 
 ## Optional "Restore default settings" button
 
-`shared/qontic-defaults.js`: `mountQonticDefaults({ host, restore?, clear?, label? })` appends one small button to `host` (the control panel, below the panes; not in the Start/Reset row). Without `restore` it reloads the page at its plain address, which is the first-visit state; pass `clear` to remove settings the app keeps in localStorage, or `restore` to reset without a reload. The level of detail is the reader's preference and is kept; the theme is kept only in apps that store it. First used in `apps/pilot-wave/hydrogen-atom`.
+`shared/qontic-defaults.js`: `mountQonticDefaults({ host, restore?, clear?, label?, title? })` appends one small button to `host` (the control panel, below the panes; not in the Start/Reset row). Without `restore` it reloads the page at its plain address, which is the first-visit state; pass `clear` to remove settings the app keeps in localStorage, or `restore` to reset without a reload. In an app with levels pass `clear: () => levels.forget()` (and say so in `title`): Restore then also returns to the first level, so the next student at a shared computer does not inherit Expert. The theme is kept only in apps that store it. First used in `apps/pilot-wave/hydrogen-atom`.
 
 ## Optional Engine tab (more than one physics engine)
 

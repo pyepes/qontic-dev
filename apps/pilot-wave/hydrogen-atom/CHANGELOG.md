@@ -1,5 +1,13 @@
 # Hydrogen Atom — changelog
 
+## 1.3.3 · 2026-11-30
+Four decisions by Pablo after the review of 1.3.1.
+- Restore default settings also returns to Basic: the remembered level is forgotten, so the next student at a shared computer does not inherit Expert. Tooltip says so. (Shared: `levels.forget()` in qontic-levels.js, `title` option in qontic-defaults.js; the template now recommends this for every app with levels.)
+- Phones: the camera buttons sit on the canvas (bottom left) and the caption shows two lines, opening on a tap. The control panel starts 115 px higher; at 390×844 the guidance-law switch and the four Basic states are on the first screen.
+- Light theme, Volume display: the density is drawn as ink. The brightness a line of sight has in the dark theme becomes opacity and darkness, so the light picture is the negative of the dark one, with the same nodes and shells, in every palette. Contrast of the densest part against the background: 1s 7.6 (was 2.8), 3s 5.9, 2pₓ 4.7. The legend swatch shows the ink. Dark theme unchanged. Slices, Lobes and Cloud unchanged.
+- Quiz introduction says that the Simulation tab opens with the spin term (1s electrons circle), that the quiz switches to the standard law, and how to switch back.
+- Fix: the exposure gain could stay at 1 for a state if it was first asked for before the density grid was ready.
+
 ## 1.3.2 · 2026-11-30
 Fixes from the ten-student review of 1.3.1. The switch, levels, quiz and numbers were sound; the texts had not been updated for the spin-term default.
 - Buttons renamed "Without spin term | With spin term" (two buttons named "Standard" stood on one panel, and "With spin" read as "the electron has spin"). The row is labelled "Guidance law · how the electrons move".

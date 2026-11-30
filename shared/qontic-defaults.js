@@ -6,13 +6,16 @@
 //   restore,              // optional: put every setting back without reloading
 //   clear,                // optional: remove settings the app keeps between visits (localStorage)
 //   label: 'Restore default settings',
+//   title,                // optional tooltip
 // }) -> the button
 //
 // Without `restore` the page is reloaded at its plain address (no query, no hash), which is
-// the state a first-time visitor gets. The level of detail is the reader's preference, not a
-// setting of the model, and is kept (so is the theme in apps that store it).
+// the state a first-time visitor gets. An app with levels should pass
+// `clear: () => levels.forget()` so that Restore also returns to the first level: on a shared
+// computer the next student must not inherit Expert (decided 2026-11-30). The theme is kept in
+// apps that store it.
 let styled = false;
-export function mountQonticDefaults({ host, restore = null, clear = null, label = 'Restore default settings' } = {}) {
+export function mountQonticDefaults({ host, restore = null, clear = null, label = 'Restore default settings', title = 'Put every setting of this simulation back to its starting value.' } = {}) {
   if (!host) return null;
   if (!styled) {
     styled = true;
@@ -27,7 +30,7 @@ export function mountQonticDefaults({ host, restore = null, clear = null, label 
   button.type = 'button';
   button.className = 'qontic-defaults';
   button.textContent = label;
-  button.title = 'Put every setting of this simulation back to its starting value. The level of detail is kept.';
+  button.title = title;
   button.addEventListener('click', () => {
     if (clear) clear();
     if (restore) { restore(); return; }
