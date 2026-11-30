@@ -84,6 +84,9 @@ Details: `templates/qontic-app/README.md`, `shared/QONTIC_TEMPLATE.md`.
 - The app's notes are current: model choices, validation numbers, what remains approximate.
 - Pablo Yepes gives explicit approval before status becomes `published`.
 
+## Notebooks
+The same six parts apply. In Part 2 read "template" as the notebook template (`templates/qontic-notebook/README.md`): header, section bar, themes and questions come from `mountQonticNotebook`; `app.json` has `"type": "notebook"`; sections follow the section contract; Brief and Full depths exist and Brief stands alone; no private header, tab bar, theme or brand name. The app-only items (the `<qontic-controls>` tabs, levels, media toolbar, Simulation / Physics / Rationale tabs) are marked "not applicable", not "fail".
+
 ## How to audit
 1. Identify the app folder and the gate being asked for (dev or published).
 2. Read `standard.html`, the app's `app.json`, `index.html`, `CHANGELOG.md`, engine and tests.

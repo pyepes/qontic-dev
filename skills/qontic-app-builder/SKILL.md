@@ -1,9 +1,9 @@
 ---
 name: qontic-app-builder
-description: Build or extend a Q-Ontic simulation app for the qontic-dev site so that it passes the Q-Ontic App Standard - slot, shared template, physics, interpretations, design, tests and review.
+description: Build, extend or port a Q-Ontic simulation app or guided notebook for the qontic-dev site so that it passes the Q-Ontic App Standard - slot, shared template, physics, interpretations, design, tests and review.
 ---
 
-# Building a Q-Ontic app (contributors)
+# Building a Q-Ontic app or notebook (contributors)
 
 Repo: `qontic/qontic-dev`. Dev site: https://qontic.github.io/qontic-dev/. The production site is a separate repo and takes only apps Pablo Yepes has approved.
 
@@ -68,7 +68,27 @@ apps/<category>/<slug>/
 4. Check that verdict text matches what the run showed. Proofread all text.
 5. Run the `qontic-app-standard` audit and give the user the report. To go on the dev site the app must pass Parts 1 and 2. Do not hide failures.
 
-## 6. Hand-off
+## 6. Notebooks
+A notebook is a guided, multi-section page: text, a demonstration per section, questions. Sections 0, 4, 5 and 7 of this skill apply unchanged. What differs:
+
+- **Template.** Read `templates/qontic-notebook/README.md` and copy `templates/qontic-notebook/index.html` to start. References: `notebooks/double-slit` and `notebooks/bell-atom`. Load `shared/qontic-shell.css`, then `shared/qontic-notebook.css`, and call `mountQonticNotebook({ title, eyebrow, purpose, version })` from `shared/qontic-notebook.js`. It supplies the header, breadcrumbs, footer, sticky section bar, light/dark switch and the questions. Do not write your own header, tab bar, theme or brand name.
+- **Files.** `notebooks/<slug>/` with `index.html`, `app.json` (`"type": "notebook"`, `"status": "draft"`), the engine in its own JS file with no DOM, and `tests/`. No external scripts or fonts.
+- **Page structure.** `<main class="shell">`, a `header` with eyebrow and `h1`, `.qn-intro` with a lead and "You will need", then one `section.section[id][data-nav-label]` per idea.
+- **Section contract.** Title and one-line purpose; plain explanation; "What to notice"; the demonstration (`.section-body` with `.canvas-card` and `.controls`); optional `.challenges`; math and caveats in a collapsed `details.derivation`; optional `.quiz` that needs the idea, not the wording.
+- **Two reading depths.** Mark text `.qn-brief` or `.qn-full`. Brief is the default and must stand alone: section heads, a two-to-three-sentence summary, "What to notice", the demonstration, challenges and questions. Full adds the explanations and the math. If the Brief text of a section runs past a short paragraph, it is too long.
+- **Use the template's components** (`.prose`, `.formula`, `.notice`, `.controls`, `.readout`, `.challenges`, `.quiz`, `.cards`, `.references`). If a design needs something they lack (guided experiments, a comparison hold, data export), build it once as a proposal for the shared template and tell the user; do not ship a private version inside one notebook.
+- **One engine per notebook.** Every demonstration in the notebook calls the same engine module, and the tests cover that module.
+- **Wording.** Orthodox, Pilot Wave, Many Worlds; not "Bohmian" or "Copenhagen" in headings and labels (`quantum-interpretation-views`). Where a view has nothing to say (a stationary state, no measurement), leave it out and say why.
+- **Overlap.** A notebook that covers the topic of an existing app or notebook is not a new notebook. Fold its guided steps and questions into the existing one, and offer its engine as an independent cross-check test for the existing app.
+
+### Porting an existing page to the template
+1. Keep the engine and the teaching text; discard the page's own header, navigation, theme and layout code.
+2. Move the engine to its own file and write the tests before touching the layout, so you can prove the physics did not change in the port. Record a few numbers from the original page and require the ported page to reproduce them.
+3. Rebuild the page section by section on the template. Do not wrap the old page inside the new shell.
+4. Split the text into Brief and Full.
+5. Compare old and new side by side in screenshots at both sizes, then run the audit.
+
+## 7. Hand-off
 - Push to the dev site only as `draft`, and only after the audit report has been shown to the user.
 - Tell the user plainly: what the model is, what it was checked against, what is approximate, every assumption not in the source paper, and which standard items still fail.
 - Publication needs a physics review by a person other than the author, a student-panel review, and Pablo's approval. An AI check replaces none of these. Say so.
