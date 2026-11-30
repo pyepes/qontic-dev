@@ -1,5 +1,8 @@
 # Hydrogen Atom — changelog
 
+## 1.3.5 · 2026-11-30
+- "New electrons" button under the atom (on the canvas on phones), Pilot Wave view only: draws new starting positions from |ψ|² at the present time without resetting the clock. With two electrons on screen it is the way to see other paths. Asked for by Pablo.
+
 ## 1.3.4 · 2026-11-30
 - Default number of electrons drawn: 2 (was 12), decided by Pablo. Links that carry `electrons=` keep their number; the slider still goes from 1 to 50.
 

@@ -3303,6 +3303,7 @@ function setInterpretation(value){
   document.querySelector('.hydrogen-predict')?.toggleAttribute('hidden',interp!=='pw');
   document.getElementById('atomsRow')?.toggleAttribute('hidden',interp!=='pw');
   document.getElementById('lawRow')?.toggleAttribute('hidden',interp!=='pw');
+  document.getElementById('new-electrons')?.toggleAttribute('hidden',interp!=='pw');
   _syncSpinUI();
   if(showCloud) initCloudParts();
   if(superKey==='none') updateInfo();
@@ -3497,6 +3498,8 @@ function resetCamera(){
 document.getElementById('zoom-in').onclick=()=>zoomCamera(1.2);
 document.getElementById('zoom-out').onclick=()=>zoomCamera(1/1.2);
 document.getElementById('reset-camera').onclick=resetCamera;
+// New electrons: other starting positions drawn from |ψ|² at the present time; the clock is not reset.
+document.getElementById('new-electrons').onclick=()=>{ if(showCloud) initCloudParts(); else particles=sampleParticles(nPart,t); };
 document.getElementById('camera-plane').onchange=function(){
   if(this.value) snapCamTo(this.value);
   this.value='';

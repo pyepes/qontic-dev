@@ -172,3 +172,8 @@ body[data-view="physics"] :is(.qontic-media-toolbar, .qontic-media-menu-toggle) 
   background:linear-gradient(rgba(8,21,32,0),rgb(8,21,32))}
 :is(body.light,body.qontic-light) .hydrogen-sidebar.more-below::after{background:linear-gradient(rgba(244,247,252,0),#f4f7fc)}
 .hydrogen-sidebar{scrollbar-width:thin}
+/* Narrow phones: keep the buttons on the canvas in one row */
+@media (max-width: 350px) {
+  .hydrogen-stage-actions .qontic-app-toggle { font-size: 12px; padding-inline: 5px; }
+  #zoom-in, #zoom-out { min-width: 34px; }
+}
