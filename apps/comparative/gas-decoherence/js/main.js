@@ -598,7 +598,7 @@ const ctl = $('sharedControls');
 ctl.addEventListener('qontic:interpretation', e => changeInterpretation(VIEW_OF[e.detail.interpretation] ?? 'orthodox'));
 ctl.addEventListener('qontic:start', () => { if (S.queue <= 0 && !S.flights.size) runStory(); else { S.instant = false; setPlaying(true); } });
 ctl.addEventListener('qontic:stop', () => setPlaying(false));
-function clearScreen() { opening?.hide(); const was = S.playing, nr = S.record.detected; S.ghost = null; resetRecord(); status(''); if (was) runStory(); caption(`Reset: this run's ${nr.toLocaleString('en-US')} click${nr === 1 ? '' : 's'} cleared. The dim earlier molecules stay, so the screen keeps its stripes.`, 'sec-stage-screen'); }
+function clearScreen() { opening?.hide(); const was = S.playing, nr = S.record.detected; S.ghost = null; resetRecord(); status(''); if (was) runStory(); caption(`Reset: this run's ${nr.toLocaleString('en-US')} click${nr === 1 ? '' : 's'} cleared.`, 'sec-stage-screen'); }
 ctl.addEventListener('qontic:reset', clearScreen);
 ctl.addEventListener('qontic:speed', e => { S.speed = Math.max(0.1, Number(e.detail.speed) || 1); configureGas(); });
 ctl.addEventListener('qontic:tab', e => { for (const t of document.querySelectorAll('.qapp-tab')) t.hidden = t.dataset.tab !== e.detail.tab; });
@@ -879,7 +879,7 @@ const DET_HEAD = { trio: ['gas pressure (10⁻⁶ mbar) · stripe contrast', 'pr
 /** The first of the variants that fits the width w at the given font (the last one otherwise). */
 function fitVariant(list, w, font) { if (!Array.isArray(list)) return list; measureCtx ??= document.createElement('canvas').getContext('2d'); measureCtx.font = font; return list.find(t => measureCtx.measureText(t).width <= w) ?? list.at(-1); }
 function detHead(text, o) {
-  const el = $('detHead'); text = fitVariant(text, (o.cssW || el?.clientWidth || 270) - 12, '400 11px Inter, sans-serif');
+  const el = $('detHead'); text = fitVariant(text, (o.cssW || el?.clientWidth || 270) - 12, '400 12px Inter, sans-serif');
   if (el && el.textContent !== text) el.textContent = text;
   if (!text || !o.cssW) return;   // render mode only: the output is the canvases
   const c = detector.c; c.save(); c.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); c.font = '400 11px Inter, sans-serif'; c.fillStyle = COLORS.dim; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(text, 6, 9); c.restore();

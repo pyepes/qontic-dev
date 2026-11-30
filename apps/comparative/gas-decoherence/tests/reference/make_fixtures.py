@@ -1,6 +1,6 @@
 """Python reference numbers for the gas-decoherence app's JS engine (js/physics/).
 
-    python3 reference/decoherence/make_fixtures.py
+    python3 tests/reference/make_fixtures.py
 
 Writes apps/comparative/gas-decoherence/tests/fixtures/python-reference.json: rate-model numbers for every gas,
 the decoherence functions, the vacuum harmonics of the Talbot–Lau beam, predicted patterns and visibilities with gas,
@@ -16,12 +16,12 @@ from qontic_gas import scattering as sc, predict as pr, environment as env, api 
 from qontic_gas.apparatus import Setup  # noqa: E402
 from qontic_gas.params import GASES  # noqa: E402
 
-OUT = HERE.parents[1] / 'apps/comparative/gas-decoherence/tests/fixtures/python-reference.json'
+OUT = HERE.parent / 'fixtures/python-reference.json'
 fl = lambda a: [float(v) for v in np.asarray(a, dtype=float).ravel()]
 
 
 def main():
-    out = {'generator': 'reference/decoherence/make_fixtures.py'}
+    out = {'generator': 'tests/reference/make_fixtures.py'}
     out['hyp1f1'] = [[a, b, z, sc.hyp1f1(a, b, z)] for a, b, z in [(-0.3, 1.5, -0.5), (-0.3, 1.5, -4.0), (-0.3, 1.5, -12.0), (0.5, 1.5, 2.0)]]
     out['gases'] = {}
     for g in GASES:

@@ -1,6 +1,6 @@
 """The molecule's transverse density matrix ρ(x, x′, s) and its master equation: the reference for js/physics/master.js.
 
-    python3 reference/decoherence/master.py
+    python3 tests/reference/master.py
 
 Molecules entering one G1 slit (all entry places, incoherent): ρ₀ = Σ_u w_u ψ_u ψ_u† / Σ_u w_u. Between the gratings
 
@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from qontic_gas.apparatus import Setup  # noqa: E402
 
-OUT = HERE.parents[1] / 'apps/comparative/gas-decoherence/tests/fixtures/master-reference.json'
+OUT = HERE.parent / 'fixtures/master-reference.json'
 
 # Three parameter sets: vacuum; methane-like decoherence with the default kicks; strong, gentle kicks at another d and v.
 CASES = [

@@ -270,7 +270,7 @@ body.dragging-split { user-select: none; cursor: col-resize; }
 .tree-side #burstNote { font-size: 12px; line-height: 1.35; margin: 2px 0 0; }
 .detector-cell { position: relative; }
 .detector-cell .det-btn { position: absolute; left: 6px; right: 6px; bottom: 44px; height: 26px; border-radius: 6px; border: 1px solid #4c7488; background: #0d2230; color: #d6e8ef; font: 500 12px Inter, sans-serif; cursor: pointer; }
-.detector-cell .det-head { position: absolute; left: 6px; right: 4px; top: 2px; font: 400 11px/13px Inter, sans-serif; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.detector-cell .det-head { position: absolute; left: 6px; right: 4px; top: 2px; font: 400 12px/15px Inter, sans-serif; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .detector-cell .det-btn[aria-pressed="true"] { background: #3a2a14; border-color: #f0a24a; color: #f7cf9a; }
 .gas-block #scaleCard { width: 100%; height: 96px; display: block; margin-top: 10px; }
 @media (max-width: 900px) {
@@ -285,7 +285,7 @@ body:not([data-view="pilot"]) [data-only="pilot"] { display: none !important; }
 .detector-cell .det-btn.pulse { animation: det-pulse 1.2s ease-in-out 3; }
 @keyframes det-pulse { 50% { border-color: #f0a24a; color: #f7cf9a; } }
 @media (prefers-reduced-motion: reduce) { .detector-cell .det-btn.pulse { animation: none; border-color: #f0a24a; } }
-@media (max-width: 559px) { .detector-cell .det-head { top: 0; font-size: 10px; line-height: 12px; } }
+@media (max-width: 559px) { .detector-cell .det-head { top: 0; font-size: 12px; line-height: 15px; } }
 
 /* Under the hood */
 .qapp-dock h3 { margin: 6px 0 2px; font: 600 13px Inter, Arial, sans-serif; color: #e3f2f8; }
@@ -374,3 +374,4 @@ label .help { margin-left: 6px; }
 .send-row { display: flex; gap: 6px; align-items: center; }
 #sortBtn[aria-pressed="true"] { background: #3a2a14; border-color: #f0a24a; color: #f7cf9a; }
 @media (max-width: 900px) { .detector-cell { height: auto; min-height: 420px; } }
+.detector-cell .note-3d { position: static; transform: none; max-width: none; padding: 4px 6px; }
