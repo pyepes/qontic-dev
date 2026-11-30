@@ -1,5 +1,10 @@
 # Hydrogen Atom — changelog
 
+## 1.3.1 · 2026-11-30
+Visibility of the density, above all in the Orthodox view, where there are no electrons to look at (reported by Pablo: 1s was barely visible).
+- Exposure of the Volume display: the colours are multiplied by a gain, fixed for each state, so that the brightest line of sight reaches the same level in every state (1s: ×1.8; 3s: ×1.5; 2p₊₁: ×1.1; 3d_xy: ×1.0). The opacity is unchanged, so nodes and shells show as before, and a density that changes in time still brightens and dims. Dark theme only.
+- Spin colouring (cyan ρ↑, magenta ρ↓) is used only when both spin channels are populated. With the default spin up along z the density is drawn with the usual palette, so it looks the same with either guidance law and in both views; 1.3.0 showed it in flat cyan with a spin legend, also in the Orthodox view.
+
 ## 1.3.0 · 2026-11-30
 The guidance law is a visible choice, and the app opens with the spin term (decided by Pablo, so that the electrons move in every state).
 - Core tab, every level, Pilot Wave view: "Guidance law: Standard | With spin". Standard is v = Im(∇ψ/ψ); With spin adds the Pauli spin term. It replaces the Spin term button of the Advanced tab.

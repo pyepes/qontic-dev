@@ -1207,6 +1207,52 @@ function sampledSpinColor(x,y,z,density){
   ];
 }
 
+// ── Exposure of the density volume ─────────────────────────────────────────────
+// A compact state (1s above all) puts little light along any line of sight and was drawn very
+// dim, hard to see without the electrons (Orthodox view). The colours are multiplied by a gain
+// chosen so that the brightest line of sight reaches the same level in every state. The opacity
+// per step is not changed, so what hides what (nodes, shells) is as before. The gain is fixed
+// for a state: it does not follow the density in time, so a density that sloshes still gets
+// brighter and dimmer as it should. Dark theme only (on a light background brighter is paler).
+const VOL_TARGET_LUM=0.62, VOL_MAX_GAIN=4;
+let volExposure=1, volExposureKey='';
+function updateVolExposure(){
+  const key=[superKey,orbIdx,spinColouring(),spinMode,spinTheta,spinPhi,densOp,isoOp,VRES,lightTheme,showPhase,densityPalette].join('|');
+  if(key===volExposureKey) return volExposure;
+  volExposureKey=key;
+  volExposure=1;
+  if(!voxelVals||lightTheme||showPhase||voxelMaxV<=1e-30) return volExposure;
+  const N=VRES, rm=rMax();
+  let best=0, at=0;
+  for(let i=0;i<voxelVals.length;i++) if(voxelVals[i]>best){best=voxelVals[i];at=i;}
+  // Voxel index -> position (same layout as sampleVoxel: x fastest? resolved by probing below).
+  const pos=k=>-rm+2*rm*k/(N-1);
+  const cands=[[at%N,Math.floor(at/N)%N,Math.floor(at/(N*N))],[Math.floor(at/(N*N)),Math.floor(at/N)%N,at%N]].map(([a,b,c])=>[pos(a),pos(b),pos(c)]);
+  const here=cands.reduce((m,c)=>sampleVoxel(c[0],c[1],c[2])>sampleVoxel(m[0],m[1],m[2])?c:m);
+  const STEPS=220, bigDist=rm*3, step=bigDist*2/STEPS, base=27/STEPS*densOp, clip=0.008+isoOp*0.65;
+  const spinCol=spinColouring()&&voxelRhoUp;
+  let peak=0;
+  for(const dir of [[1,0,0],[0,1,0],[0,0,1]]){
+    let accL=0, accA=0;
+    for(let k=0;k<STEPS&&accA<0.97;k++){
+      const d=-bigDist+k*step;
+      const x=here[0]*(1-dir[0])+dir[0]*d, y=here[1]*(1-dir[1])+dir[1]*d, z=here[2]*(1-dir[2])+dir[2]*d;
+      if(Math.abs(x)>rm||Math.abs(y)>rm||Math.abs(z)>rm) continue;
+      const raw=sampleVoxel(x,y,z);
+      if(raw<1e-30) continue;
+      const v=Math.pow(raw/voxelMaxV,DENS_GAMMA);
+      if(v<clip) continue;
+      let r,g,b;
+      if(spinCol) [r,g,b]=sampledSpinColor(x,y,z,raw); else [r,g,b]=palColor(v,densityPalette);
+      const sa=v*base*(1-accA);   // as in the GPU shader
+      accL+=(0.2126*r+0.7152*g+0.0722*b)/255*sa; accA+=sa;
+    }
+    peak=Math.max(peak,accL);
+  }
+  if(peak>1e-4) volExposure=Math.max(1,Math.min(VOL_MAX_GAIN,VOL_TARGET_LUM/peak));
+  return volExposure;
+}
+
 function renderVolume(cam,preview=false){
   // proj() maps world point P to screen as:
   //   sx = W/2 + dot(P, right) * sc
@@ -1234,6 +1280,7 @@ function renderVolume(cam,preview=false){
   // Per-step base opacity: normalise so that integrated look is independent of STEPS.
   // Calibrated at STEPS=90 → baseDens=0.30; scales as 90/STEPS for larger step counts.
   const baseDens=27/STEPS;
+  const gain=showPhase?1:updateVolExposure();
 
   for(let py=0;py<rh;py++){
     for(let px=0;px<rw;px++){
@@ -1260,7 +1307,7 @@ function renderVolume(cam,preview=false){
         const v=Math.pow(raw/voxelMaxV,DENS_GAMMA); // same exponent as slices/projections
         if(v<0.008+isoOp*0.65) continue;      // isoOp=0: show all; isoOp=1: show top ~35%
         let cr,cg,cb,ca;
-        if(spinEnabled&&voxelRhoUp){
+        if(spinColouring()&&voxelRhoUp){
           [cr,cg,cb]=sampledSpinColor(wx,wy,wz,raw);ca=v;
         }else if(showPhase){
           const[re,im]=sampleVoxelReIm(wx,wy,wz);
@@ -1274,8 +1321,9 @@ function renderVolume(cam,preview=false){
           const c=volColor(v);cr=c.r;cg=c.g;cb=c.b;ca=c.a;
         }
         const sa=ca*baseDens*densOp*(1-accA); // densOp: per-step absorption (low=ray penetrates deeper)
-        accR+=cr*sa; accG+=cg*sa; accB+=cb*sa; accA+=sa;
+        accR+=cr*sa*gain; accG+=cg*sa*gain; accB+=cb*sa*gain; accA+=sa;
       }
+      accA=Math.max(accA,Math.min(1,Math.max(accR,accG,accB)/255));
 
       const idx=(py*rw+px)*4;
       img.data[idx  ]=Math.min(255,accR)|0;
@@ -1366,6 +1414,7 @@ uniform float u_t;
 uniform float u_en;
 uniform float u_volmode; // 0=isosurface lobes  1=density volume  2=phase volume
 uniform float u_densOp;  // opacity multiplier passed from JS densOp
+uniform float u_gain;    // colour gain of the density volume (exposure, see updateVolExposure)
 uniform float u_isoOp;   // fog-clip threshold passed from JS isoOp
 // Spin dual-channel uniforms (u_spinMode=0 → original behaviour unchanged)
 uniform float u_spinMode;    // 0=no spin  1=dual channel
@@ -1430,9 +1479,11 @@ void main(){
       }else{
         col=texture(u_densTex,vec2(v,0.5)).rgb;
       }
-      acc.rgb+=col*sa;
+      acc.rgb+=col*sa*u_gain;
       acc.a+=sa;
     }
+    acc.rgb=min(acc.rgb,vec3(1.0));
+    acc.a=max(acc.a,max(acc.r,max(acc.g,acc.b)));
     outColor=acc;
     return;
   }
@@ -1541,7 +1592,7 @@ void main(){
   gl2.bindVertexArray(null);
 
   // Uniform locations
-  ['u_vol','u_res','u_thresh','u_sc','u_rm','u_cf','u_cr','u_cu','u_phase','u_t','u_en','u_volmode','u_phaseTex','u_densTex','u_densOp','u_isoOp','u_spinMode','u_sign','u_spinUpCol','u_spinDnCol']
+  ['u_vol','u_res','u_thresh','u_sc','u_rm','u_cf','u_cr','u_cu','u_phase','u_t','u_en','u_volmode','u_phaseTex','u_densTex','u_densOp','u_gain','u_isoOp','u_spinMode','u_sign','u_spinUpCol','u_spinDnCol']
     .forEach(n=>{lobeUnif[n]=gl2.getUniformLocation(lobeProg,n);});
 
   // Create RGBA8 3D texture (R=density, G=Re(ψ) in [0,1], B=Im(ψ) in [0,1]).
@@ -1656,12 +1707,13 @@ function renderLobesGL(cam, volmode=0){
   gl2.uniform1f(lobeUnif['u_phase'],showPhase?1.0:0.0);
   gl2.uniform1f(lobeUnif['u_volmode'],volmode);
   gl2.uniform1f(lobeUnif['u_densOp'],densOp);
+  gl2.uniform1f(lobeUnif['u_gain'],updateVolExposure());
   gl2.uniform1f(lobeUnif['u_isoOp'],isoOp);
   const pureEn=0;   // global phase e^{−iEt} not shown (see psiForPhase)
   gl2.uniform1f(lobeUnif['u_t'],t);
   gl2.uniform1f(lobeUnif['u_en'],pureEn);
   // Spin uniforms
-  gl2.uniform1f(lobeUnif['u_spinMode'],(spinEnabled&&spinComps.length&&!showPhase)?1.0:0.0);
+  gl2.uniform1f(lobeUnif['u_spinMode'],(spinColouring()&&!showPhase)?1.0:0.0);
   gl2.uniform1f(lobeUnif['u_sign'],psiRealUpToPhase()?1.0:0.0);
   gl2.uniform3f(lobeUnif['u_spinUpCol'],spinUpColor.r/255,spinUpColor.g/255,spinUpColor.b/255);
   gl2.uniform3f(lobeUnif['u_spinDnCol'],spinDnColor.r/255,spinDnColor.g/255,spinDnColor.b/255);
@@ -1741,7 +1793,7 @@ function renderLobes(cam, preview=false){
 
       // Use the same color quantities as the WebGL2 renderer.
       let cr,cg,cb;
-      if(spinEnabled&&voxelRhoUp){
+      if(spinColouring()&&voxelRhoUp){
         [cr,cg,cb]=sampledSpinColor(hx,hy,hz,thresh);
       }else if(showPhase){
         const[rp,ip]=psiForPhase(hx,hy,hz);
@@ -2763,6 +2815,15 @@ function _syncVizUI(){
 //  SPIN UI (toggle, mode, colour pickers)
 // ════════════════════════════════════════════════════════════════
 // The state is a spinor that the button must not destroy: a spin preset or a j-state.
+// Spin colouring (cyan for ρ↑, magenta for ρ↓) is used only when both spin channels are populated.
+// A spinor with one channel, such as the default spin up along z, has the density of the spinless
+// state and is drawn with the same palette, so the picture does not change with the guidance law
+// or the view.
+function spinColouring(){
+  return spinEnabled&&spinComps.length>0
+    &&spinComps.some(c=>Math.hypot(c.upRe,c.upIm)>1e-9)&&spinComps.some(c=>Math.hypot(c.dnRe,c.dnIm)>1e-9);
+}
+
 function spinorStateSelected(){
   return spinEnabled&&(Boolean(SPIN_SUPERS[superKey])||(spinMode==='jstate'&&superKey==='none'));
 }
@@ -2958,10 +3019,10 @@ function updateLegend(){
   const phaseRow=(lbl)=>`<button id="phase-palette-button" class="lrow-btn" onclick="openLegPhasePalPop(event)" title="Change phase palette"><span class="lsw" style="background:${curPhasePal.grad}"></span>${lbl}</button>`;
   const volRows   = showPhase
     ? phaseRow(phaseLegendText())
-    : spinEnabled ? '<div class="lrow">Spin density volume</div>' : palRow('|ψ|² volume');
+    : spinColouring() ? '<div class="lrow">Spin density volume</div>' : palRow('|ψ|² volume');
   const lobeRows  = showPhase
     ? phaseRow(phaseLegendText())
-    : spinEnabled ? '<div class="lrow">Spin density isosurface</div>' : (psiRealUpToPhase()
+    : spinColouring() ? '<div class="lrow">Spin density isosurface</div>' : (psiRealUpToPhase()
         ? `<div class="lrow"><span class="lsw" style="background:#e16e14"></span>ψ &gt; 0 lobe</div><div class="lrow"><span class="lsw" style="background:linear-gradient(90deg,#1010c0,#4060e0,#8090ff)"></span>ψ &lt; 0 lobe</div>`
         : `<div class="lrow"><span class="lsw" style="background:#e16e14"></span>|ψ|² surface (ψ is complex: use Phase for arg ψ)</div>`);
   const contourRow=isoOp>0?`<div class="lrow"><span class="lsw" style="background:transparent;border:1.5px solid rgba(0,220,255,.8);border-radius:2px"></span>Density contour</div>`:'';
@@ -2972,7 +3033,7 @@ function updateLegend(){
   const palOpts=PAL_META.map(p=>`<button type="button" aria-pressed="${p.key===densityPalette}" class="pal-opt${p.key===densityPalette?' selected':''}" onclick="setPaletteByKey('${p.key}');document.getElementById('density-palette-button').focus()"><span class="pal-swatch" style="background:${p.grad}"></span>${p.label}</button>`).join('');
   const phaseOpts=PHASE_PAL_META.map(p=>`<button type="button" aria-pressed="${p.key===phasePalette}" class="pal-opt${p.key===phasePalette?' selected':''}" onclick="setPhasePaletteByKey('${p.key}');document.getElementById('phase-palette-button').focus()"><span class="pal-swatch" style="background:${p.grad}"></span>${p.label}</button>`).join('');
   // Spin channel rows
-  const spinRows=spinEnabled&&spinComps.length&&!showSlice?`
+  const spinRows=spinColouring()&&!showSlice?`
     <div class="lrow spin-lrow">
       <button class="lrow-btn" onclick="document.getElementById('spinUpPicker').click()" title="Change spin-↑ colour"><span class="lsw" id="spinUpSwatch" style="background:${spinUpColor.hex}"></span>Spin ↑ (ρ<sub>↑</sub>)</button>
       <input type="color" id="spinUpPicker" tabindex="-1" aria-label="Spin up color" style="opacity:0;position:absolute;width:0;height:0" value="${spinUpColor.hex}" oninput="setSpinUpColor(this.value)">

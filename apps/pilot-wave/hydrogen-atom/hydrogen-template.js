@@ -6,7 +6,7 @@ import { mountQonticShortcuts } from '../../../shared/qontic-shortcuts.js';
 import { mountQonticQuiz } from '../../../shared/qontic-quiz.js?v=10';
 import { mountQonticLevels } from '../../../shared/qontic-levels.js?v=2';
 import { mountQonticDefaults } from '../../../shared/qontic-defaults.js?v=1';
-import { APP_RELEASE } from './release.js?v=1.3.0';
+import { APP_RELEASE } from './release.js?v=1.3.1';
 
 const controls = document.querySelector('qontic-controls');
 const canvas = document.getElementById('c');
