@@ -375,3 +375,6 @@ label .help { margin-left: 6px; }
 #sortBtn[aria-pressed="true"] { background: #3a2a14; border-color: #f0a24a; color: #f7cf9a; }
 @media (max-width: 900px) { .detector-cell { height: auto; min-height: 420px; } }
 .detector-cell .note-3d { position: static; transform: none; max-width: none; padding: 4px 6px; }
+
+/* 2.0.0 review item 2: the quiz card as in apps/experiments/recoiling-slit (centred, at most 1100 px) */
+.qapp #quiz { max-width: 1100px; margin: 15px auto; }
