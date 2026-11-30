@@ -406,3 +406,9 @@ html.qontic-light .qontic-footer, html.qontic-light .qontic-footer span, html.qo
 html.qontic-light .qontic-footer a { color: #0b5f73; }
 /* the shared header stays navy in both themes, so its view label keeps the light text colour */
 .qontic-header-tools > .qontic-stage-label { color: #a9c4d2; }
+/* 2.0.0 round-2 bug 3: Send is the primary action (filled), Sort and Restore secondary (outlined, quieter), in both themes */
+#send.qontic-app-toggle { background: #55d8e6; border-color: #55d8e6; color: #04121b; font-weight: 600; }
+#send.qontic-app-toggle:hover { background: #7cecff; border-color: #7cecff; color: #04121b; }
+html.qontic-light #send.qontic-app-toggle { background: #0b6f7f; border-color: #0b6f7f; color: #ffffff; }
+html.qontic-light #send.qontic-app-toggle:hover { background: #075c69; border-color: #075c69; color: #ffffff; }
+.qapp-controls .qontic-defaults { color: var(--gd-text-dim); border-color: var(--border-color); font-weight: 400; }
