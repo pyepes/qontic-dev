@@ -412,3 +412,6 @@ html.qontic-light .qontic-footer a { color: #0b5f73; }
 html.qontic-light #send.qontic-app-toggle { background: #0b6f7f; border-color: #0b6f7f; color: #ffffff; }
 html.qontic-light #send.qontic-app-toggle:hover { background: #075c69; border-color: #075c69; color: #ffffff; }
 .qapp-controls .qontic-defaults { color: var(--gd-text-dim); border-color: var(--border-color); font-weight: 400; }
+/* a slider row that does not fit the panel (about 900-1280 px wide) puts its value on a second line instead of past the panel's edge */
+.ctl-row.slider { flex-wrap: wrap; row-gap: 2px; }
+.ctl-row.slider output { margin-left: auto; }

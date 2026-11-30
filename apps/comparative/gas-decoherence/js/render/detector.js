@@ -95,7 +95,7 @@ export function renderScreens(view, S, top, bottom, labels) {
   const c = view.c; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; c.lineWidth = 1; c.setLineDash([]); c.clearRect(0, 0, W, H); labels.begin();
   const w = S.w, mid = (top + bottom) / 2, half = (bottom - top) / 2, yOf = x => mid - x / w * half, rec = S.record, pf = S.prefill, d = S.d;
   const cls = dx => { const f = ((dx / d) % 1 + 1) % 1; return Math.floor(f * 4 + 0.5) % 4; };
-  const defs = S.mode === 'pair' ? [{ id: 'twin', title: `no collisions · V = ${pct(S.V0)}`, twin: true }, { id: 'gas', title: `with gas · V = ${pct(S.V)}` }]
+  const defs = S.mode === 'pair' ? [{ id: 'twin', title: `no collisions · V = ${pct(S.V0)}`, titles: [`no collisions · V = ${pct(S.V0)}`, `no collisions · ${pct(S.V0)}`, `V₀ = ${pct(S.V0)}`], twin: true }, { id: 'gas', title: `with gas · V = ${pct(S.V)}`, titles: [`with gas · V = ${pct(S.V)}`, `with gas · ${pct(S.V)}`, `V = ${pct(S.V)}`] }]
     : S.mode === 'sorted' ? [0, 1, 2, 3].map(k => ({ id: 's' + k, title: `shift ${k}/4`, sel: k }))
     : S.mode === 'trio' ? S.trio.map(t => ({ id: t.current ? 'gas' : 'p' + t.p, title: `${t.p === 0 ? 'no gas' : t.p} · ${pct((t.p === 0 ? t.pred.V0 : t.pred.V))}`, trio: t }))
     : [{ id: 'gas', title: '' }];
@@ -153,6 +153,7 @@ export function renderScreens(view, S, top, bottom, labels) {
     if (col.sel === undefined) { if (!col.trio) curve('vac', [4, 3], 'rgba(184,216,226,0.8)'); if (!col.twin) curve('gas', [], COLORS.theory); }
     else curve('shift', [4, 3], 'rgba(219,236,243,0.95)');
     c.restore();
+    if (col.titles) { c.font = `600 12px ${labels.family || 'Inter, sans-serif'}`; col.title = col.titles.find(t => c.measureText(t).width <= colW - 8) ?? col.titles.at(-1); }   // a narrow column takes a shorter heading, 8 px apart
     if (col.title) labels.add('t-' + col.id, col.title, col.x0, top - 11, { priority: 40, color: col.twin || (col.trio && !col.trio.current) ? COLORS.dim : COLORS.text, weight: 600, offsets: [[0, 0]] });
     if (col.trio && !col.trio.current) { c.fillStyle = 'rgba(7,19,29,0.25)'; continue; }   // one count label, under the current pressure
     if (col.trio) { c.strokeStyle = '#ffffff'; c.lineWidth = 1.2; c.strokeRect(col.x0 - 1, top - 1, col.hx1 - col.x0 + 2, bottom - top + 2); }
