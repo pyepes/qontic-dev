@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Standard — Q-Ontic Lab</title>
+  <meta name="description" content="The checklist every Q-Ontic app must pass before it is published." />
+  <meta name="robots" content="noindex,follow" />
+  <link rel="icon" type="image/svg+xml" href="shared/favicon.svg" />
+  <style>
+    :root { --blue:#003366; --blue2:#0055aa; --bg:#f7f8fb; --border:#dbe3f0; --text:#263238; --muted:#5f6b7a; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    header { background:linear-gradient(135deg,#00264d,#004080); color:white; text-align:center; padding:1.8rem 1rem 1.6rem; }
+    header h1 { margin:0; font-size:2.25rem; }
+    header p { max-width:780px; margin:.5rem auto 0; opacity:.93; }
+    header a { color:white; }
+    .home-link { display:inline-block; margin-bottom:.6rem; font-size:.88rem; text-decoration:none; opacity:.9; }
+    .home-link:hover { opacity:1; text-decoration:underline; }
+    main { max-width:760px; margin:1.8rem auto 2.5rem; padding:0 1rem; }
+    section { margin:0 0 2.4rem; }
+    h2 { margin:0 0 .8rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); color:var(--blue); font-size:1.35rem; }
+    h3 { margin:1.5rem 0 .3rem; color:var(--blue); font-size:1.05rem; }
+    p { margin:.6rem 0; }
+    a { color:var(--blue2); }
+    .mission { background:white; border:1px solid var(--border); border-left:4px solid var(--blue); border-radius:8px; padding:1.1rem 1.3rem; font-size:1.05rem; }
+    .mission p:first-child { margin-top:0; }
+    .mission p:last-child { margin-bottom:0; }
+    .bell { color:#44515f; }
+    .resources { display:flex; flex-wrap:wrap; gap:.6rem; margin:.9rem 0 0; padding:0; list-style:none; }
+    .resources a { display:inline-block; padding:.45rem .95rem; background:white; border:1px solid var(--border); border-radius:6px; font-weight:600; text-decoration:none; }
+    .resources a:hover { background:#f1f6fb; }
+    .references { padding-left:1.3rem; color:#44515f; font-size:.92rem; }
+    .references li { margin:.35rem 0; }
+    sup a { text-decoration:none; }
+    footer { margin-top:2rem; padding:1.3rem 1rem; text-align:center; color:#52606d; background:#eef2f7; border-top:1px solid var(--border); font-size:.88rem; }
+    footer p { margin:.25rem 0; }
+    footer a { color:var(--blue2); text-decoration:none; }
+    @media(max-width:700px) { header h1 { font-size:1.9rem; } }
+    table { border-collapse:collapse; width:100%; background:white; margin:.9rem 0; }
+    th, td { border:1px solid var(--border); padding:.45rem .7rem; text-align:left; vertical-align:top; }
+    th { background:#eef2f7; color:var(--blue); }
+    ul.check { list-style:none; padding-left:0; margin:.6rem 0; }
+    ul.check li { position:relative; padding:.3rem 0 .3rem 1.7rem; border-bottom:1px solid #e9eef5; }
+    ul.check li::before { content:""; position:absolute; left:.1rem; top:.62rem; width:.85rem; height:.85rem; border:1.5px solid var(--blue); border-radius:2px; background:white; }
+    code { background:#eef2f7; padding:.05rem .3rem; border-radius:3px; font-size:.92em; }
+    .lead { color:#44515f; }
+    @media print { header { background:none; color:black; } header a, footer { display:none; } }
+  </style>
+</head>
+<body>
+<header>
+  <a class="home-link" href="index.html">← Q-Ontic Lab home</a>
+  <h1>Q-Ontic App Standard</h1>
+  <p>The checklist every app must pass before it is published.</p>
+</header>
+<main>
+
+  <section id="how">
+    <h2>How this works</h2>
+    <p>An app is done only when it passes every item below. This applies to every author and to AI-built apps alike.</p>
+    <ul>
+      <li><strong>Freeze.</strong> No new app starts until the backlog passes this list.</li>
+      <li><strong>One at a time.</strong> After the freeze, each person has one app in progress.</li>
+      <li><strong>Three gates.</strong> An app moves up only when it meets the gate.</li>
+    </ul>
+    <table>
+      <thead><tr><th>Gate</th><th>Where</th><th>Required</th></tr></thead>
+      <tbody>
+        <tr><td>Draft</td><td>Author’s own folder</td><td>Nothing</td></tr>
+        <tr><td>Dev</td><td>qontic-dev, status <code>draft</code></td><td>Parts 1 and 2</td></tr>
+        <tr><td>Published</td><td>Production site</td><td>All six parts</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="slot">
+    <h2>1. Earns its slot</h2>
+    <p class="lead">The author answers these before building.</p>
+    <ul class="check">
+      <li>One sentence states what a student understands after this app that no existing Q-Ontic app teaches.</li>
+      <li>It does not overlap an existing app or draft. If it does, it extends that app instead.</li>
+      <li>It belongs to a named module, and the module’s primary app is stated.</li>
+      <li>It rests on a named paper, a named experiment or a standard textbook topic.</li>
+    </ul>
+  </section>
+
+  <section id="template">
+    <h2>2. Template</h2>
+    <p class="lead">A script can check most of this part. Details are in <code>templates/qontic-app/README.md</code> and <code>shared/QONTIC_TEMPLATE.md</code>.</p>
+    <ul class="check">
+      <li>Standard folder: <code>index.html</code>, <code>app.json</code>, <code>CHANGELOG.md</code>, <code>js/release.js</code>, the engine in its own file, <code>tests/</code>.</li>
+      <li>Header, breadcrumbs and footer come from the shared shell. No copied markup or CSS.</li>
+      <li>Controls are the shared <code>&lt;qontic-controls&gt;</code>: Start/Stop, Reset, speed, and Core / Advanced / Display tabs.</li>
+      <li>Core holds only what is needed to run and understand the model. Model parameters go in Advanced, appearance in Display.</li>
+      <li>A “Restore default settings” button from the shared defaults module returns the app to its first-visit state.</li>
+      <li>Shared media toolbar (screenshot, share link, expand, video) and keyboard shortcuts.</li>
+      <li>Dark and light themes both work, canvas included.</li>
+      <li>Top tabs are Simulation / Physics / Rationale.</li>
+      <li>Levels (Basic / Standard / Expert) use the shared levels module.</li>
+      <li>Prediction questions sit in a Quiz tab built on the shared quiz module, never in Core.</li>
+      <li><code>app.json</code> is complete: title, category, module, topics, level, description, interpretations, status.</li>
+      <li>The title names the physics, not the technology (no “WebGL”, “3D”, “Analytical”).</li>
+      <li>The share link carries the parameters and the view.</li>
+      <li>Every change bumps the version and adds a changelog entry saying what changed and why.</li>
+    </ul>
+  </section>
+
+  <section id="physics">
+    <h2>3. Physics</h2>
+    <p class="lead">The app shows a real model, not a cartoon.</p>
+    <ul class="check">
+      <li>The wave function is computed from the model. Nothing is drawn by hand to look right.</li>
+      <li>Parameters come from the source paper, and the Physics tab cites it.</li>
+      <li>Every assumption not stated in the source is listed in the Physics tab.</li>
+      <li>Any exaggeration of length or time in the display is stated, with the factor.</li>
+      <li>The engine has no interface code and runs on its own from the command line.</li>
+      <li>At least one independent cross-check passes as an automated test: an analytic limit, a second method or a published number.</li>
+      <li>Simulated counts agree with |ψ|² within the expected statistical fluctuations.</li>
+      <li>Every count or hit shown in a panel is a particle from the animation, not a separate random draw.</li>
+      <li>Any verdict or summary text matches what the run showed.</li>
+    </ul>
+  </section>
+
+  <section id="interpretations">
+    <h2>4. Interpretations</h2>
+    <p class="lead">All views run on the same model and the same wave function.</p>
+    <ul class="check">
+      <li>The app states which views it offers and why. Where a view has nothing to say (no measurement, no branching), it is left out.</li>
+      <li>Switching view changes what is drawn as real, never the predictions.</li>
+      <li>Wording follows the project’s interpretation guide. The orthodox view is not presented as a picture of what happens.</li>
+      <li>Objects are labelled as what they are (an electron in its own atom, not “an atom”).</li>
+      <li>The <code>interpretations</code> field in <code>app.json</code> matches the views offered.</li>
+    </ul>
+  </section>
+
+  <section id="design">
+    <h2>5. Design</h2>
+    <p class="lead">A student understands the first screen at a glance.</p>
+    <ul class="check">
+      <li>The first screen shows a large canvas and the minimum of controls.</li>
+      <li>Setup details are in the Physics tab, not on the main view.</li>
+      <li>Result plots sit in a column to the right of the canvas and can be minimized. Nothing is drawn over the canvas.</li>
+      <li>The layout uses most of the screen width.</li>
+      <li>No overflow, clipped text or overlapping labels at 1440×1000 and at 390×844 (phone), in each view and both themes.</li>
+      <li>A full run produces no console errors and no panel goes blank when it ends.</li>
+      <li>All text is proofread: no typos, no broken sentences.</li>
+    </ul>
+  </section>
+
+  <section id="review">
+    <h2>6. Review and sign-off</h2>
+    <p class="lead">Nobody approves their own app.</p>
+    <ul class="check">
+      <li>A person other than the author reviews the physics. The record gives name, date and what was checked.</li>
+      <li>A student-panel review has been run and its blocking items are fixed.</li>
+      <li>Review fixes go in one step per release, each checked on the dev site before the next.</li>
+      <li>Any AI-made change to teaching content has been read as a diff by a person before it is accepted.</li>
+      <li>The app’s notes are current: model choices, validation numbers, what remains approximate.</li>
+      <li>Pablo Yepes gives explicit approval before the status becomes <code>published</code>.</li>
+    </ul>
+  </section>
+
+  <p class="lead">Version of 30 November 2026. Questions: <a href="mailto:qonticlab@rice.edu">qonticlab@rice.edu</a>.</p>
+
+</main>
+<footer>
+  <p>Q-Ontic Lab is a research and education project at Rice University.</p>
+  <p><a href="index.html">Home</a> &nbsp;|&nbsp; <a href="about.html">Mission</a> &nbsp;|&nbsp; <a href="collaborators.html">Team</a> &nbsp;|&nbsp; Contact: <a href="mailto:qonticlab@rice.edu">qonticlab@rice.edu</a></p>
+</footer>
+</body>
+</html>

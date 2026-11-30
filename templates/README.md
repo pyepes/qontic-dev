@@ -6,3 +6,5 @@ This directory is the canonical starting point for new Q-Ontic interactive mater
 - [`qontic-notebook/`](./qontic-notebook/) — guided multi-section notebooks with the same header, footer and themes.
 
 Runtime-wide brand assets live in [`../shared/`](../shared/). Templates consume those assets; individual apps should not duplicate them.
+
+Every app must pass the [Q-Ontic app standard](../standard.html) before it is published.
