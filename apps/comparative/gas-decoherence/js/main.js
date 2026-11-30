@@ -68,6 +68,23 @@ const S = {
   colorMode: 'crests', ensembleOn: false, arrowsOn: false, zoomOn: false, story: null, scale: params.get('scale') === 'lab' ? 'lab' : 'teaching', crests: true, cloudOn: true, twinOn: true, warp: 1, stopped: 0, skipped: 0,
   prefill: null, caption: null, pfOn: false,   // 2.0.0: no earlier molecules on the screen (every click is from this run)
 };
+// ------------------------------------------------------------------ 2.0.0: the share link carries the model, the seed, the scale, the level
+// and the view (standard, Part 2). Keys are those of DEFAULTS; parseParams clamps every value to LIMITS, so a bad link gives the
+// nearest allowed setting. Only values that differ from the defaults are written, so a plain link stays plain.
+const URL_KEYS = ['p', 'gas', 'T', 'model', 'd', 'v', 'dv', 'L', 'a', 'g2', 'ell', 'mass', 'strength', 'det', 'screen'];
+const EXPERT_KEYS = ['d', 'v', 'dv', 'L', 'a', 'g2', 'ell', 'mass', 'strength', 'det', 'screen'];
+const urlAsked = URL_KEYS.filter(k => params.has(k));
+for (const k of urlAsked) S.raw[k] = k === 'gas' || k === 'model' ? params.get(k) : Number(params.get(k));
+/** The address bar (and so the shared toolbar's link) after any change of the model, the seed, the scale or the level. */
+function shareState() {
+  if (S.renderMode || !S.prm) return;
+  const u = new URL(location.href), q = u.searchParams, same = (a, b) => (typeof b === 'number' ? Math.abs(Number(a) - b) < 1e-9 : String(a) === String(b));
+  for (const k of URL_KEYS) { const v = S.prm[k]; if (v === undefined || same(v, DEFAULTS[k])) q.delete(k); else q.set(k, typeof v === 'number' ? String(+v.toPrecision(6)) : v); }
+  if (S.seed !== 1) q.set('seed', String(S.seed)); else q.delete('seed');
+  if (S.scale === 'lab') q.set('scale', 'lab'); else q.delete('scale');
+  const lv = document.body.dataset.qonticLevel; if (lv && lv !== 'basic') q.set('level', lv); else q.delete('level');
+  if (u.href !== location.href) window.history.replaceState?.(null, '', u);
+}
 /** Seeded uniforms for the illustrative parts (scattered atoms), so render mode is deterministic. */
 const rnd = () => { S.rngState = (Math.imul(S.rngState, 1664525) + 1013904223) >>> 0; return S.rngState / 4294967296; };
 
@@ -78,6 +95,7 @@ function rebuild({ keepRecord = false } = {}) {
   S.prm = parseParams(S.raw); S.setup = setupFrom(S.prm); S.pred = predict(S.setup, S.prm); S.nfun = nsimFn(S.setup, S.prm);
   S.modelKey = JSON.stringify(S.prm); S.theory.clear(); S.recordH = null; S.treeKey = ''; S.reduced.clear(); S.images.clear();
   if (!keepRecord) resetRecord({ keepRunning: true });
+  if (S.uiBuilt) shareState();
   S.carpetC = S.carpetVac = null; requestCarpet(); requestPrefill(); configureGas(); updateReadouts();
 }
 const gasShort = p => (p.gas === 'none' || !(p.p > 0) ? 'no gas' : `${GASES[p.gas].short ?? p.gas} ${p.p.toFixed(2)}`);
@@ -537,7 +555,7 @@ $('model').addEventListener('change', e => { S.raw.model = e.target.value; rebui
 $('drawn').addEventListener('input', e => { S.drawn = Number(e.target.value); updateReadouts(); });
 $('pcolor').addEventListener('change', e => { S.pcolor = e.target.value; });
 $('bins').addEventListener('change', e => { S.bins = Number(e.target.value); });
-$('seed').addEventListener('change', e => { S.seed = Math.max(0, Math.floor(Number(e.target.value) || 0)); resetRecord({ keepRunning: S.playing }); });
+$('seed').addEventListener('change', e => { S.seed = Math.max(0, Math.floor(Number(e.target.value) || 0)); resetRecord({ keepRunning: S.playing }); shareState(); });
 $('detView').addEventListener('change', e => { S.detView = e.target.value; $('sortBtn').setAttribute('aria-pressed', String(S.detView === 'sorted')); });
 $('scale').value = S.scale;
 /** Fringe visibility of the earlier molecules' clicks (the screen's own data, first harmonic of the period d): all together, and the
@@ -569,7 +587,7 @@ function setSorted(on) {
     sc ? `A little under the ${pct(S.pred.V0)} without gas, as each group still spans a quarter period of shifts. The first group, the largest, holds the molecules no ${G()} struck.` : '', 'Dashed: the no-gas pattern, shifted. Reading the records brings the fringes back.'], 'sec-record', true);
 }
 $('sortBtn').addEventListener('click', () => setSorted(S.detView !== 'sorted'));
-$('scale').addEventListener('change', e => { S.scale = e.target.value; });
+$('scale').addEventListener('change', e => { S.scale = e.target.value; shareState(); });
 $('crests').addEventListener('change', e => { S.crests = e.target.checked; });
 $('cloudToggle').addEventListener('change', e => { S.cloudOn = e.target.checked; });
 $('vacuumPath').addEventListener('change', e => { S.twinOn = e.target.checked; });
@@ -1137,6 +1155,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 rebuild();
+if (urlAsked.length) { for (const k of urlAsked) S.raw[k] = S.prm[k]; syncControls(); updateReadouts(); }   // the link's values, as clamped
 S.uiBuilt = true; changeInterpretation(S.view);
 if (!S.renderMode) {
   if (params.get('run') !== '0') runStory();   // the experiment runs on opening, one molecule at a time; ?run=0 opens it paused
@@ -1276,8 +1295,8 @@ const levelSettings = [
 ];
 const levels = mountQonticLevels({
   controls: ctl, storageKey: 'qontic-gas-decoherence', settings: levelSettings,
-  minimumLevel: () => params.get('scale') === 'lab' || params.has('seed') ? 'standard' : 'basic',
-  onChange: level => { if (level === 'basic' && S.bottom) setBottom(S.bottom); if (level !== 'expert' && S.bottom === 'lab') setBottom('lab'); sendLabel(); requestAnimationFrame(layoutChanged); },
+  minimumLevel: () => EXPERT_KEYS.some(k => params.has(k)) ? 'expert' : params.get('scale') === 'lab' || ['seed', 'T', 'model'].some(k => params.has(k)) ? 'standard' : 'basic',   // a link opens at the level that shows its settings
+  onChange: level => { shareState(); if (level === 'basic' && S.bottom) setBottom(S.bottom); if (level !== 'expert' && S.bottom === 'lab') setBottom('lab'); sendLabel(); requestAnimationFrame(layoutChanged); },
 });
 mountQonticDefaults({ host: $('controls'), clear: () => { levels.forget(); try { localStorage.removeItem('qontic-gas-decoherence-layout'); } catch { /* storage blocked */ } },
   title: 'Put every setting back to its first-visit value, the level (Basic) and the panel sizes included' });
