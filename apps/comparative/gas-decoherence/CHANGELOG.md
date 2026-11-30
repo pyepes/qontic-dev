@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0 — 2026-11-30
+
+Port to qontic-dev and cut to the Q-Ontic App Standard (Pablo Yepes's review of 30 Nov 2026). The engine and its numbers are unchanged (V₀ 56.5 %, V 30.5 % at 0.5 × 10⁻⁶ mbar methane, p₀ 0.81 × 10⁻⁶ mbar; `tests/recorded-numbers.test.mjs`).
+- **Levels** (Basic, Standard, Expert; shared `qontic-levels.js`). Basic shows four controls: pressure, gas, Send and "Sort clicks by gas record". Restore default settings (shared `qontic-defaults.js`) and keyboard shortcuts (shared `qontic-shortcuts.js`).
+- **Cut:** the 20,000 earlier molecules drawn on the screen and the three screens (separate random draws, not molecules of the run); the pressure ladder (the plot of contrast against pressure shows the same); Custom number, Next molecule, Clear the screen (the shell's Reset clears it), More labels, the magnified window; the opening caption, the About card, the walk-through card and the "?" buttons on the stage, and the 2D/3D and camera buttons on it (Display has them).
+- **Moved:** the sentence line, the gas line, the colour legend and the plots to the column right of the stage; Temperature and the seed to Advanced; "Sort clicks by gas record" to Core.
+- **Tests** are `tests/*.test.mjs` and run under plain `node`; the Python reference is in `tests/reference/`. New independent checks against Hornberger et al. 2003 (`tests/hornberger2003.test.mjs`).
+- `js/release.js` holds the version.
+
 ## 1.3.0 — 2026-11-30
 
 Round 7 (stage gas-refresh): what the later apps have and this one lacked. The stage, the screens, Under the hood, the plots' content and the physics are unchanged.

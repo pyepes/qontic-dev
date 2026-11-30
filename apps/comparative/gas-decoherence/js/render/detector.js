@@ -4,7 +4,7 @@
 // Expected counts per bin = N ∫_bin P dx, with P from the harmonics (detector resolution included) normalised over the
 // counted screen [−w, w]; histogram and theory share bins and normalisation. Views: all molecules, those with no gas
 // collision (k = 0), those with at least one (k ≥ 1), and the three side by side on matched coordinates.
-import { COLORS } from './palette.js?v=1.3.0';
+import { COLORS } from './palette.js?v=2.0.0';
 
 const FLASH = 0.45;
 const SUBSETS = { all: { label: 'All molecules', short: 'All', color: COLORS.text, fill: 'rgba(219,232,239,0.78)' },

@@ -356,3 +356,21 @@ label .help { margin-left: 6px; }
 .ctl-row:has(> select):has(> button.help) { flex-wrap: wrap; row-gap: 3px; }
 .ctl-row:has(> select):has(> button.help) > label { flex: 1 0 calc(100% - 10px); }
 .ctl-row:has(> select):has(> button.help) > select { flex: 1 1 0; min-width: 0; }
+
+/* 2.0.0: the column right of the stage holds the sentence line, the screen, the model row, the gas line and the legend; nothing sits on the stage */
+.detector-cell { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.detector-cell .det-head { position: static; order: 1; flex: 0 0 auto; }
+.detector-cell canvas#detector { position: relative; inset: auto; order: 2; flex: 1 1 auto; min-height: 180px; height: auto; }
+.rc-status { order: 0; flex: 0 0 auto; font-size: 13px; line-height: 18px; color: #c7dbe5; margin: 0; }
+.rc-status p { margin: 0 0 2px; }
+.rc-status .info-btn { width: 17px; height: 17px; padding: 0; border-radius: 50%; border: 1px solid #4c7488; background: transparent; color: #a9c4d2; font: 600 11px Inter, sans-serif; cursor: pointer; }
+.rc-cap3d, .detector-cell .note-3d { order: 0; margin: 0; font-size: 12px; line-height: 16px; color: #a9c4d2; }
+.detector-cell .model-row, .detector-cell .help-host, .detector-cell .rc-legend { order: 3; flex: 0 0 auto; margin: 0; font-size: 12.5px; line-height: 17px; }
+.detector-cell .help-host { display: flex; align-items: flex-start; gap: 4px; }
+.detector-cell .help-host .readout { margin: 0; }
+.rc-legend summary { cursor: pointer; color: #8fb6c8; font-size: 12.5px; }
+.rc-legend canvas { position: static !important; width: 100% !important; height: 120px !important; }
+.check-row { display: contents; }
+.send-row { display: flex; gap: 6px; align-items: center; }
+#sortBtn[aria-pressed="true"] { background: #3a2a14; border-color: #f0a24a; color: #f7cf9a; }
+@media (max-width: 900px) { .detector-cell { height: auto; min-height: 420px; } }

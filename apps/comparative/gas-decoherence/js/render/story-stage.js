@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas atoms and
 // the records they carry; periwinkle and pink = the two paths that make one stripe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=1.3.0';
-import { NS, psiAt, atS } from '../physics/story.js?v=1.3.0';
-import { gPath } from '../physics/scattering.js?v=1.3.0';
+import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.0.0';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.0.0';
+import { gPath } from '../physics/scattering.js?v=2.0.0';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -46,8 +46,8 @@ export function statusBox(W, H) {
   const narrow = W < 560, lines = W >= 700 ? 3 : narrow ? 5 : 4, lh = narrow ? 17 : 19, h = lines * lh + 2, x = narrow ? 8 : SMARGIN.left;
   return { x, w: W - x - 10, lines, lh, h, top: H - 2 - h, font: `400 ${narrow ? 11.5 : 12.5}px Inter, sans-serif`, bold: `600 ${narrow ? 11.5 : 12.5}px Inter, sans-serif` };
 }
-export function storyGeometry(W, H) {
-  const narrow = W < 560, status = statusBox(W, H), top = SMARGIN.top, bottom = status.top - 36, g1X = narrow ? 50 : SMARGIN.left, g3X = W - SMARGIN.right;   // a phone: narrower margins
+export function storyGeometry(W, H, statusOnStage = true) {   // 2.0.0: the sentences sit in the right column (statusOnStage false); render mode keeps them on the frame
+  const narrow = W < 560, status = statusOnStage ? statusBox(W, H) : { ...statusBox(W, H), h: 0, top: H - 2 }, top = SMARGIN.top, bottom = status.top - 36, g1X = narrow ? 50 : SMARGIN.left, g3X = W - SMARGIN.right;   // a phone: narrower margins
   return { W, H, top, bottom, mid: (top + bottom) / 2, half: (bottom - top) / 2, g1X, g3X, sourceX: narrow ? 8 : 16, narrow, status, sX: s => g1X + (g3X - g1X) * s, sOf: x => (x - g1X) / (g3X - g1X) };
 }
 

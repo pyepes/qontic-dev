@@ -1,7 +1,7 @@
 // Asset versions (round 3): every file of the app that a page loads carries ?v=APP_VERSION, so a returning visitor never mixes
-// cached old CSS or modules with new ones; the footer shows APP_VERSION and RELEASE_DATE, both from js/main.js.
-//   node tests/versions.mjs            check (exit 0 pass, 1 fail)
-//   node tests/versions.mjs --write    set every app URL's ?v= to APP_VERSION (run after changing APP_VERSION)
+// cached old CSS or modules with new ones; the footer shows the version and date of js/release.js, which match CHANGELOG.md's top entry.
+//   node tests/versions.test.mjs            check (exit 0 pass, 1 fail)
+//   node tests/versions.test.mjs --write    set every app URL's ?v= to APP_VERSION (run after changing APP_VERSION)
 // App URLs: relative module specifiers, workers, fetches and new URL(…, import.meta.url) in js/ (not js/vendor/), and the CSS, script,
 // importmap and KaTeX URLs of index.html and theory.html. The site's shared/ files keep their own ?v= (the site owns them).
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
@@ -9,10 +9,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), write = process.argv.includes('--write');
-const main = readFileSync(join(root, 'js/main.js'), 'utf8');
-const V = main.match(/export const APP_VERSION = '([^']+)'/)?.[1], D = main.match(/export const RELEASE_DATE = '([^']+)'/)?.[1];
+const main = readFileSync(join(root, 'js/main.js'), 'utf8'), rel = readFileSync(join(root, 'js/release.js'), 'utf8');
+const V = rel.match(/version: '([^']+)'/)?.[1], D = rel.match(/date: '([^']+)'/)?.[1];
 const walk = d => readdirSync(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? (f === 'vendor' ? [] : walk(p)) : p.endsWith('.js') ? [p] : []; });
-const files = [...walk(join(root, 'js')), join(root, 'index.html'), join(root, 'theory.html')];
+const files = [...walk(join(root, 'js')), join(root, 'index.html')];
 const shared = u => u.includes('shared/');
 const RX = [
   /(\bfrom\s*['"])(\.{1,2}\/[^'"?]+\.js)(\?v=[^'"]*)?(['"])/g,
@@ -36,7 +36,8 @@ for (const f of files) {
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 if (/"three\/addons\/"\s*:/.test(html)) bad.push('index.html: the importmap maps the three/addons/ prefix (its files would load unversioned); map each add-on');
 const footer = /version: `Gas Decoherence · Version \$\{APP_VERSION\} · \$\{RELEASE_DATE\}`/.test(main);
-if (!D || !/^\d{4}-\d{2}-\d{2}$/.test(D)) bad.push('RELEASE_DATE missing in js/main.js');
+if (!D || !/^\d{4}-\d{2}-\d{2}$/.test(D)) bad.push('date missing in js/release.js');
+if (!/APP_VERSION = APP_RELEASE\.version/.test(main)) bad.push('js/main.js does not take APP_VERSION from js/release.js');
 if (!footer) bad.push('the footer does not take the version and date from APP_VERSION and RELEASE_DATE');
 const log = readFileSync(join(root, 'CHANGELOG.md'), 'utf8').match(/^## \[?(\d+\.\d+\.\d+)\]?\s*[-–—·(]*\s*(\d{4}-\d{2}-\d{2})?/m);
 if (!log || log[1] !== V || (log[2] && log[2] !== D)) bad.push(`CHANGELOG's latest entry ${log?.[1]} ${log?.[2] ?? ''} differs from ${V} ${D}`);

@@ -5,14 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gas Decoherence · Q-Ontic</title>
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
-<link rel="stylesheet" href="../../../shared/back-home.css">
-<link rel="stylesheet" href="css/inter.css?v=1.3.0">
+<link rel="stylesheet" href="css/inter.css?v=2.0.0">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
-<link rel="stylesheet" href="css/decoherence.css?v=1.3.0">
-<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=1.3.0","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=1.3.0","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=1.3.0"}}</script>
-<script defer src="../../../shared/back-home.js"></script>
-<script type="module" src="js/main.js?v=1.3.0"></script>
+<link rel="stylesheet" href="css/decoherence.css?v=2.0.0">
+<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.0.0","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.0.0","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.0.0"}}</script>
+<script type="module" src="js/main.js?v=2.0.0"></script>
 </head>
 <body class="qapp-body">
 <main class="shell qapp">
@@ -22,24 +20,24 @@
 <section class="qapp-page" id="pageSimulation">
 <div class="qapp-workspace" id="workspace">
   <aside id="controls" class="qontic-panel qapp-controls" aria-label="Controls">
-    <qontic-controls id="sharedControls" show-reset="true" show-autorun="false" speed="1" speed-min="0.25" speed-max="4" speed-step="0.25"></qontic-controls>
+    <qontic-controls id="sharedControls" levels="basic:Basic,standard:Standard,expert:Expert" level="basic" tab-levels="advanced:standard,display:standard" level-titles="basic:Pressure, gas, send and sort;standard:Model settings, display options and plots;expert:Apparatus, replay, Under the hood and the collision lab" show-reset="true" show-autorun="false" speed="1" speed-min="0.25" speed-max="4" speed-step="0.25"></qontic-controls>
 
     <div class="qapp-tab" data-tab="core">
-      <div class="qontic-app-toggle-group sizes" role="group" aria-label="Send molecules" id="sizes">
-        <button class="qontic-app-toggle" data-n="1">1</button><button class="qontic-app-toggle" data-n="10">10</button><button class="qontic-app-toggle" data-n="100">100</button><button class="qontic-app-toggle" data-n="1000">1,000</button><button class="qontic-app-toggle" data-n="10000">10,000</button>
-      </div>
-      <div class="ctl-row slider"><label for="pressure">Pressure<span class="help" data-help="pressure" role="button" tabindex="0" aria-label="What the pressure does"></span></label><input id="pressure" type="range" min="0" max="3" step="0.05" value="0.5"><output id="pressureOut"></output></div>
+            <div class="ctl-row slider"><label for="pressure">Pressure<span class="help" data-help="pressure" role="button" tabindex="0" aria-label="What the pressure does"></span></label><input id="pressure" type="range" min="0" max="3" step="0.05" value="0.5"><output id="pressureOut"></output></div>
       <div class="ctl-row"><label for="gas">Gas<span class="help" data-help="gas" role="button" tabindex="0" aria-label="What the gas choice does"></span></label><select id="gas"></select></div>
+      <div class="run-row send-row" id="sizes"><select id="sendCount" aria-label="How many molecules to send" data-level-min="standard"><option value="1">1</option><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option></select><button type="button" class="qontic-app-toggle" id="send">Send 1,000 molecules</button></div>
+      <div class="run-row"><button type="button" class="qontic-app-toggle" id="sortBtn" aria-pressed="false" title="Sort the clicks by the fringe shift that each molecule's gas records wrote">Sort clicks by gas record</button></div>
       <p class="ctl-status" id="runStatus" aria-live="polite"></p>
     </div>
 
     <div class="qapp-tab" data-tab="advanced" hidden>
       <div class="ctl-row"><label for="model">Rate model</label><select id="model"><option value="measured">Measured p₀</option><option value="theory">Full theory p₀</option><option value="vdw">van der Waals (Eq. 6)</option></select><button type="button" class="help" data-help="model" aria-label="What this is: The rate models"></button></div>
+      <div class="ctl-row slider"><label for="temperature">Temperature</label><input id="temperature" type="range" min="150" max="600" step="10" value="300"><output id="temperatureOut"></output><button type="button" class="help" data-help="temperature" aria-label="What the temperature does"></button></div>
+        <div class="ctl-row"><label for="seed">Random seed</label><input id="seed" type="number" min="0" max="999999" step="1" value="1"><button type="button" class="help" data-help="seed" aria-label="What this is: Random seed"></button></div>
       <p class="readout" id="gasReadout"></p>
-      <div class="custom-row"><label for="customN">Custom</label><input id="customN" type="number" min="1" max="100000" step="1" value="500"><button class="qontic-app-toggle" id="sendCustom">Send</button><button type="button" class="help" data-help="custom" aria-label="What this is: Custom number"></button></div>
-      <label class="check"><input type="checkbox" id="fastForward" checked> Fast-forward 1,000 or more</label><button type="button" class="help" data-help="fastForward" aria-label="What this does"></button>
-      <div class="run-row"><button class="qontic-app-toggle" id="step">Next molecule</button><button class="qontic-app-toggle" id="replay">Replay last</button><button type="button" class="help" data-help="step" aria-label="Next molecule and replay"></button></div>
-      <details class="ctl-block advanced" id="apparatusBlock">
+      <div class="check-row" data-level-min="expert"><label class="check"><input type="checkbox" id="fastForward" checked> Fast-forward 1,000 or more</label><button type="button" class="help" data-help="fastForward" aria-label="What this does"></button></div>
+      <div class="run-row" data-level-min="expert"><button class="qontic-app-toggle" id="replay">Replay last</button><button type="button" class="help" data-help="step" aria-label="Next molecule and replay"></button></div>
+      <details class="ctl-block advanced" id="apparatusBlock" data-level-min="expert">
         <summary>Apparatus and model</summary>
         <div class="ctl-row slider"><label for="d">Grating period d</label><input id="d" type="range" min="0.7" max="1.3" step="0.001" value="0.991"><output id="dOut"></output><button type="button" class="help" data-help="d" aria-label="What this is: Grating period"></button></div>
         <div class="ctl-row slider"><label for="v">Molecule speed</label><input id="v" type="range" min="90" max="160" step="1" value="117"><output id="vOut"></output><button type="button" class="help" data-help="v" aria-label="What this is: Molecule speed"></button></div>
@@ -52,9 +50,8 @@
         <div class="ctl-row slider"><label for="strength">C₆ factor</label><input id="strength" type="range" min="0.25" max="4" step="0.05" value="1"><output id="strengthOut"></output><button type="button" class="help" data-help="strength" aria-label="What this is: C6 factor"></button></div>
         <div class="ctl-row slider"><label for="det">Detector resolution</label><input id="det" type="range" min="0" max="0.3" step="0.01" value="0"><output id="detOut"></output><button type="button" class="help" data-help="det" aria-label="What this is: Detector resolution"></button></div>
         <div class="ctl-row slider"><label for="screen">Screen width</label><input id="screen" type="range" min="4" max="12" step="0.5" value="10"><output id="screenOut"></output><button type="button" class="help" data-help="screen" aria-label="What this is: Screen width"></button></div>
-        <div class="ctl-row"><label for="seed">Random seed</label><input id="seed" type="number" min="0" max="999999" step="1" value="1"><button type="button" class="help" data-help="seed" aria-label="What this is: Random seed"></button></div>
       </details>
-      <details class="ctl-block advanced" id="recordBlock">
+      <details class="ctl-block advanced" id="recordBlock" data-level-min="expert">
         <summary>Recording and replay</summary>
         <div class="run-row"><button class="qontic-app-toggle" id="exportReplay">Export replay</button><button class="qontic-app-toggle" id="importReplayBtn">Import replay</button><button type="button" class="help" data-help="replayfile" aria-label="Replay files"></button></div>
         <input type="file" id="importReplay" accept="application/json,.json" hidden>
@@ -63,55 +60,31 @@
     </div>
 
     <div class="qapp-tab" data-tab="display" hidden>
-      <div class="ctl-row"><label for="scale">Scale</label><select id="scale"><option value="teaching" selected>Teaching (crests to scale)</option><option value="lab">Lab (real units)</option></select><button type="button" class="help" data-help="scale" aria-label="What this is: Scale"></button></div>
-      <label class="check"><input type="checkbox" id="crests" checked> Crests of the wave</label><button type="button" class="help" data-help="crests" aria-label="What this does"></button>
-      <div class="ctl-row"><label for="colorMode">Wave colour</label><select id="colorMode" title="How the wave is coloured"><option value="crests" selected>Brightness and crests</option><option value="phase">Phase as hue</option><option value="interference">Interference</option></select><button type="button" class="help" data-help="colorMode" aria-label="What this is: Wave colour"></button></div>
-      <label class="check" data-only="pilot"><input type="checkbox" id="cloudToggle" checked> Pilot-Wave: possible positions</label><button type="button" class="help" data-help="cloud" aria-label="What this does"></button>
-      <div class="ctl-row"><label for="detView">Detector</label><select id="detView"><option value="all">All molecules</option><option value="k0">No collision</option><option value="k1">At least one collision</option><option value="combined">Three screens</option><option value="sorted">Sorted by gas record</option></select><button type="button" class="help" data-help="detView" aria-label="What this is: Detector"></button></div>
-      <div class="ctl-row"><label for="bins">Bins</label><select id="bins"><option>25</option><option>50</option><option selected>100</option><option>200</option></select><button type="button" class="help" data-help="bins" aria-label="What this is: Bins"></button></div>
-      <div class="ctl-row" data-only="pilot"><label for="flowCount">Guidance ensemble</label><select id="flowCount" title="Possible positions of the wave in view"><option value="1">1</option><option value="10">10</option><option value="100" selected>100</option><option value="500">500</option><option value="1000">1,000</option><option value="10000">10,000</option><option value="100000">100,000</option></select><button type="button" class="help" data-help="flowCount" aria-label="What this is: Guidance ensemble"></button></div>
-        <div class="ctl-row" hidden><label for="showPositionCounts">Show 3D position counts</label><input id="showPositionCounts" type="checkbox"></div>
-      <div class="ctl-row slider" data-only="pilot"><label for="drawn">Paths drawn</label><input id="drawn" type="range" min="0" max="60" step="5" value="25"><output id="drawnOut"></output><button type="button" class="help" data-help="drawn" aria-label="What this is: Paths drawn"></button></div>
-      <div class="ctl-row" data-only="pilot"><label for="pcolor">Particle colour</label><select id="pcolor"><option value="opening" selected>By G2 opening</option><option value="start">By start position</option><option value="records">By gas records</option></select><button type="button" class="help" data-help="pcolor" aria-label="What this is: Particle colour"></button></div>
-      <label class="check"><input type="checkbox" id="labelsToggle"> More labels on the stage</label><button type="button" class="help" data-help="labels" aria-label="What this does"></button>
-      <label class="check" data-only="pilot"><input type="checkbox" id="vacuumPath" checked> Pilot-Wave: vacuum twin</label><button type="button" class="help" data-help="vacuum" aria-label="What this does"></button>
-      <label class="check" data-only="pilot"><input type="checkbox" id="ensemblePaths"> Pilot-Wave: whole paths of the possible positions</label><button type="button" class="help" data-help="ensemble" aria-label="What this does"></button>
-      <label class="check" data-only="pilot"><input type="checkbox" id="arrowsToggle"> Pilot-Wave: guidance arrows (sideways, beyond the straight ray)</label><button type="button" class="help" data-help="arrows" aria-label="What this does"></button>
-      <label class="check" data-only="pilot"><input type="checkbox" id="zoomToggle" checked> Pilot-Wave: magnified window on the last part of the flight</label><button type="button" class="help" data-help="zoom" aria-label="What this does"></button>
-      <label class="check"><input type="checkbox" id="gasToggle" checked> Gas atoms (illustrative)</label><button type="button" class="help" data-help="gasAtoms" aria-label="What this does"></button>
-      <label class="check"><input type="checkbox" id="moleculePanel"> Under the hood: entanglement, ρ(x, x′), γ</label><button type="button" class="help" data-help="hood" aria-label="What this does"></button>
+      <div data-level-min="standard" class="ctl-row"><label for="scale">Scale</label><select id="scale"><option value="teaching" selected>Teaching (crests to scale)</option><option value="lab">Lab (real units)</option></select><button type="button" class="help" data-help="scale" aria-label="What this is: Scale"></button></div>
+      <div class="check-row" data-level-min="standard"><label class="check"><input type="checkbox" id="crests" checked> Crests of the wave</label><button type="button" class="help" data-help="crests" aria-label="What this does"></button></div>
+      <div data-level-min="expert" class="ctl-row"><label for="colorMode">Wave colour</label><select id="colorMode" title="How the wave is coloured"><option value="crests" selected>Brightness and crests</option><option value="phase">Phase as hue</option><option value="interference">Interference</option></select><button type="button" class="help" data-help="colorMode" aria-label="What this is: Wave colour"></button></div>
+      <div class="check-row" data-level-min="expert"><label class="check" data-only="pilot"><input type="checkbox" id="cloudToggle" checked> Pilot-Wave: possible positions</label><button type="button" class="help" data-help="cloud" aria-label="What this does"></button></div>
+      <div data-level-min="standard" class="ctl-row"><label for="detView">Detector</label><select id="detView"><option value="all">All molecules</option><option value="k0">No collision</option><option value="k1">At least one collision</option><option value="sorted">Sorted by gas record</option></select><button type="button" class="help" data-help="detView" aria-label="What this is: Detector"></button></div>
+      <div data-level-min="standard" class="ctl-row"><label for="bins">Bins</label><select id="bins"><option>25</option><option>50</option><option selected>100</option><option>200</option></select><button type="button" class="help" data-help="bins" aria-label="What this is: Bins"></button></div>
+      <div data-level-min="expert" class="ctl-row" data-only="pilot"><label for="flowCount">Guidance ensemble</label><select id="flowCount" title="Possible positions of the wave in view"><option value="1">1</option><option value="10">10</option><option value="100" selected>100</option><option value="500">500</option><option value="1000">1,000</option><option value="10000">10,000</option><option value="100000">100,000</option></select><button type="button" class="help" data-help="flowCount" aria-label="What this is: Guidance ensemble"></button></div>
+      <div data-level-min="standard" class="ctl-row slider" data-only="pilot"><label for="drawn">Paths drawn</label><input id="drawn" type="range" min="0" max="60" step="5" value="25"><output id="drawnOut"></output><button type="button" class="help" data-help="drawn" aria-label="What this is: Paths drawn"></button></div>
+      <div data-level-min="expert" class="ctl-row" data-only="pilot"><label for="pcolor">Particle colour</label><select id="pcolor"><option value="opening" selected>By G2 opening</option><option value="start">By start position</option><option value="records">By gas records</option></select><button type="button" class="help" data-help="pcolor" aria-label="What this is: Particle colour"></button></div>
+      <div class="check-row" data-level-min="standard"><label class="check" data-only="pilot"><input type="checkbox" id="vacuumPath" checked> Pilot-Wave: vacuum twin</label><button type="button" class="help" data-help="vacuum" aria-label="What this does"></button></div>
+      <div class="check-row" data-level-min="expert"><label class="check" data-only="pilot"><input type="checkbox" id="ensemblePaths"> Pilot-Wave: whole paths of the possible positions</label><button type="button" class="help" data-help="ensemble" aria-label="What this does"></button></div>
+      <div class="check-row" data-level-min="expert"><label class="check" data-only="pilot"><input type="checkbox" id="arrowsToggle"> Pilot-Wave: guidance arrows (sideways, beyond the straight ray)</label><button type="button" class="help" data-help="arrows" aria-label="What this does"></button></div>
+      <div class="check-row" data-level-min="standard"><label class="check"><input type="checkbox" id="gasToggle" checked> Gas atoms (illustrative)</label><button type="button" class="help" data-help="gasAtoms" aria-label="What this does"></button></div>
+      <div class="check-row" data-level-min="expert"><label class="check"><input type="checkbox" id="moleculePanel"> Under the hood: entanglement, ρ(x, x′), γ</label><button type="button" class="help" data-help="hood" aria-label="What this does"></button></div>
       <label class="check"><input type="checkbox" id="view3d"> 3D view</label><button type="button" class="help" data-help="view3d" aria-label="What this does"></button>
       <div class="ctl-row" id="cameraRow" hidden><label for="camera3d">Camera</label><select id="camera3d"><option value="auto" selected>Auto (director)</option><option value="wide">Wide</option><option value="side">Side</option><option value="top">Top-down</option><option value="follow">Follow the molecule</option><option value="g2">At G2</option><option value="screen">At the screen</option></select></div>
-      <div class="run-row"><button type="button" class="qontic-app-toggle" id="overviewBtn">About this app</button><button type="button" class="qontic-app-toggle" id="tourBtn">Walk-through</button></div>
     </div>
-    <div class="gas-block" id="gasBlock">
-      <div class="ctl-row slider"><label for="temperature">Temperature</label><input id="temperature" type="range" min="150" max="600" step="10" value="300"><output id="temperatureOut"></output><button type="button" class="help" data-help="temperature" aria-label="What the temperature does"></button></div>
-      <div class="run-row" id="clearRow"><button type="button" class="qontic-app-toggle" id="clearScreen">Clear the screen</button><button type="button" class="help" data-help="send" aria-label="Sending molecules and clearing the screen"></button></div>
-      <div class="help-host ladder-help"><button type="button" class="help" data-help="predicted" aria-label="What the predicted screens are"></button></div><canvas id="ladder" role="img" aria-label="Predicted stripes at several gas pressures, with their visibility"></canvas>
-      <div class="help-host"><button type="button" class="help" data-help="softened" aria-label="Why the kicks are softened"></button></div><p class="readout" id="gasLine" aria-live="polite"></p>
-      <canvas id="legend" role="img" aria-label="What the colours mean: teal the molecule's wave with its crests; white the particle and the clicks; amber the gas atoms and their records; blue and pink the two paths of one stripe; grey a mixture; faint the last molecules' waves; the strip under the stage the collisions and γ"></canvas>
-      <div class="help-host"><button type="button" class="help" data-help="realsize" aria-label="The real sizes"></button></div><canvas id="scaleCard" role="img" aria-label="The real sizes and speeds: the apparatus 44 cm long and the window 10 µm wide, flight times, the molecule and the gas"></canvas>
-    </div>
-  </aside>
+      </aside>
   <div class="splitter splitter-v" id="splitLeft" role="separator" aria-orientation="vertical" aria-label="Resize controls" tabindex="0" title="Drag to resize. Double-click resets."></div>
 
   <div class="qapp-stage" id="stage">
-    <div class="stage-cell" id="stageCell"><div class="stage-box" id="stageBox"><button type="button" class="help stage-help" data-help="talbot" id="helpTalbot" aria-label="What the Talbot ratio is" hidden></button><button type="button" class="help stage-help" data-help="gamma" id="helpGamma" aria-label="What γ is" hidden></button><button type="button" class="help stage-help" data-help="record" id="helpRecord" aria-label="What a record is" hidden></button>
-      <div class="card overview" id="overview" hidden role="dialog" aria-labelledby="ovTitle">
-        <h2 id="ovTitle">Gas Decoherence in 20 seconds</h2>
-        <p>In 2003 a Vienna group sent C₇₀ molecules, one at a time, through three gratings and saw stripes on the screen: each molecule's wave went through several slits at once.</p>
-        <p>Then they let in a thin gas. A gas atom that strikes a molecule carries away a <b>record</b> of where it went, and the stripes fade, faster the more gas there is. Nobody has to read the record.</p>
-        <div class="run-row"><button type="button" class="qontic-app-toggle" id="ovTour">Walk me through it (6 steps)</button><button type="button" class="qontic-app-toggle" id="ovClose">Close</button></div>
-      </div>
-      <div class="card tour" id="tour" hidden role="dialog" aria-labelledby="tourTitle">
-        <div class="tour-head"><h2 id="tourTitle"></h2><button type="button" class="card-btn" id="tourClose" aria-label="Close the walk-through">×</button></div>
-        <p id="tourText"></p>
-        <div class="tour-predict" id="tourPredict" role="group" aria-label="Your prediction"></div>
-        <p class="tour-answer" id="tourAnswer" hidden></p>
-        <div class="run-row"><button type="button" class="qontic-app-toggle" id="tourBack">Back</button><button type="button" class="qontic-app-toggle" id="tourNext">Next</button></div>
-      </div><canvas id="overlay" role="img" aria-label="Talbot–Lau interferometer with gas"></canvas><div class="stage-status" id="stageStatus" aria-live="polite"><p><b id="realName"></b> <span id="realText"></span></p><p><button type="button" class="info-btn" id="eventInfo" aria-label="Explain this on the Physics page" title="Explain this on the Physics page">i</button> <span id="eventText"></span></p></div><canvas id="positionHistogram" role="img" aria-label="Positions of the focused ensemble by spatial bin" hidden></canvas><span class="stage-caption" id="caption3d" hidden></span><button type="button" class="hood-btn" id="hoodBtn" aria-pressed="false" title="The molecule entangled with the gas: joint state, density matrix, path coherence">Under the hood</button><div class="dim-toggle" id="dimToggle" role="group" aria-label="2D or 3D stage"><button type="button" data-dim="2d" aria-pressed="true">2D</button><button type="button" data-dim="3d" aria-pressed="false" title="Three-dimensional stage: drag to orbit, scroll to zoom">3D</button></div><div class="shot-bar" id="shotBar" role="group" aria-label="Camera" hidden><button type="button" data-shot="auto" title="A director moves the camera with the story">Auto</button><button type="button" data-shot="wide">Wide</button><button type="button" data-shot="side">Side</button><button type="button" data-shot="top">Top</button><button type="button" data-shot="follow">Follow</button><button type="button" data-shot="g2">G2</button><button type="button" data-shot="screen">Screen</button></div><p class="note-3d" id="note3d" role="status" hidden></p></div></div>
+    <div class="stage-cell" id="stageCell"><div class="stage-box" id="stageBox">
+            <canvas id="overlay" role="img" aria-label="Talbot–Lau interferometer with gas"></canvas><canvas id="positionHistogram" role="img" aria-label="Positions of the focused ensemble by spatial bin" hidden></canvas></div></div>
     <div class="splitter splitter-v" id="splitRight" role="separator" aria-orientation="vertical" aria-label="Resize detector" tabindex="0" title="Drag to resize. Double-click resets."></div>
-    <div class="detector-cell" id="detectorCell"><div class="det-head" id="detHead"></div><canvas id="detector" role="img" aria-label="Detector screen and histogram"></canvas><button type="button" class="det-btn" id="sortBtn" aria-pressed="false" title="Sort the clicks by the fringe shift that each molecule's gas records wrote">Sort clicks by gas record</button><p class="model-row" id="modelRow">No gas: model 57 %, measured 39 % (2003): G3's mask<button type="button" class="help" data-help="modelrow" aria-label="Model against measurement"></button></p></div>
+    <div class="detector-cell" id="detectorCell"><div class="stage-status rc-status" id="stageStatus" aria-live="polite"><p><b id="realName"></b> <span id="realText"></span></p><p><button type="button" class="info-btn" id="eventInfo" aria-label="Explain this on the Physics page" title="Explain this on the Physics page">i</button> <span id="eventText"></span></p></div><p class="rc-cap3d" id="caption3d" hidden></p><p class="note-3d" id="note3d" role="status" hidden></p><div class="det-head" id="detHead"></div><canvas id="detector" role="img" aria-label="Detector screen and histogram"></canvas><p class="model-row" id="modelRow" data-level-min="standard">No gas: model 57 %, measured 39 % (2003): G3's mask<button type="button" class="help" data-help="modelrow" aria-label="Model against measurement"></button></p><div class="help-host"><button type="button" class="help" data-help="softened" aria-label="Why the kicks are softened"></button></div><p class="readout" id="gasLine" aria-live="polite"></p><details class="rc-legend" data-level-min="standard"><summary>What the colours mean</summary><canvas id="legend" role="img" aria-label="What the colours mean: teal the molecule's wave with its crests; white the particle and the clicks; amber the gas atoms and their records; blue and pink the two paths of one stripe; grey a mixture; faint the last molecules' waves; the strip under the stage the collisions and γ"></canvas></details></div>
   </div>
 
   <aside class="qapp-dock qontic-panel" id="dock" hidden aria-label="Under the hood: the molecule entangled with the gas">
@@ -135,13 +108,13 @@
     <button type="button" class="card-btn" id="hoodLab">Collision lab: one atom and one molecule as one wave (1-D model) →</button>
   </aside>
 
-  <section class="qapp-bottom qontic-panel collapsed" id="bottom" aria-label="Plots, record tree and collision lab">
+  <section class="qapp-bottom qontic-panel collapsed" id="bottom" data-level-min="standard" aria-label="Plots, record tree and collision lab">
     <div class="splitter splitter-h" id="splitBottom" role="separator" aria-orientation="horizontal" aria-label="Resize the bottom panel" tabindex="0" title="Drag to resize. Double-click resets."></div>
     <div class="plots-head">
       <div class="bottom-tabs" role="group" aria-label="Bottom panel">
-        <button class="qontic-app-toggle" data-bottom="plots" aria-pressed="false">Plots</button><button class="qontic-app-toggle" data-bottom="tree" aria-pressed="false">Branching</button><button class="qontic-app-toggle" data-bottom="lab" aria-pressed="false">Collision lab</button>
+        <button class="qontic-app-toggle" data-bottom="plots" aria-pressed="false">Plots</button><button class="qontic-app-toggle" data-bottom="tree" aria-pressed="false">Branching</button><button class="qontic-app-toggle" data-bottom="lab" aria-pressed="false" data-level-min="expert">Collision lab</button>
       </div>
-      <div class="plot-tools" data-for="plots"><select id="addPlot" aria-label="Plot to add"></select><button class="qontic-app-toggle" id="addPlotBtn">Add</button><button class="qontic-app-toggle" id="foldPlots">Fold all</button><button class="qontic-app-toggle" id="closePlots">Close all</button></div>
+      <div class="plot-tools" data-for="plots" data-level-min="expert"><select id="addPlot" aria-label="Plot to add"></select><button class="qontic-app-toggle" id="addPlotBtn">Add</button><button class="qontic-app-toggle" id="foldPlots">Fold all</button><button class="qontic-app-toggle" id="closePlots">Close all</button></div>
     </div>
     <div class="plots-body" id="plotsBody" data-for="plots"></div>
     <div class="plots-body tree-pane" data-for="tree">

@@ -1,11 +1,11 @@
 // Plot manager of the gas-decoherence app (same manager as the quantum-eraser app): add, remove, fold, reorder cards.
 // Each plot's data are computed once per dependency key and cached; folding or hiding never recomputes. Every plot has
 // labelled axes with units, a legend and error bars where they apply.
-import { COLORS } from '../render/palette.js?v=1.3.0';
-import { FIG2, GASES } from '../physics/constants.js?v=1.3.0';
-import { predict, environmentSummary } from '../physics/engine.js?v=1.3.0';
-import { talbotScan } from '../physics/predict.js?v=1.3.0';
-import { collisionRate, thermalWavelength, bA, decoherenceRateIsotropic, decoherenceRateGauss, decoherenceRateVdw, p0Model } from '../physics/scattering.js?v=1.3.0';
+import { COLORS } from '../render/palette.js?v=2.0.0';
+import { FIG2, GASES } from '../physics/constants.js?v=2.0.0';
+import { predict, environmentSummary } from '../physics/engine.js?v=2.0.0';
+import { talbotScan } from '../physics/predict.js?v=2.0.0';
+import { collisionRate, thermalWavelength, bA, decoherenceRateIsotropic, decoherenceRateGauss, decoherenceRateVdw, p0Model } from '../physics/scattering.js?v=2.0.0';
 
 const range = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
 const logRange = (a, b, n) => range(Math.log10(a), Math.log10(b), n).map(v => 10 ** v);
@@ -162,9 +162,9 @@ PLOTS.entropy = {
     ], xRange: [0, N], current: n ? [n, S.surprisal.at(-1)[1]] : null };
   },
 };
-export const PLOT_ORDER = ['sampled', 'visibility', 'decay', 'entropy', 'rate', 'gases', 'talbot', 'collisions', 'coherence', 'counts', 'g3scan'];
+export const PLOT_ORDER = ['visibility', 'decay', 'entropy', 'rate', 'gases', 'talbot', 'collisions', 'coherence', 'counts', 'g3scan'];
 /** The default plots of each view (the panel opens with them the first time). */
-export const PLOT_DEFAULTS = { orthodox: ['visibility', 'decay', 'sampled'], pilot: ['sampled', 'visibility', 'decay'], mw: ['entropy', 'visibility', 'decay'] };
+export const PLOT_DEFAULTS = { orthodox: ['visibility', 'decay', 'collisions'], pilot: ['visibility', 'decay', 'collisions'], mw: ['entropy', 'visibility', 'decay'] };
 
 /** Draw one plot: axes with ticks and labels, series (line, step, points with error bars), legend. */
 export function drawPlot(canvas, dpr, def, data, hover = null) {

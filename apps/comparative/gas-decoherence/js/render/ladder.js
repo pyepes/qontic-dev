@@ -1,7 +1,7 @@
 // The pressure ladder beside the gas controls: the predicted screen pattern (engine.predict, the same model as the screen's theory
 // curve) at a few pressures, each row a strip of stripes with its visibility, and a sprinkle of gas atoms whose number grows with
 // the density n = p/k_BT. The row of the current pressure is outlined. Computed, not illustrative (except the atoms' places).
-import { sequentialLUT, COLORS } from './palette.js?v=1.3.0';
+import { sequentialLUT, COLORS } from './palette.js?v=2.0.0';
 
 const LUT = sequentialLUT();
 export const LADDER_P = [0, 0.5, 1, 2, 3];
