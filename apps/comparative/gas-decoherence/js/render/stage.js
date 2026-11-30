@@ -12,6 +12,8 @@ const TAIL = 0.2, TAIL_STEPS = 8;   // Pilot Wave trails fade over the last Δs 
 
 /** A glowing dot: a radial glow of radius r in `color` with a white core of radius `core` (CSS px), from a cached sprite at device scale k. */
 const GLOW = new Map();
+/** Drop the cached glow sprites (their colours follow the theme). */
+export function clearSprites() { GLOW.clear(); }
 function glowDot(c, x, y, color, r, core, k) {
   const key = `${color}|${r}|${core}|${k}`;
   let sp = GLOW.get(key);

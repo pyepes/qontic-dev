@@ -109,7 +109,11 @@ export function mountGasQuiz({ panel, tab, simulationTab, app }) {
     },
   ];
   new MutationObserver(() => typesetLeaves(panel)).observe(panel, { childList: true, subtree: true, characterData: true });
-  return mountQonticQuiz({ panel, tab, simulationTab, questions, score: true, shareLink: true, title: 'Quiz · predict before you watch',
+  const api = mountQonticQuiz({ panel, tab, simulationTab, questions, score: true, shareLink: true, title: 'Quiz · predict before you watch',
     intro: 'C₇₀ molecules at 117 m/s through three gratings; the gas is methane at room temperature.',
     onWatch: () => { app.showPage(0); watch(); } });
+  // the picture follows the theme: redraw it (unless it is still hidden until an answer)
+  api.redraw = () => { const k = api.index, qq = questions[k], cv = panel.querySelector('canvas');
+    if (qq && cv && !(qq.drawAfterAnswer && !panel.querySelector('.qontic-quiz-correct'))) qq.draw(cv); };
+  return api;
 }

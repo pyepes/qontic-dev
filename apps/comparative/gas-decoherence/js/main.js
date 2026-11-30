@@ -24,9 +24,9 @@ import { visibility } from './physics/predict.js?v=2.0.0';
 import { uniform } from './physics/numerics.js?v=2.0.0';
 import { recordTree, branchCount, branchCountText } from './physics/record-tree.js?v=2.0.0';
 import { MoleculeRecord, VIEW_LABEL } from './record.js?v=2.0.0';
-import { drawStage, stageGeometry, Carpet, GasField, historyImage, column } from './render/stage.js?v=2.0.0';
+import { drawStage, stageGeometry, Carpet, GasField, historyImage, column, clearSprites as clearStageSprites } from './render/stage.js?v=2.0.0';
 import { DetectorView, renderScreens } from './render/detector.js?v=2.0.0';
-import { COLORS, hexToRgb } from './render/palette.js?v=2.0.0';
+import { COLORS, hexToRgb, applyTheme } from './render/palette.js?v=2.0.0';
 import { ForkTreeView } from './render/fork-tree.js?v=2.0.0';
 import { CollisionLab } from './render/lab.js?v=2.0.0';
 import { storyMolecule, teachingScale, NS as STORY_NS, atS } from './physics/story.js?v=2.0.0';
@@ -34,7 +34,7 @@ import { openingParts, velocityFine, wigner } from './physics/fields.js?v=2.0.0'
 import { drawJoint, drawRho, drawRhoPair, drawGauge, drawWigner } from './render/hood.js?v=2.0.0';
 import { storyPace } from './ui/pace.js?v=2.0.0';
 import { branchingModel, followedPath, screenProbs } from './physics/branching.js?v=2.0.0';
-import { StoryStage, storyGeometry, carpetImage, densityCarpet, zoomImage } from './render/story-stage.js?v=2.0.0';
+import { StoryStage, storyGeometry, carpetImage, densityCarpet, zoomImage, clearSprites as clearStorySprites } from './render/story-stage.js?v=2.0.0';
 import { drawSunburst, drawBranchZoom } from './render/sunburst.js?v=2.0.0';
 import { drawLegend } from './render/ladder.js?v=2.0.0';
 import { LabelRegistry } from './ui/labels.js?v=2.0.0';
@@ -597,7 +597,6 @@ function replayEvent(ev) {   // the molecule again, as a story; the record is un
   S.images.delete(ev.index); startStory(g, dr, { replay: true }); if (!Number.isFinite(S.queue)) S.queue = 0; S.mode = 'story'; setPlaying(true);
 }
 const ctl = $('sharedControls');
-{ const st = document.createElement('style'); st.textContent = '.qontic-common-display { display: none !important; }'; ctl.shadowRoot?.append(st); }   // no light theme in this app
 ctl.addEventListener('qontic:interpretation', e => changeInterpretation(VIEW_OF[e.detail.interpretation] ?? 'orthodox'));
 ctl.addEventListener('qontic:start', () => { if (S.queue <= 0 && !S.flights.size) runStory(); else { S.instant = false; setPlaying(true); } });
 ctl.addEventListener('qontic:stop', () => setPlaying(false));
@@ -1287,7 +1286,7 @@ mountQonticShortcuts({
 });
 
 // ------------------------------------------------------------------ 2.0.0: the Quiz tab (the former walk-through's six predictions)
-if (!S.renderMode) mountGasQuiz({ panel: $('quiz'), tab: $('quizTab'), simulationTab: document.querySelector('button[data-page="0"]'), app: {
+const quiz = S.renderMode ? null : mountGasQuiz({ panel: $('quiz'), tab: $('quizTab'), simulationTab: document.querySelector('button[data-page="0"]'), app: {
   setView: v => { changeInterpretation(v); ctl.setAttribute('interpretation', CODE_OF[v]); },
   setGas: g => { S.raw.gas = g; $('gas').value = g; rebuild(); },
   setPressure: p => { S.raw.p = p; $('pressure').value = String(p); rebuild(); },
@@ -1295,3 +1294,20 @@ if (!S.renderMode) mountGasQuiz({ panel: $('quiz'), tab: $('quizTab'), simulatio
   clear: () => { S.ghost = null; resetRecord(); S.queue = 0; setPlaying(false); },
   predict: q => predict(S.setup, parseParams({ ...S.prm, ...q }), 241),
 } });
+
+// ------------------------------------------------------------------ 2.0.0: light and dark theme, canvas included (render/palette.js)
+// The shell's switch (Display) puts qontic-light on html and body and fires qontic:theme. The palette changes, and every cached
+// image or sprite built in the other theme is dropped or rebuilt; the next frame draws the stage, the screen, the plots and
+// Under the hood in the new theme. The 3D view stays dark (Display says so).
+function themeChanged(light) {
+  if (!applyTheme(light)) return;
+  S.images.clear(); S.backdropKey = null; S.ladderDrawn = null; S.accountKey = ''; S.noteKey = '';
+  for (const C of [S.carpet, S.carpetK0, S.carpetK1]) if (C) C.dirty = true;
+  clearStageSprites(); clearStorySprites();
+  const st = S.story;
+  if (st?.mol && S.setup) { const w = S.setup.visWindow(); st.wake = carpetImage(S.setup, st.mol.wave, st.e.shift, w);
+    st.sibWakes = st.mol.siblings.map(b => ({ s: b.s, img: carpetImage(S.setup, b.wave, st.e.shift, w, 220, { from: b.s }) })); st.wakeGrey = null; st.zoomData = null; }
+  quiz?.redraw?.();
+}
+ctl.addEventListener('qontic:theme', e => themeChanged(e.detail?.theme === 'light'));
+themeChanged(document.body.classList.contains('qontic-light'));

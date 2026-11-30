@@ -55,6 +55,8 @@ const smooth = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 function rgba(hex, a) { const v = parseInt(hex.slice(1), 16); return `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${a})`; }
 
 const GLOW = new Map();
+/** Drop the cached glow sprites (their colours follow the theme). */
+export function clearSprites() { GLOW.clear(); }
 function glow(c, x, y, color, r, core, k) {
   const key = `${color}|${r}|${core}|${k}`;
   let sp = GLOW.get(key);
