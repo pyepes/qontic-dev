@@ -24,6 +24,9 @@ Port to qontic-dev and cut to Parts 1 and 2 of the Q-Ontic App Standard, after P
 - All formulas a student reads are typeset by KaTeX, in the quiz and the Under the hood captions too.
 
 **Fixed.** The level settings snapped the default mass 840.77 u to the slider's 840 u (V₀ showed 56 %); Under the hood threw an error at Expert; text overlaps in the right column and the Core panel; the quiz picture's background; Send is styled as the primary button.
+- **3D is findable:** a "2D | 3D" switch is the first item of Display at every level and sits in Core from Standard (it replaces the "3D view" checkbox); while three.js loads it shows "3D loading…", pressed and disabled, instead of unticking itself.
+- **Skipped animation:** the control and the text say "skip the animation" (no "fast-forward"); the first such Send says in the status line that these clicks are molecules of this run computed without drawing each flight, not a separate sample.
+- Slider values and the Pilot Wave screen headings fit a narrow control panel or right column; `NOTES.md` and `README.md` no longer describe removed controls; the unused `js/theory.js` is deleted.
 
 ## 1.3.0 — 2026-11-30
 

@@ -183,7 +183,9 @@ function send(n, { instant = null } = {}) {
   if (!Number.isFinite(S.queue)) S.queue = 0;
   S.queue += n; S.instant = instant ?? ($('fastForward').checked && n >= 1000); setPlaying(true); S.pfHidden = false; opening?.hide();   // a visitor's action: the opening caption gives way
   if (!S.instant) S.mode = n === 1 && S.mode !== 'batch' ? 'story' : 'batch';   // one molecule: the story; more: many at once
-  if (S.instant) caption(`Fast-forward: ${n.toLocaleString('en-US')} molecules computed at once. About ${pct(S.pred.transmission_G2)} pass G2 and leave a click. The teal cloud is the beam of all of them.`, 'sec-numbers');
+  if (S.instant) { const first = !S.skipNoted; S.skipNoted = true;   // said once in full: these clicks are this run's molecules, not a separate sample
+    caption(first ? `Skipped animation: these ${n.toLocaleString('en-US')} molecules are part of this run. Their clicks are computed without drawing each flight; they are not a separate sample. About ${pct(S.pred.transmission_G2)} pass G2 and leave a click.`
+      : `Skipped animation: ${n.toLocaleString('en-US')} more molecules of this run, computed without drawing each flight. The teal cloud is the beam of all of them.`, 'sec-numbers'); }
   else if (S.mode === 'story') caption('One molecule: follow it from the oven to the screen.', 'sec-stage');
   else if (S.mode === 'batch') caption(S.view === 'pilot' ? `${n.toLocaleString('en-US')} molecules at once. Amber: struck by a ${G()}. Dashed: the same molecule without gas.` : `${n.toLocaleString('en-US')} molecules at once. Each soft teal packet is one molecule's wave. Their clicks build the fringes, and the gas washes them out.`, S.view === 'pilot' ? 'sec-pilot' : 'sec-theory');
 }
@@ -593,7 +595,7 @@ $('cloudToggle').addEventListener('change', e => { S.cloudOn = e.target.checked;
 $('vacuumPath').addEventListener('change', e => { S.twinOn = e.target.checked; });
 $('eventInfo').addEventListener('click', () => { const sec = $('eventText').dataset.sec; showPage(1); const go = () => document.getElementById(sec)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(go, 400); setTimeout(go, 1500); });
 $('gasToggle').addEventListener('change', e => { S.gasOn = e.target.checked; });
-$('view3d').addEventListener('change', e => setMode3d(e.target.checked));
+for (const b of document.querySelectorAll('.dim-switch [data-dim]')) b.addEventListener('click', () => { if (!S.loading3d) setMode3d(b.dataset.dim === '3d'); });   // the 2D | 3D switch (Display at every level, Core from Standard)
 $('colorMode').addEventListener('change', e => { S.colorMode = e.target.value; S.mixNoted = 0; });
 $('ensemblePaths').addEventListener('change', e => { S.ensembleOn = e.target.checked; });
 $('arrowsToggle').addEventListener('change', e => { S.arrowsOn = e.target.checked; });
@@ -849,7 +851,9 @@ function caption3d(St) {
 function draw3dCaptionOnCanvas(c, g) { c.save(); c.font = '400 11px Inter, sans-serif'; c.fillStyle = '#a9c4d2'; c.textBaseline = 'top'; c.fillText(fitVariant(CAP3D[S.view], g.W - 20, '400 11px Inter, sans-serif'), 10, 8); c.restore(); }
 function fail3d(text) { S.mode3d = false; overlay.hidden = false; sync3dControls(); caption(text, 'sec-stage'); const n = $('note3d'); if (n) { n.textContent = text; n.hidden = false; clearTimeout(S.note3dT); S.note3dT = setTimeout(() => { n.hidden = true; }, 12000); } return false; }
 function sync3dControls() {
-  $('view3d').checked = S.mode3d; $('cameraRow').hidden = !S.mode3d;
+  const want3d = S.mode3d || !!S.loading3d;   // while three.js loads the switch already shows 3D, disabled, 'loading…'
+  for (const b of document.querySelectorAll('.dim-switch [data-dim]')) { const is3d = b.dataset.dim === '3d'; b.setAttribute('aria-pressed', String(is3d === want3d)); b.disabled = !!S.loading3d; if (is3d) b.textContent = S.loading3d ? '3D loading…' : '3D'; }
+  $('cameraRow').hidden = !S.mode3d;
   for (const b of document.querySelectorAll('#dimToggle [data-dim]')) b.setAttribute('aria-pressed', String((b.dataset.dim === '3d') === S.mode3d));
   const bar = $('shotBar'); if (bar) { bar.hidden = !S.mode3d; const cur = S.scene3d?.shot() ?? 'auto'; for (const b of bar.querySelectorAll('[data-shot]')) b.setAttribute('aria-pressed', String(b.dataset.shot === cur)); }
   $('dimToggle')?.classList.toggle('loading', !!S.loading3d);

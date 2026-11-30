@@ -415,3 +415,13 @@ html.qontic-light #send.qontic-app-toggle:hover { background: #075c69; border-co
 /* a slider row that does not fit the panel (about 900-1280 px wide) puts its value on a second line instead of past the panel's edge */
 .ctl-row.slider { flex-wrap: wrap; row-gap: 2px; }
 .ctl-row.slider output { margin-left: auto; }
+.dim-row { justify-content: space-between; }
+.dim-row .dim-label { font-size: 13px; color: var(--text-secondary); }
+.dim-switch { display: inline-flex; gap: 0; }
+.dim-switch .qontic-app-toggle { min-width: 56px; padding: 4px 12px; }
+.dim-switch .qontic-app-toggle:first-child { border-radius: 6px 0 0 6px; }
+.dim-switch .qontic-app-toggle:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.dim-switch .qontic-app-toggle:disabled { opacity: 1; cursor: progress; }
+.ctl-row.slider input[type=range] { flex: 1 1 0; }   /* wrap only when the minimum widths do not fit */
+.ctl-row.slider { column-gap: 6px; }
+.ctl-row.slider input[type=range] { margin: 0; }

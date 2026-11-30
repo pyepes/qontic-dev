@@ -153,7 +153,7 @@ export function renderScreens(view, S, top, bottom, labels) {
     if (col.sel === undefined) { if (!col.trio) curve('vac', [4, 3], 'rgba(184,216,226,0.8)'); if (!col.twin) curve('gas', [], COLORS.theory); }
     else curve('shift', [4, 3], 'rgba(219,236,243,0.95)');
     c.restore();
-    if (col.titles) { c.font = `600 12px ${labels.family || 'Inter, sans-serif'}`; col.title = col.titles.find(t => c.measureText(t).width <= colW - 8) ?? col.titles.at(-1); }   // a narrow column takes a shorter heading, 8 px apart
+    if (col.titles) { c.font = `600 12px ${labels.family || 'Inter, sans-serif'}`; col.title = col.titles.find(t => c.measureText(t).width <= colW - 18) ?? col.titles.at(-1); }   // a narrow column takes a shorter heading, at least 18 px from the next
     if (col.title) labels.add('t-' + col.id, col.title, col.x0, top - 11, { priority: 40, color: col.twin || (col.trio && !col.trio.current) ? COLORS.dim : COLORS.text, weight: 600, offsets: [[0, 0]] });
     if (col.trio && !col.trio.current) { c.fillStyle = 'rgba(7,19,29,0.25)'; continue; }   // one count label, under the current pressure
     if (col.trio) { c.strokeStyle = '#ffffff'; c.lineWidth = 1.2; c.strokeRect(col.x0 - 1, top - 1, col.hx1 - col.x0 + 2, bottom - top + 2); }
