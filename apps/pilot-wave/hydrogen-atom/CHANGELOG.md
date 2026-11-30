@@ -1,5 +1,12 @@
 # Hydrogen Atom — changelog
 
+## 1.3.6 · 2026-11-30
+Compact control panel, so that it needs no scrollbar (asked for by Pablo).
+- The level explanation above the Level switch is now a tooltip on each level button (shared controls: new `level-titles` attribute).
+- The paragraph under the Electrons slider is now the tooltip of the slider label; the caption under the atom still says that each dot is the electron of a separate atom. "More states: Standard level." is one line.
+- Wide screens: the readouts (energy, n l m, mean radius, time) sit in the row under the atom, next to the camera buttons, in place of the "Drag or use arrow keys" hint (kept for screen readers). The guidance-law readout is not repeated there: the switch and the caption name the law. Narrow screens and phones keep the readout panel after the controls.
+- Control panel height on the Core tab: about 435 px (was about 820 with the readouts), so no scrollbar down to a window about 600 px high. The Display tab (about 585 px) and the open "More orbitals" list (about 615 px) fit at 768 px but still scroll in a shorter window.
+
 ## 1.3.5 · 2026-11-30
 - "New electrons" button under the atom (on the canvas on phones), Pilot Wave view only: draws new starting positions from |ψ|² at the present time without resetting the clock. With two electrons on screen it is the way to see other paths. Asked for by Pablo.
 

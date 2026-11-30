@@ -113,6 +113,7 @@ Reference apps: `apps/comparative/n-slits` (its own helper) and `apps/comparativ
   - first-time visitors start at the lowest level;
   - `minimumLevel()` lets a link that uses higher-level settings open at the level that shows them;
   - each entry in `settings` is `{ id, min, get, set, value }`. Below `min` the setting takes `value`; the user's own value is kept and restored when the level shows it again. Keep that value across page loads only if the app keeps its other settings too (`keepAcrossLoads: true`).
+- Say what each level shows in a tooltip, not in a line above the switch: `level-titles="basic:…;standard:…;expert:…"` on `<qontic-controls>` (entries separated by `;`). A line of text costs height in every control panel.
 - Basic is for a first visit: one or two controls, the main result and no expert tools. Keep controls that change the record (geometry, timing) at Standard or above. Include `level` in share links.
 
 ## Optional "Restore default settings" button

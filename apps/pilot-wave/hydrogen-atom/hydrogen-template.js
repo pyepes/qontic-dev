@@ -221,6 +221,16 @@ mountQonticDefaults({ host: document.getElementById('sidebar'), clear: () => lev
   story.addEventListener('click', () => { if (matchMedia('(max-width: 600px)').matches) story.classList.toggle('open'); });
 }
 
+// Wide screens: the readouts (energy, n l m, mean radius, time) sit in the row under the atom,
+// next to the camera buttons, so the control panel needs no scrollbar. Narrow screens keep them
+// in their own panel after the controls.
+{
+  const readouts = document.querySelector('.hydrogen-diagnostics'), home = readouts.parentElement;
+  const row = document.querySelector('.hydrogen-stage-actions'), wide = matchMedia('(min-width: 1001px)');
+  const place = () => { (wide.matches ? row : home).append(readouts); readouts.classList.toggle('inline', wide.matches); };
+  wide.addEventListener('change', place); place();
+}
+
 // Sidebar fade when more content is below (laptops with short screens).
 {
   const side = document.querySelector('.hydrogen-sidebar');

@@ -123,8 +123,6 @@ body[data-view="physics"] :is(.qontic-media-toolbar, .qontic-media-menu-toggle) 
 #physics a { color: var(--accent, #4fd1e8); text-decoration: underline; }
 .display-settings { display: grid; gap: 6px; }
 .reading-label { margin-bottom: 4px; }
-.level-note { margin: 0 0 8px; }
-@media (max-width: 700px) { .level-note { display: none; } }
 .law-row { margin-bottom: 10px; }
 .law-row .qontic-app-toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .predict-in-stage { padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-panel); }
@@ -177,3 +175,13 @@ body[data-view="physics"] :is(.qontic-media-toolbar, .qontic-media-menu-toggle) 
   .hydrogen-stage-actions .qontic-app-toggle { font-size: 12px; padding-inline: 5px; }
   #zoom-in, #zoom-out { min-width: 34px; }
 }
+
+/* Readouts in the row under the atom (wide screens; see hydrogen-template.js) */
+.hydrogen-diagnostics.inline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-left: auto; padding: 0; border: 0; background: none; box-shadow: none; min-width: 0; }
+.hydrogen-diagnostics.inline::before, .hydrogen-diagnostics.inline::after { content: none; }
+.hydrogen-diagnostics.inline .diagnostics-heading { margin: 0; }
+.hydrogen-diagnostics.inline h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hydrogen-diagnostics.inline .stat-grid { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.hydrogen-diagnostics.inline .stat { gap: 8px; align-items: baseline; padding: 4px 8px; white-space: nowrap; }
+.hydrogen-diagnostics.inline .stat-law { display: none; }   /* the switch and the caption name the law */
+.hydrogen-stage-actions:has(.hydrogen-diagnostics.inline) #camera-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

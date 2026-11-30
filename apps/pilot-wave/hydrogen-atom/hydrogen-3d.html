@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="../../../shared/qontic-shell.css">
   <link rel="stylesheet" href="../../../shared/qontic-app.css">
   <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=10">
-  <link rel="stylesheet" href="hydrogen-template.css?v=19">
+  <link rel="stylesheet" href="hydrogen-template.css?v=20">
 </head>
 
 <body>
@@ -24,10 +24,10 @@
     <section class="qontic-workspace" id="simulation" aria-label="Hydrogen simulation">
       <div class="qontic-sidebar hydrogen-sidebar">
       <aside class="qontic-panel qontic-control-panel" id="sidebar" aria-label="Simulation controls">
-        <p class="hydrogen-prompt level-note"><b>Level.</b> Basic: four states. Standard: more states, trajectory settings, P(r). Expert: spin direction, spinor states, numerical checks.</p>
         <qontic-controls running="true" speed="1" speed-min="0.1" speed-max="10" speed-step="0.1"
           show-reset="true" show-autorun="false" interpretations="cpn,pw" interpretation="pw" active-tab="core"
-          levels="basic:Basic,standard:Standard,expert:Expert" level="basic" tab-levels="advanced:standard" interpretation-style="segmented"></qontic-controls>
+          levels="basic:Basic,standard:Standard,expert:Expert" level="basic"
+          level-titles="basic:Basic: four states and the guidance law.;standard:Standard adds all orbitals and superpositions, trajectory settings and P(r).;expert:Expert adds the spin direction, spinor states and numerical checks." tab-levels="advanced:standard" interpretation-style="segmented"></qontic-controls>
         <div class="qontic-control-body">
           <div data-control-pane="core">
       <div id="lawRow" class="law-row">
@@ -48,7 +48,7 @@
           <button type="button" class="qontic-app-toggle" id="beatPreset">1s + 2p₀</button>
         </div>
       </section>
-      <p class="hydrogen-prompt" data-level-max="basic">More orbitals (2s, 2p₀, 3d…) and superpositions: Standard level.</p>
+      <p class="hydrogen-prompt" data-level-max="basic">More states: Standard level.</p>
       <details class="options-group" data-level-min="standard">
         <summary>More orbitals and superpositions</summary>
       <div>
@@ -86,11 +86,10 @@
       <!-- Pauli–Bohm Spin Section -->
       <div id="atomsRow">
         <div class="slabel">Simulation</div>
-        <div class="crow"><label for="sNP" title="Number of electrons drawn. Starting positions are drawn from |ψ|².">Electrons</label>
+        <div class="crow"><label for="sNP" title="Number of electrons drawn. Each belongs to its own hydrogen atom, prepared in the same state; the atoms are drawn on top of one another and do not interact. A real hydrogen atom has one electron. Starting positions are drawn from |ψ|².">Electrons</label>
           <input type=range id="sNP" min=1 max=50 value=2 step=1>
           <span class="crow-val" id="vNP">2</span>
         </div>
-        <p class="hydrogen-prompt">Each electron belongs to its own hydrogen atom, all prepared in the same state and drawn on top of one another. They do not interact. A real hydrogen atom has one electron; the dots are many separate atoms.</p>
       </div>
           </div>
           <div data-control-pane="advanced" hidden>
@@ -231,9 +230,9 @@
         <div class="stat-grid" id="stGrid">
           <div class="stat"><span class="stat-label" id="stELabel">Energy</span><span class="stat-val" id="stE">—</span></div>
           <div class="stat"><span class="stat-label" id="stNLMLabel">n, l, m</span><span class="stat-val" id="stNLM">—</span></div>
-          <div class="stat"><span class="stat-label">Guidance law</span><span class="stat-val" id="stSpin">Off</span></div>
-          <div class="stat"><span class="stat-label" title="Exact mean distance from the proton, (3n² − l(l+1))/2 Bohr radii for an eigenstate">⟨r⟩ (mean radius)</span><span class="stat-val" id="stRmean">—</span></div>
-          <div class="stat"><span class="stat-label">Sim time (attoseconds)</span><span class="stat-val" id="stT">—</span></div>
+          <div class="stat stat-law"><span class="stat-label">Guidance law</span><span class="stat-val" id="stSpin">Off</span></div>
+          <div class="stat"><span class="stat-label" title="Mean distance from the proton; exact value (3n² − l(l+1))/2 Bohr radii for an eigenstate">Mean radius ⟨r⟩</span><span class="stat-val" id="stRmean">—</span></div>
+          <div class="stat"><span class="stat-label" title="Simulation time in attoseconds">Time (as)</span><span class="stat-val" id="stT">—</span></div>
           <div id="expertRows" style="display:contents">
             <div class="stat expert-stat"><span class="stat-label" title="⟨r⟩ summed over the rendering voxel grid; flagged when it differs from the exact value by more than 2%">⟨r⟩ voxel grid</span><span class="stat-val"
                 id="stRc">—</span></div>
@@ -388,7 +387,7 @@
     </div>
     <pre id="diagnostic-results-text" tabindex="0" aria-label="Diagnostic output" aria-live="polite"></pre>
   </dialog>
-  <script src="hydrogen-3d.js?v=35"></script>
-  <script type="module" src="hydrogen-template.js?v=35"></script>
+  <script src="hydrogen-3d.js?v=36"></script>
+  <script type="module" src="hydrogen-template.js?v=36"></script>
 </body>
 </html>
