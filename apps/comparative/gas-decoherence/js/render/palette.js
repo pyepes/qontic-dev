@@ -2,7 +2,7 @@
 // Path and marker colours are shared by the stage, the screen, the record tree and the plots.
 export const COLORS = Object.freeze({
   bg: '#07131d', grid: '#16303f', axis: '#3b5d70', label: '#a9c4d2', text: '#e3f2f8', dim: '#7f98a6',
-  // one meaning each: pathA/pathB the two paths that make one stripe; gas the gas atoms and the records they carry (and the
+  // one meaning each: pathA/pathB the two paths that make one stripe; gas the gas particles and the records they carry (and the
   // molecules that were struck); theory the computed predictions; white the particle and the clicks; grey no definite phase.
   pathA: '#8ea2ff', pathB: '#ff7ab6', plus: '#63d6b0', minus: '#f08fb0', unread: '#dbe8ef',
   gas: '#f0a24a', gasDeep: '#c8742a', gasPale: '#f7cf9a',

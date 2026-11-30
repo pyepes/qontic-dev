@@ -3,9 +3,9 @@
 // is drawn to scale with the real Talbot ratio), the kicks, the Pilot Wave particle, its possible positions and its vacuum twin,
 // the Many Worlds kicked branches, the collision records (path separation, overlap η), the clicks.
 // Illustrative, and said so on the page: the packet's length along z (the real coherence length is set by the speed spread), the
-// gas atoms other than the one that strikes (number ∝ p/k_BT, speeds in the true ratio to the molecule's), the direction of the
+// gas particles other than the one that strikes (number ∝ p/k_BT, speeds in the true ratio to the molecule's), the direction of the
 // striking atom, the two outgoing record packets (their overlap is the computed η).
-// Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas atoms and
+// Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one stripe; grey = no definite phase (a mixture), stopped.
 import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.0.0';
 import { NS, psiAt, atS } from '../physics/story.js?v=2.0.0';
@@ -461,7 +461,7 @@ export class StoryStage {
     const ts = St.ts, teach = St.scale === 'teaching';
     L('scale', teach ? (ts.c > 0.97 ? 'scaled model, same Talbot ratio' : `scaled model, height ÷${(1 / ts.c).toFixed(1)}`) : `z÷${Math.round(ts.zFactor).toLocaleString('en-US')} · λ ${(St.setup.lam * 1e6).toFixed(1)} pm`, (g.g1X + g.g3X) / 2, g.bottom + 27, { priority: 60, align: 'center', color: COLORS.dim, offsets: [[0, 0]] });
     if (St.arrows?.length && St.arrowGain) L('arrows', `sideways guidance ×${St.arrowGain}`, g.g3X - 6, g.bottom - 10, { priority: 72, align: 'right', color: COLORS.text, background: 'rgba(7,19,29,0.7)', offsets: [[0, 0]] });
-    if (St.recordLabel) { L('rec', 'gas atom with record', St.recordLabel[0], St.recordLabel[1], { priority: 70, align: 'center', color: COLORS.gasPale, background: 'rgba(7,19,29,0.7)' }); St.recordLabel = null; }
+    if (St.recordLabel) { L('rec', `${St.gasNoun ?? 'gas particle'} with record`, St.recordLabel[0], St.recordLabel[1], { priority: 70, align: 'center', color: COLORS.gasPale, background: 'rgba(7,19,29,0.7)' }); St.recordLabel = null; }
   }
 }
 

@@ -10,7 +10,7 @@ const ink = () => light()
   ? { bg: '#f4f7f9', grating: '#51697a', gas: '#b4691f', text: '#1d2a33', dim: '#5d7180', wave: '#11808f', curve: '#11808f', path: '#1d2a33' }
   : { bg: '#07131d', grating: '#b8cbd6', gas: '#e3a35a', text: '#e9f4f8', dim: '#8aa3b1', wave: '#55d8e6', curve: '#7cecff', path: '#ffffff' };
 
-/** The apparatus seen from above: source, G1, G2, G3 and the screen box; gas atoms scattered with a density ∝ pressure (seeded). */
+/** The apparatus seen from above: source, G1, G2, G3 and the screen box; gas molecules scattered with a density ∝ pressure (seeded). */
 function apparatus(c, { p = 0, label = '' } = {}) {
   const k = ink(), W = c.canvas.width, H = c.canvas.height, x = { src: 22, g1: 70, g2: 160, g3: 250, scr: 268 };
   c.fillStyle = k.bg; c.fillRect(0, 0, W, H);
@@ -58,22 +58,22 @@ export function mountGasQuiz({ panel, tab, simulationTab, app }) {
       answers: [{ id: 'same', label: 'stay as they were' }, { id: 'weaker', label: 'get weaker' }, { id: 'gone', label: 'vanish completely' }],
       answer: 'weaker',
       plain: 'Weaker, about 30 % contrast instead of 57 %.',
-      explain: 'A molecule that a gas atom struck leaves a record of its path in the atom and adds no stripes; the molecules no atom struck still do.',
+      explain: 'A molecule that a gas molecule struck leaves a record of its path in the atom and adds no stripes; the molecules no gas molecule struck still do.',
       prepare: () => set({ p: 0.5 }, () => app.send(1000)),
       draw: cv => { const c = cv.getContext('2d'); apparatus(c, { p: 0.5 }); screen(c); },
     },
     {
-      question: 'Four times the gas, 2 × 10⁻⁶ mbar: most molecules meet a gas atom on the way. The contrast will be about…',
+      question: 'Four times the gas, 2 × 10⁻⁶ mbar: most molecules meet a gas molecule on the way. The contrast will be about…',
       caption: 'Dashed: the predicted screen without gas (57 %).',
       answers: [{ id: 'quarter', label: '15 % (a quarter of 57 %)' }, { id: 'five', label: '5 %' }],
       answer: 'five',
       plain: 'About 5 %: the contrast falls exponentially with the pressure.',
-      explain: 'The contrast follows $V = V_0\\,e^{-p/p_0}$ with $p_0 = 0.81 \\times 10^{-6}$ mbar: a molecule keeps its stripes only if no atom struck it at all, and the chance of that, $e^{-p/p_0}$, falls exponentially with the pressure. At $p = 2 \\times 10^{-6}$ mbar it is $e^{-2.5} \\approx 0.09$, so about 5 % contrast remains, not a quarter.',
+      explain: 'The contrast follows $V = V_0\\,e^{-p/p_0}$ with $p_0 = 0.81 \\times 10^{-6}$ mbar: a molecule keeps its stripes only if no gas molecule struck it at all, and the chance of that, $e^{-p/p_0}$, falls exponentially with the pressure. At $p = 2 \\times 10^{-6}$ mbar it is $e^{-2.5} \\approx 0.09$, so about 5 % contrast remains, not a quarter.',
       prepare: () => set({ p: 2 }, () => app.send(1000)),
       draw: cv => { const c = cv.getContext('2d'); apparatus(c, { p: 2 }); screen(c, { curves: [{ y: central(app.predict({ gas: 'none', p: 0 }).vac), dash: [4, 3] }] }); },
     },
     {
-      question: 'Back to 0.5 × 10⁻⁶ mbar. Each collision shifted the molecule’s stripes by an amount the gas atom recorded. Sorted by that record, the clicks show…',
+      question: 'Back to 0.5 × 10⁻⁶ mbar. Each collision shifted the molecule’s stripes by an amount the gas molecule recorded. Sorted by that record, the clicks show…',
       caption: 'The predicted screen at 0.5 × 10⁻⁶ mbar, all clicks together (weak stripes).',
       answers: [{ id: 'stripes', label: 'stripes again' }, { id: 'weak', label: 'still a weak pattern' }],
       answer: 'stripes',
@@ -83,7 +83,7 @@ export function mountGasQuiz({ panel, tab, simulationTab, app }) {
       draw: cv => { const c = cv.getContext('2d'); apparatus(c, { p: 0.5 }); screen(c, { curves: [{ y: central(app.predict({ gas: 'CH4', p: 0.5 }).gas) }] }); },
     },
     {
-      question: 'Pilot Wave view. A gas atom strikes the molecule between G2 and G3. The molecule lands…',
+      question: 'Pilot Wave view. A gas molecule strikes the molecule between G2 and G3. The molecule lands…',
       caption: 'The path up to the collision.',
       answers: [{ id: 'same', label: 'where it would have landed anyway' }, { id: 'shifted', label: 'shifted by the kick' }],
       answer: 'shifted',

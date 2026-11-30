@@ -8,7 +8,7 @@
 // the gratings; the screen fills with the clicks (this run white, earlier molecules dim); the collisions with their record packets;
 // Pilot Wave particle, possible positions, paths and vacuum twin; Many Worlds kicked branches; Orthodox collapse.
 // Visual encodings, said in the caption: height is |ψ|; the lift of Many Worlds branch layers; the height of a click on the screen
-// (the model is one-dimensional across the gratings, so a click's height on the plate is drawn at random); gas atoms' heights.
+// (the model is one-dimensional across the gratings, so a click's height on the plate is drawn at random); gas particles' heights.
 import { COLORS, sequentialLUT, cyclicColor, hexToRgb } from './palette.js?v=2.0.0';
 import { NS, psiAt, atS } from '../physics/story.js?v=2.0.0';
 import { gPath } from '../physics/scattering.js?v=2.0.0';
@@ -300,7 +300,7 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
       if (i > 0 && (wv.fadeK ?? 1) <= 0.01) { sf.m.visible = false; return; }
       fillSurface(sf, St, i === 0 ? { ...wv, alpha: wv.alpha * (St.phase === 'landed' ? St.fade : 1) } : { ...wv, alpha: Math.min(0.7, wv.alpha * 1.8) * (wv.fadeK ?? 1) }, Math.max(lo, St.incoming ? lo : 0), hi, lift, St.colorMode);
     });
-    // gas atoms (illustrative heights)
+    // gas particles (illustrative heights)
     const gp = gasPts.geometry.attributes.position.array, G = St.gasOn ? St.gas : null, ng = G ? Math.min(G.n, gp.length / 3) : 0;
     for (let i = 0; i < ng; i++) { gp[3 * i] = sW(G.x[i]); gp[3 * i + 1] = SY / 2 - SY * G.y[i]; gp[3 * i + 2] = 0.04 + 0.62 * hash(i, 3); }
     gasPts.geometry.setDrawRange(0, ng); gasPts.geometry.attributes.position.needsUpdate = true;

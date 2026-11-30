@@ -14,6 +14,8 @@ import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1
 import { APP_RELEASE } from './release.js?v=2.0.0';
 import { mountGasQuiz } from './quiz.js?v=2.0.0';
 import { setMathText, typesetLeaves } from './ui/math.js?v=2.0.0';
+import { pct } from './ui/format.js?v=2.0.0';
+import { gasNoun } from './gas-noun.js?v=2.0.0';
 import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.0.0';
 import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.0.0';
 import { draws, history, Flight } from './physics/simulate.js?v=2.0.0';
@@ -46,6 +48,7 @@ export const RELEASE_DATE = APP_RELEASE.date;
 mountQonticShell({ title: 'Gas Decoherence', eyebrow: 'Q-Ontic · Comparative', navigation: 'breadcrumbs', badge: 'Experiment · Hornberger et al. 2003', purpose: 'Gas collisions record which way each molecule went, and the stripes fade.', version: `Gas Decoherence · Version ${APP_VERSION} · ${RELEASE_DATE}`, homeHref: '../../../index.html' });
 
 const $ = id => document.getElementById(id);
+const G = (plural = false) => gasNoun(S.prm?.gas, { plural });   // 'gas molecule' (CH₄, N₂, …) or 'gas particle' (He, Ar, …)
 const params = new URLSearchParams(location.search);
 const NF = 60, ROWS = 200;
 const VIEW_OF = { cpn: 'orthodox', pw: 'pilot', mw: 'mw' }, CODE_OF = { orthodox: 'cpn', pilot: 'pw', mw: 'mw' };
@@ -162,9 +165,9 @@ function send(n, { instant = null } = {}) {
   if (!Number.isFinite(S.queue)) S.queue = 0;
   S.queue += n; S.instant = instant ?? ($('fastForward').checked && n >= 1000); setPlaying(true); S.pfHidden = false; opening?.hide();   // a visitor's action: the opening caption gives way
   if (!S.instant) S.mode = n === 1 && S.mode !== 'batch' ? 'story' : 'batch';   // one molecule: the story; more: many at once
-  if (S.instant) caption(`Fast-forward: ${n.toLocaleString('en-US')} molecules computed at once. About ${Math.round(100 * S.pred.transmission_G2)} % pass G2 and leave a click. The teal cloud is the beam of all of them.`, 'sec-numbers');
+  if (S.instant) caption(`Fast-forward: ${n.toLocaleString('en-US')} molecules computed at once. About ${pct(S.pred.transmission_G2)} pass G2 and leave a click. The teal cloud is the beam of all of them.`, 'sec-numbers');
   else if (S.mode === 'story') caption('One molecule: follow it from the oven to the screen.', 'sec-stage');
-  else if (S.mode === 'batch') caption(S.view === 'pilot' ? `${n.toLocaleString('en-US')} molecules at once. Amber: struck by a gas atom. Dashed: the same molecule without gas.` : `${n.toLocaleString('en-US')} molecules at once. Each soft teal packet is one molecule's wave. Their clicks build the stripes, and the gas washes them out.`, S.view === 'pilot' ? 'sec-pilot' : 'sec-theory');
+  else if (S.mode === 'batch') caption(S.view === 'pilot' ? `${n.toLocaleString('en-US')} molecules at once. Amber: struck by a ${G()}. Dashed: the same molecule without gas.` : `${n.toLocaleString('en-US')} molecules at once. Each soft teal packet is one molecule's wave. Their clicks build the stripes, and the gas washes them out.`, S.view === 'pilot' ? 'sec-pilot' : 'sec-theory');
 }
 /** Start (and the run on opening): the story, one molecule after another. */
 function runStory() { if (S.queue <= 0 || S.mode !== 'batch') { S.queue = Infinity; S.mode = 'story'; } S.instant = false; setPlaying(true); }
@@ -294,7 +297,7 @@ function startStory(e, dr, { replay = false } = {}) {
   S.flights.set(e.id, F); S.story = st;
   setFocus(e, dr);
   st.first = S.storyCount === 0;   // the run's first molecule goes slowly (js/ui/pace.js)
-  if (!S.storyCount++) captionHold('C₇₀ molecules (cages of 70 carbon atoms, 1 nm wide) fly one at a time from the oven through three gratings to the screen. Orange dots: gas atoms.', 'sec-paper', 4);
+  if (!S.storyCount++) captionHold('C₇₀ molecules (cages of 70 carbon atoms, 1 nm wide) fly one at a time from the oven through three gratings to the screen. Orange dots: ' + G(true) + '.', 'sec-paper', 4);
 }
 /** One plain sentence at the moment it applies, with a link to the paragraph of the Physics page that explains it. */
 function caption(text, sec) { S.captionUntil = -Infinity; S.captionNext = null; S.heldQ = []; captionNow(text, sec); }   // a user's action speaks at once
@@ -357,7 +360,6 @@ function packCaption(text) {
   if (cur) pieces.push(cur);
   return pieces.length ? pieces : [text];
 }
-const pct = x => `${Math.round(100 * x)} %`;
 function advanceStory(F, dtSim) {
   const st = F.story, mol = st.mol, prev = st.s;
   const caption = (t, sec) => { if (!(S.mode === 'batch' && S.flights.size > 1)) { if (S.holdEv) { S.captionUntil = -Infinity; S.heldQ = (S.heldQ ?? []).filter(h => !h.ev); } captionNow(t, sec); } };   // a batch's sentence stays while it flies; a new event replaces an earlier event's sentences
@@ -371,10 +373,10 @@ function advanceStory(F, dtSim) {
   if (st.s >= 0) { if (!tr.length || s - tr.at(-1)[0] >= 1 / 400 || st.s >= 1) tr.push([F.flight.passed && !F.flight.alive ? 0.5 : s, X]); }
   while (st.seen < mol.collisions.length && mol.collisions[st.seen].s <= st.s) {
     const c = mol.collisions[st.seen++], first = !S.kickNoted; S.kickNoted = true;
-    const ov = c.eta < 0.005 ? 'The two recoils do not overlap: a full record of the path. This molecule adds no stripes; those no atom struck still do.' : c.eta > 0.9 ? `The two recoils overlap ${pct(c.eta)}: almost no record.` : `The two recoils overlap ${pct(c.eta)}: a partial record.`;   // η, the overlap of the atom's recoil states for the two paths
+    const ov = c.eta < 0.005 ? 'The two recoils do not overlap: a full record of the path. This molecule adds no stripes; those no ' + G() + ' struck still do.' : c.eta > 0.9 ? `The two recoils overlap ${pct(c.eta)}: almost no record.` : `The two recoils overlap ${pct(c.eta)}: a partial record.`;   // η, the overlap of the atom's recoil states for the two paths
     if (first) opening?.event();
     const soft = first ? { text: 'The kick is drawn 30–50 times softer than a real one, so that it moves the wave visibly in this 10 µm window; a real kick records the path just as surely.' } : null;
-    const rec = first ? 'A gas atom strikes. It recoils differently for the two paths of one stripe (blue, pink), so it records the path.' : 'Another gas atom strikes and records the path.';
+    const rec = first ? 'A ' + G() + ' strikes. It recoils differently for the two paths of one stripe (blue, pink), so it records the path.' : 'Another ' + G() + ' strikes and records the path.';
     const mixNote = S.view === 'orthodox' && S.colorMode !== 'crests' && !S.mixNoted++ ? { text: `Grey: a mixture has no single phase, so ${S.colorMode === 'phase' ? 'phase as hue' : 'the interference colouring'} has nothing to show on it.` } : null;
     const per = S.view === 'orthodox' ? ' Nobody reads the record, so the molecule becomes a mixture of paths and its colour greys.' : S.view === 'pilot' ? ' The kick tilts the wave, and the particle bends with it.' : ' The wave splits into kicked branches, one per record.';
     captionSeq([rec + per, mixNote, ov + ' (Slow motion.)', soft], 'sec-stage-gas');
@@ -391,7 +393,7 @@ function advanceStory(F, dtSim) {
     const hint = ++S.landings === 2 && S.detView !== 'sorted' ? [{ text: 'With gas the stripes are weaker than without (left screen).' }, { text: 'Sorting the clicks by gas record (button under the screen) brings them back.' }] : [];
     if (hint && !S.renderMode) { const b = $('sortBtn'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
     if (view === 'orthodox') { S.collapse = { t0: S.time }; captionSeq(['State update: the click is recorded, and the formalism replaces the wave by that one result.', more, ...hint], 'sec-orthodox'); }
-    else if (view === 'pilot') captionSeq([struck ? 'The particle lands where its path leads. The hollow ring: where it would have landed without the gas.' : 'No atom struck it: the particle lands on the stripes.', more, ...hint], 'sec-pilot');
+    else if (view === 'pilot') captionSeq([struck ? 'The particle lands where its path leads. The hollow ring: where it would have landed without the gas.' : 'No ' + G() + ' struck it: the particle lands on the stripes.', more, ...hint], 'sec-pilot');
     else {
       const w = S.setup.visWindow(), K = 16, shift = mol.collisions.reduce((a, c) => a + c.shift, 0), hitBin = Math.min(K - 1, Math.max(0, Math.floor((F.e.hit + w) / (2 * w) * K)));
       S.events = S.events.filter(ev => ev.kind !== 'branches');
@@ -518,7 +520,7 @@ function updateReadouts() {
     a: `${(1000 * p.a).toFixed(0)} nm`, g2: `${(1000 * p.g2).toFixed(0)} nm`, ell: `${(1000 * p.ell).toFixed(0)} nm`, mass: `${Math.round(p.mass)} u`, strength: `× ${p.strength.toFixed(2)}`,
     det: p.det ? `${(1000 * p.det).toFixed(0)} nm` : 'ideal', screen: `${p.screen.toFixed(1)} µm`, drawn: String(S.drawn) };
   for (const [id, v] of Object.entries(out)) if ($(id + 'Out')) $(id + 'Out').textContent = v;
-  $('gasReadout').textContent = p.gas === 'none' || !(p.p > 0) ? `V₀ ${(100 * S.pred.V0).toFixed(1)} %` :
+  $('gasReadout').textContent = p.gas === 'none' || !(p.p > 0) ? `V₀ ${pct(S.pred.V0)}` :
     `p₀ ${r.p0.toFixed(2)} ×10⁻⁶ mbar · p/p₀ ${r.n_complete.toFixed(2)}\nteaching kicks κ·p/p₀ = ${S.pred.nbar.toFixed(2)} (κ ${r.kappa.toFixed(2)})\nV/V₀ ${S.pred.ratio.toFixed(3)} · thermal λ ${(thermalWavelength(p.gas, p.T) * 1e3).toFixed(0)} pm`;
 }
 function configureGas() {
@@ -526,10 +528,10 @@ function configureGas() {
   S.gas.configure(on ? 700 * p.p * 300 / p.T * Math.min(1.3, region[0] * region[1] / (726 * 616)) : 0, on ? (vThermal(p.gas, p.T) / p.v) * region[0] / STORY_SECONDS : 0);   // a density ∝ p/k_BT (700 p per 726 × 616 px, the flight region at 1440 × 900, at 300 K); speeds in the true ratio to the molecule's
 }
 for (const [id, key] of PHYS) $(id).addEventListener('input', e => { S.raw[key] = Number(e.target.value); rebuild(); });
-$('temperature').addEventListener('change', () => { if (S.prm.gas !== 'none' && S.prm.p > 0) caption(`At ${S.prm.T} K the same pressure holds ${S.prm.T > 300 ? 'fewer' : S.prm.T < 300 ? 'more' : 'the usual number of'} gas atoms (n = p/k_BT). That makes ${S.pred.nbar.toFixed(2)} collisions per molecule and stripes of ${pct(S.pred.V)}.`, 'sec-gas'); });
+$('temperature').addEventListener('change', () => { if (S.prm.gas !== 'none' && S.prm.p > 0) caption(`At ${S.prm.T} K the same pressure holds ${S.prm.T > 300 ? 'fewer' : S.prm.T < 300 ? 'more' : 'the usual number of'} ${G(true)} (n = p/k_BT). That makes ${S.pred.nbar.toFixed(2)} collisions per molecule and stripes of ${pct(S.pred.V)}.`, 'sec-gas'); });
 $('gas').append(...[['none', 'No gas'], ...Object.entries(GASES).map(([k, g]) => [k, g.name])].map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }));
 $('gas').value = DEFAULTS.gas;
-$('gas').addEventListener('change', e => { S.raw.gas = e.target.value; rebuild(); if (!(S.raw.p > 0) && e.target.value !== 'none') caption('Pressure 0: no gas atoms in the chamber, whichever gas is chosen.', 'sec-gas'); });
+$('gas').addEventListener('change', e => { S.raw.gas = e.target.value; rebuild(); if (!(S.raw.p > 0) && e.target.value !== 'none') caption('Pressure 0: no gas particles in the chamber, whichever gas is chosen.', 'sec-gas'); });
 $('model').addEventListener('change', e => { S.raw.model = e.target.value; rebuild(); });
 $('drawn').addEventListener('input', e => { S.drawn = Number(e.target.value); updateReadouts(); });
 $('pcolor').addEventListener('change', e => { S.pcolor = e.target.value; });
@@ -556,14 +558,14 @@ function sortLabel() {
   if (!gas && S.detView === 'sorted') setSorted(false);
   const b = $('sortBtn'); if (b.disabled === gas) { b.disabled = !gas; b.title = gas ? 'Sort the clicks by the fringe shift that each molecule\'s gas records wrote' : 'No gas, no records: nothing to sort'; }
   const on = S.detView === 'sorted', sc = sortedContrast();
-  const t = on ? 'Show all clicks together' : sc && S.prm.gas !== 'none' && S.prm.p > 0 ? `Sort by gas record → stripes ${Math.round(100 * sc.sorted)} %` : 'Sort clicks by gas record';
+  const t = on ? 'Show all clicks together' : sc && S.prm.gas !== 'none' && S.prm.p > 0 ? `Sort by gas record → stripes ${pct(sc.sorted)}` : 'Sort clicks by gas record';
   if ($('sortBtn').textContent !== t) $('sortBtn').textContent = t;
 }
 function setSorted(on) {
   S.detView = on ? 'sorted' : 'all'; $('detView').value = S.detView; $('sortBtn').setAttribute('aria-pressed', String(on)); sortLabel();
   const sc = sortedContrast();
-  if (on) captionSeqAll(['Sorted into four groups by the shift each molecule\'s gas records wrote.', sc ? `Each group has stripes again: ${Math.round(100 * sc.sorted)} % on average, against ${Math.round(100 * sc.all)} % for the same clicks together.` : 'Each group has stripes again.',
-    sc ? `A little under the ${Math.round(100 * S.pred.V0)} % without gas, as each group still spans a quarter period of shifts. The first group, the largest, holds the molecules no atom struck.` : '', 'Dashed: the no-gas pattern, shifted. Reading the records brings the stripes back.'], 'sec-record', true);
+  if (on) captionSeqAll(['Sorted into four groups by the shift each molecule\'s gas records wrote.', sc ? `Each group has stripes again: ${pct(sc.sorted)} on average, against ${pct(sc.all)} for the same clicks together.` : 'Each group has stripes again.',
+    sc ? `A little under the ${pct(S.pred.V0)} without gas, as each group still spans a quarter period of shifts. The first group, the largest, holds the molecules no ${G()} struck.` : '', 'Dashed: the no-gas pattern, shifted. Reading the records brings the stripes back.'], 'sec-record', true);
 }
 $('sortBtn').addEventListener('click', () => setSorted(S.detView !== 'sorted'));
 $('scale').addEventListener('change', e => { S.scale = e.target.value; });
@@ -643,7 +645,7 @@ const REAL = {
 function teachScale() { const w = S.setup.visWindow(); return teachingScale(S.setup, (geom.bottom - geom.top) / (2 * w / S.setup.d), (geom.g3X - geom.g1X) / 2); }
 function storyState() {
   const st = S.story, w = S.setup.visWindow();
-  const out = { setup: S.setup, w, view: S.view, scale: S.scale, ts: teachScale(), crests: S.crests && S.scale === 'teaching', gas: S.gas, gasOn: S.gasOn && S.prm.gas !== 'none' && S.prm.p > 0,
+  const out = { gasNoun: G(), setup: S.setup, w, view: S.view, scale: S.scale, ts: teachScale(), crests: S.crests && S.scale === 'teaching', gas: S.gas, gasOn: S.gasOn && S.prm.gas !== 'none' && S.prm.p > 0,
     warp: S.warp, labelsOn: S.labelsOn, cloudOn: S.cloudOn, twinOn: S.twinOn, collapseK: null, branchFlash: null, batch: [], carpetImg: null, carpetAlpha: 0, fade: 1, mol: null, phase: 'none', sc: 0,
     colorMode: S.colorMode, hook: 0, backdrop: backdropImage(), backdropAlpha: 0.06, pastWakes: (S.pastWakes ?? []).map(pastWake), collapse: null };
   const others = [...S.flights.values()].filter(F => !F.story);
@@ -746,7 +748,7 @@ function layoutChanged() {
   const head = document.querySelector('main.shell > header')?.getBoundingClientRect();
   if (head) document.documentElement.style.setProperty('--header-h', Math.round(head.bottom + scrollY) + 'px');
   const box = $('stageBox'), W = box.clientWidth, H = box.clientHeight;
-  if (!W || !H || R.out) return;   // render mode after setup: the frame size, not the page, sets the geometry and the gas atoms
+  if (!W || !H || R.out) return;   // render mode after setup: the frame size, not the page, sets the geometry and the gas particles
   overlay.width = Math.round(W * S.dpr); overlay.height = Math.round(H * S.dpr); geom = storyGeometry(W, H, false);
   
   if (S.prm) configureGas();
@@ -757,7 +759,7 @@ const zFactor = () => { const g = geom; return g ? (2 * S.prm.L / (g.g3X - g.g1X
 /** The carpet is drawn fainter while few molecules have contributed (one molecule's |ψ|², scaled to its maximum, is not an ensemble). */
 const carpetWeight = () => Math.min(1, 0.3 + 0.7 * (S.carpet.count + S.flights.size) / 30);
 function stageState(F) {
-  return { setup: S.setup, w: S.setup.visWindow(), view: S.view, carpetImg: S.carpet.count || S.flights.size ? S.carpet.image(S.view === 'pilot') : null, carpetCount: S.carpet.count, carpetK: carpetWeight(),
+  return { gasNoun: G(), setup: S.setup, w: S.setup.visWindow(), view: S.view, carpetImg: S.carpet.count || S.flights.size ? S.carpet.image(S.view === 'pilot') : null, carpetCount: S.carpet.count, carpetK: carpetWeight(),
     focus: F, particles: S.view === 'pilot' ? particles() : [], collapseK: S.collapse ? Math.min(1, (S.time - S.collapse.t0) / 0.7) : null, events: S.events,
     lastHit:S.view==='mw' && S.record.hits.length?S.record.events[S.record.hits.at(-1)].hit:null,
     labelsOn: S.labelsOn, gasOn: S.gasOn && S.prm.gas !== 'none' && S.prm.p > 0, gas: S.gas, zFactor: zFactor() };
@@ -850,7 +852,7 @@ function render(now) {
   const gk = `${S.modelKey}/${S.prm.gas}/${S.prm.T}/${S.prm.p}`;
   if (gk !== S.gasLineKey) { S.gasLineKey = gk;
     const p = S.prm, on = p.gas !== 'none' && p.p > 0;
-    $('gasLine').textContent = on ? `${S.pred.nbar.toFixed(2)} collisions per molecule · atoms ${(vThermal(p.gas, p.T) / p.v).toFixed(1)}× faster than C₇₀ · kicks 30–50× softer than real` : 'No gas: no collisions';
+    $('gasLine').textContent = on ? `${S.pred.nbar.toFixed(2)} collisions per molecule · ${G(true)} ${(vThermal(p.gas, p.T) / p.v).toFixed(1)}× faster than C₇₀ · kicks 30–50× softer than real` : 'No gas: no collisions';
     $('gasLine').title = 'Rate: the measured decoherence rate p₀ (Advanced tab). Each collision: the teaching kick, a Gaussian momentum kick 30 to 50 times softer than a real van der Waals collision, so the molecule stays in the 10 µm window; the stripes wash out just as completely. Physics page: Which interaction acts.'; }
   const sb = $('stageBox').getBoundingClientRect(), db = $('detector').getBoundingClientRect(), aligned = false;   // 2.0.0: the sentence line sits above the screen in the right column, so the screen has its own vertical scale
   const top = aligned ? sb.top - db.top + geom.top : 30, bottom = aligned ? sb.top - db.top + geom.bottom : db.height - 30;
@@ -912,7 +914,7 @@ function branchAccount(st, fol) {
     + `<p>${S.record.detected.toLocaleString('en-US')} reached the screen, ${S.mwDrawn ?? 0} ${(S.mwDrawn ?? 0) === 1 ? 'was' : 'were'} drawn on the stage, the rest were stopped by G2 or recorded unseen. Each molecule's records: four quarters of the flight (dark: no collision, amber: a kick), G2 (teal passed, grey stopped), the screen bin (of 16); each band is one molecule, drawn inside the followed branch of the one before.</p>`
     + `<p><b>2<sup>H</sup> ≈ ${Nmol ? pow(tot * Math.log10(2)) : '1'}</b> equally weighted branches would hold the same entropy; the branches are not equally weighted.</p>`
     + (S.mwDrawn ? `<p>The branch we follow through the ${S.mwDrawn} molecule${S.mwDrawn > 1 ? 's' : ''} drawn has weight ${pow(S.mwWeightLog)}; in Many Worlds the others are just as real.</p>` : '')
-    + `<p class="dim">Allowed branches have nonzero Born weight; G2 stops ${Math.round(100 * (1 - T))} % and that branch writes nothing more. Counting outcomes instead, 36 × (1 + 36 × 16) record sequences per molecule give 10<sup>${Math.round(leaves * Nmol).toLocaleString('en-US')}</sup> for ${Nmol.toLocaleString('en-US')} molecules: a number set by the bins chosen (the Record tree uses coarser ones, 8 screen bins × 4 record classes), not a probability.</p></details>`
+    + `<p class="dim">Allowed branches have nonzero Born weight; G2 stops ${pct((1 - T))} and that branch writes nothing more. Counting outcomes instead, 36 × (1 + 36 × 16) record sequences per molecule give 10<sup>${Math.round(leaves * Nmol).toLocaleString('en-US')}</sup> for ${Nmol.toLocaleString('en-US')} molecules: a number set by the bins chosen (the Record tree uses coarser ones, 8 screen bins × 4 record classes), not a probability.</p></details>`
     + `<p>Each ring is one molecule, the newest outside. It fills the branch we followed through the molecule before, scaled up to the whole circle; sector angles are Born weights.</p>`
     + `<p>Written so far: ${Nmol.toLocaleString('en-US')} molecules sent, ${H.toFixed(1)} bits each. Probabilities come from the Born weights of the branches, never from counting them.</p>`;
 }
@@ -926,15 +928,15 @@ function renderHood() {
   const fj = last ? Math.max(0, Math.ceil(last.s * STORY_NS) - 1) : fNow, sq = 1 / (2 * S0.ell);
   // ρ: the ρ worker's unread state after a collision (its window, centred on the molecule); before it, ψψ* on the same spacing
   const red = S.reduced.get(st.e.index); let R = null, src = '';
-  if (last && red?.rho) { let k = Math.round(sc * NF); while (k > 0 && !red.rho[k]) k--; R = red.rho[k] ?? null; if (R) src = 'after the trace over the gas atoms'; }
+  if (last && red?.rho) { let k = Math.round(sc * NF); while (k > 0 && !red.rho[k]) k--; R = red.rho[k] ?? null; if (R) src = 'after the trace over the gas'; }
   if (!R) { const h = S0.dx; let m0 = 0, m1 = 0; for (let i = 0; i < S0.N; i++) { const q = (mol.wave.re[fNow][i] ** 2 + mol.wave.im[fNow][i] ** 2); m0 += q; m1 += q * S0.x[i]; }
     const x0 = Math.max(-w, Math.min(w - M * h, m1 / Math.max(1e-30, m0) - M * h / 2)), data = new Float32Array(2 * M * M), v = Array.from({ length: M }, (_, k) => at(mol.wave, fNow, x0 + k * h));
     for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) { const [a, b] = v[i], [c2, d2] = v[j], o = 2 * (i * M + j); data[o] = a * c2 + b * d2; data[o + 1] = b * c2 - a * d2; }
     R = { data, M, x0, h }; src = last ? 'computing the traced state…' : 'a pure state, ψ(x)ψ*(x′)'; }
   const { x0, h } = R, rho = R.data, i0 = 0, i1 = M;
   drawJoint($('hoodJoint'), S.dpr, { psi: x => at(mol.wave, fj, x), xa: x0 + i0 * h, xb: x0 + i1 * h, sq, entangled: !!last });
-  cap('hoodJointCap', last ? `At the last collision (s = ${last.s.toFixed(2)}): $\\Psi(x, q) = \\psi(x)\\,\\sqrt{p(q)}\\,e^{iqx}$, x the molecule, q the kick the atom took. The phase stripes tilt: each kick goes with its own tilt of the wave, so the two are entangled. Hue: phase.`
-    : 'No collision yet: the molecule and an atom about to strike are independent, Ψ = ψ(x)·χ(q) (no tilt). Hue: phase, brightness: |Ψ|. The kick model is the teaching kick (Gaussian, 1/2ℓ).');
+  cap('hoodJointCap', last ? `At the last collision (s = ${last.s.toFixed(2)}): $\\Psi(x, q) = \\psi(x)\\,\\sqrt{p(q)}\\,e^{iqx}$, x the molecule, q the kick the ${G()} took. The phase stripes tilt: each kick goes with its own tilt of the wave, so the two are entangled. Hue: phase.`
+    : 'No collision yet: the molecule and a ' + G() + ' about to strike are independent, Ψ = ψ(x)·χ(q) (no tilt). Hue: phase, brightness: |Ψ|. The kick model is the teaching kick (Gaussian, 1/2ℓ).');
   // 2. ρ(x, x′): pure until the first collision, then the ρ worker's unread state (each collision: ρ → η(x − x′) ρ)
   const sep = mol.xi * gPath(sc);
   drawRho($('hoodRho'), S.dpr, { rho, M, i0, i1, h, x0, sep });
@@ -955,7 +957,7 @@ function renderHood() {
       const n = Math.max(24, Math.min(Mb, Math.round(6 * sep2 / hb))), i0 = Math.max(0, Math.min(Mb - n, ip - Math.floor(n / 2)));
       S.pair = { before: RB.data, after, M: Mb, i0, n, h: hb, x0: RB.x0, sep: sep2 }; }
     drawRhoPair($('hoodRhoPair'), S.dpr, S.pair);
-    cap('hoodPairCap', `At s = ${last.s.toFixed(2)} the two paths of one stripe are ${S.pair.sep.toFixed(2)} µm apart (blue, pink). The atom's record multiplies ρ by $\\eta(x - x') = e^{-(x - x')^2/8\\ell^2}$: the ridges between the paths fade${passed.length > 1 ? '' : ' (before it: the pure state ψψ*)'}; the diagonal, where it can land, stays.`);
+    cap('hoodPairCap', `At s = ${last.s.toFixed(2)} the two paths of one stripe are ${S.pair.sep.toFixed(2)} µm apart (blue, pink). The ${G()}'s record multiplies ρ by $\\eta(x - x') = e^{-(x - x')^2/8\\ell^2}$: the ridges between the paths fade${passed.length > 1 ? '' : ' (before it: the pure state ψψ*)'}; the diagonal, where it can land, stays.`);
   } else { $('hoodRhoPair').hidden = true; cap('hoodPairCap', 'No collision yet: ρ = ψ(x)ψ*(x′) keeps its coherence between the paths; the panel below shows it.'); }
   if (last) $('hoodRhoPair').hidden = false;
   // 3. γ along the flight and the stripes
@@ -1255,6 +1257,7 @@ function levelSetting(id, min, value, event = null) {
   const el = $(id);
   return { id, min, value, get: () => ctlValue(el), set: v => {
     if (String(ctlValue(el)) === String(v)) return;
+    if (el.type === 'range' && Math.abs(Number(el.value) - Number(v)) <= Number(el.step || 0) / 2 + 1e-9) return;   // the default lies between steps (mass 840.77 u): keep the model's value
     if (el.type === 'checkbox') el.checked = !!v; else el.value = String(v);
     el.dispatchEvent(new Event(event ?? (el.type === 'range' ? 'input' : 'change')));
   } };

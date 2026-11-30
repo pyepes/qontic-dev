@@ -1,5 +1,5 @@
 // The pressure ladder beside the gas controls: the predicted screen pattern (engine.predict, the same model as the screen's theory
-// curve) at a few pressures, each row a strip of stripes with its visibility, and a sprinkle of gas atoms whose number grows with
+// curve) at a few pressures, each row a strip of stripes with its visibility, and a sprinkle of gas particles whose number grows with
 // the density n = p/k_BT. The row of the current pressure is outlined. Computed, not illustrative (except the atoms' places).
 import { sequentialLUT, COLORS } from './palette.js?v=2.0.0';
 
@@ -48,7 +48,7 @@ export function drawScaleCard(cv, info, dpr) {
   const lines = [
     `C₇₀ 1 nm, ${info.v.toFixed(0)} m/s, real λ ${info.lam.toFixed(1)} pm`,
     `flight ${info.flightMs.toFixed(2)} ms, shown in ${info.storyS} s (${Math.round(info.storyS / (info.flightMs * 1e-3)).toLocaleString('en-US')}× slower)`,
-    info.gas ? `${info.gas} ${info.vT.toFixed(0)} m/s, one atom per ${info.spacing.toFixed(1)} µm` : 'no gas',
+    info.gas ? `${info.gas} ${info.vT.toFixed(0)} m/s, one particle per ${info.spacing.toFixed(1)} µm` : 'no gas',
   ];
   lines.forEach((t, i) => c.fillText(t, 0, 50 + 15 * i));
 }
@@ -62,7 +62,7 @@ export function drawLegend(cv, mode = 'crests', view = 'orthodox', dpr = 1) {
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
   const teal = LUT ? `rgb(${LUT[4 * 200]},${LUT[4 * 200 + 1]},${LUT[4 * 200 + 2]})` : '#63d6b0';
   const wave = mode === 'phase' ? ['hue', 'wave: brightness |ψ|, hue its phase'] : mode === 'interference' ? ['int', 'violet less, white more than openings alone'] : ['wave', 'molecule wave (C₇₀), bands: crests', teal];
-  const items = [wave, ...(view === 'pilot' ? [['dot', 'the particle, and the clicks', '#ffffff'], ['dot', 'pale dots: its possible positions', '#d7faf6']] : [['dot', 'the clicks on the screen', '#ffffff']]), ['dot', 'gas atoms and their records', COLORS.gas], ['line', 'the two paths of one stripe', COLORS.pathA, COLORS.pathB],
+  const items = [wave, ...(view === 'pilot' ? [['dot', 'the particle, and the clicks', '#ffffff'], ['dot', 'pale dots: its possible positions', '#d7faf6']] : [['dot', 'the clicks on the screen', '#ffffff']]), ['dot', 'gas particles and their records', COLORS.gas], ['line', 'the two paths of one stripe', COLORS.pathA, COLORS.pathB],
     ...(view === 'orthodox' ? [['wave', 'grey: a mixture, no definite phase', '#8a979e']] : []), ['wave', "faint: the last molecules' waves", 'rgba(99,214,176,0.35)'], ['strip', 'strip: collisions and γ', COLORS.gas]];
   c.font = '12px Inter, sans-serif'; c.textBaseline = 'middle';
   items.forEach(([kind, text, col, col2], i) => {

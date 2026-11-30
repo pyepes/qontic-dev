@@ -1,5 +1,5 @@
 // Under the hood: decoherence as entanglement, for the molecule in view (off by default; the dock beside the stage).
-//   1. The joint state of the molecule and the last gas atom's kick record at that collision, Ψ(x, q) = ψ(x) √p(q) e^{iqx}
+//   1. The joint state of the molecule and the last gas particle's kick record at that collision, Ψ(x, q) = ψ(x) √p(q) e^{iqx}
 //      (the teaching kick: q Gaussian with rms 1/2ℓ), brightness |Ψ|, hue its phase. Before any collision it is a product state.
 //   2. Tracing out the gas gives the molecule's density matrix ρ(x, x′) = ψ(x)ψ*(x′) η(x − x′) per collision (the ρ worker evolves it
 //      between collisions with the molecule's own flight); brightness |ρ|. The diagonal is where it can land; the off-diagonal

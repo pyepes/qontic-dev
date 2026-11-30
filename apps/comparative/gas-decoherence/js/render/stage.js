@@ -3,7 +3,7 @@ import {drawGasCloud} from './guidance-cloud.js?v=2.0.0';
 // What is computed: the carpet (the sum of the |ψ(x, s)|² of the molecules that have landed, so it forms as they land),
 // the molecule in view as the slab of its wave at the current plane s(t) with its own history behind it, the Pilot Wave
 // particles (js/physics/simulate.js Flight), the collisions of the molecule in view. Illustrative (named in the captions
-// behind the Labels toggle): the gas atoms between the gratings, the scattered atom and the scattered wavelets.
+// behind the Labels toggle): the gas particles between the gratings, the scattered atom and the scattered wavelets.
 // All canvas text goes through the label registry (js/ui/labels.js).
 import { COLORS, sequentialLUT } from './palette.js?v=2.0.0';
 
@@ -92,7 +92,7 @@ export class Carpet {
   }
 }
 
-/** Gas atoms crossing the beam (illustrative): their number follows the pressure, their speeds the thermal speed. */
+/** Gas particles crossing the beam (illustrative): their number follows the pressure, their speeds the thermal speed. */
 export class GasField {
   constructor(max = 2600) { this.max = max; this.x = new Float32Array(max); this.y = new Float32Array(max); this.vx = new Float32Array(max); this.vy = new Float32Array(max); this.n = 0; this.seed = 1; this.speed = 0; }
   rand() { this.seed = (this.seed * 1664525 + 1013904223) >>> 0; return this.seed / 4294967296; }
@@ -309,7 +309,7 @@ export function drawStage(c, g, S, labels) {
     const bg = 'rgba(7,19,29,0.85)';
     if(S.view==='pilot')L('phase','Front hue · phase of kick-conditioned wave',g.g1X+6,g.bottom-10,{priority:35,color:COLORS.label,background:bg});
     L('cap-carpet', `carpet: ${S.carpetCount.toLocaleString('en-US')} molecules`, g.g1X + 6, g.top + 10, { priority: 30, color: COLORS.label, background: bg });
-    if (S.gasOn) L('cap-gas', 'gas atoms: illustrative', g.g3X - 6, g.top + 10, { priority: 30, align: 'right', color: COLORS.label, background: bg });
+    if (S.gasOn) L('cap-gas', `${S.gasNoun ?? 'gas particle'}s: illustrative`, g.g3X - 6, g.top + 10, { priority: 30, align: 'right', color: COLORS.label, background: bg });
     if (F && !F.alive && F.s >= 0.5) L('cap-g2', 'stopped by G2', g.sX(0.5) + 6, g.mid, { priority: 35, color: COLORS.text, background: bg });
     if (S.view === 'mw') L('cap-mw', 'bright: followed branch', g.g1X + 6, g.bottom - 10, { priority: 30, color: COLORS.label, background: bg });
     if (S.view === 'orthodox' && !F?.pending) L('cap-o', 'unread records: reduced state', g.g1X + 6, g.bottom - 10, { priority: 30, color: COLORS.label, background: bg });

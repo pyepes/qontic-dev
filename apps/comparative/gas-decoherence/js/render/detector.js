@@ -1,3 +1,4 @@
+import { pct } from '../ui/format.js?v=2.0.0';
 // The teaching screen in the G3 plane (right of the stage, same x) and the cumulative histogram with theory.
 // After a physical parameter changes, the previous run's histogram stays as a faint ghost, labelled with its settings,
 // until Reset. Text goes through the label registry (js/ui/labels.js).
@@ -83,7 +84,7 @@ export class DetectorView {
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // The story screens. Dots: the clicks at their true heights, earlier molecules (computed with the same seed and settings, apart
-// from this run's record) dimmer, this run's brighter; a molecule a gas atom struck is amber. Bars: earlier + this run, per bin.
+// from this run's record) dimmer, this run's brighter; a molecule a gas particle struck is amber. Bars: earlier + this run, per bin.
 // Curves: the theory with gas (solid) and without gas (dashed), scaled to the same number of clicks.
 // Modes: 'single' (one screen); 'pair' (Pilot Wave: the vacuum twins' clicks beside the real ones); 'sorted' (the clicks sorted by
 // the fringe shift their gas records wrote, Δx mod d in four classes: each class shows full stripes, shifted; their sum is washed out).
@@ -94,9 +95,9 @@ export function renderScreens(view, S, top, bottom, labels) {
   const c = view.c; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; c.lineWidth = 1; c.setLineDash([]); c.clearRect(0, 0, W, H); labels.begin();
   const w = S.w, mid = (top + bottom) / 2, half = (bottom - top) / 2, yOf = x => mid - x / w * half, rec = S.record, pf = S.prefill, d = S.d;
   const cls = dx => { const f = ((dx / d) % 1 + 1) % 1; return Math.floor(f * 4 + 0.5) % 4; };
-  const defs = S.mode === 'pair' ? [{ id: 'twin', title: `no gas (twins) · ${Math.round(100 * S.V0)} %`, twin: true }, { id: 'gas', title: `with gas · ${Math.round(100 * S.V)} %` }]
+  const defs = S.mode === 'pair' ? [{ id: 'twin', title: `no gas (twins) · ${pct(S.V0)}`, twin: true }, { id: 'gas', title: `with gas · ${pct(S.V)}` }]
     : S.mode === 'sorted' ? [0, 1, 2, 3].map(k => ({ id: 's' + k, title: `shift ${k}/4`, sel: k }))
-    : S.mode === 'trio' ? S.trio.map(t => ({ id: t.current ? 'gas' : 'p' + t.p, title: `${t.p === 0 ? 'no gas' : t.p} · ${Math.round(100 * (t.p === 0 ? t.pred.V0 : t.pred.V))} %`, trio: t }))
+    : S.mode === 'trio' ? S.trio.map(t => ({ id: t.current ? 'gas' : 'p' + t.p, title: `${t.p === 0 ? 'no gas' : t.p} · ${pct((t.p === 0 ? t.pred.V0 : t.pred.V))}`, trio: t }))
     : [{ id: 'gas', title: '' }];
   const n = defs.length, colW = (W - 4) / n, bins = S.mode === 'single' ? S.bins : Math.min(S.bins, 50), binH = (bottom - top) / bins;
   const cols = defs.map((df, i) => { const x0 = 2 + i * colW, stripW = Math.max(18, Math.min(110, colW * (n > 2 ? 0.5 : n > 1 ? 0.42 : 0.4))); return { ...df, x0, stripW, hx0: x0 + stripW + 4, hx1: x0 + colW - 6, counts: new Float64Array(bins), n: 0 }; });
@@ -169,8 +170,8 @@ export function renderScreens(view, S, top, bottom, labels) {
   { const counts = rec.histogram(S.bins, w, 'all'), nn = counts.reduce((a, b) => a + b, 0), prob = S.theoryBins('all', S.bins);
     view.last = { columns: [{ subset: 'all', counts: Array.from(counts), expected: Array.from(prob, q => q * Math.max(nn, 1e-9)), n: nn }], bins: S.bins, w, screens: cols.map(col => ({ id: col.id, n: col.n })) }; }
   if (S.mode === 'single') {
-    labels.add('vis', `stripe contrast ${Math.round(100 * S.V)} %`, cols[0].x0, top - 11, { priority: 50, color: COLORS.text, weight: 600, offsets: [[0, 0]] });
-    labels.add('vis0', `no gas ${Math.round(100 * S.V0)} %`, cols[0].hx1, top - 11, { priority: 45, align: 'right', color: COLORS.dim, offsets: [[0, 0]] });
+    labels.add('vis', `stripe contrast ${pct(S.V)}`, cols[0].x0, top - 11, { priority: 50, color: COLORS.text, weight: 600, offsets: [[0, 0]] });
+    labels.add('vis0', `no gas ${pct(S.V0)}`, cols[0].hx1, top - 11, { priority: 45, align: 'right', color: COLORS.dim, offsets: [[0, 0]] });
   }
   labels.end(c, { x: 0, y: 0, w: W, h: H });
 }
