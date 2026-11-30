@@ -491,7 +491,7 @@ let preferSliceFallback=false;
 let spinTerm     = true;
 let spinEnabled  = false;           // master gate — false → exactly original behaviour
 let spinMode     = 'product';       // 'product': orbital × spin-state  |  'jstate': spin-orbit eigenstate
-let spinTheta    = Math.PI/2;       // spin polar angle  (π/2 = equatorial, breaks azimuthal symmetry)
+let spinTheta    = 0;               // spin polar angle  (0 = spin up along z, the default; π/2 = equatorial, breaks azimuthal symmetry)
 let spinPhi      = 0;               // spin azimuthal angle
 let spinComps    = [];              // spinor components [{n,l,m, upRe,upIm,dnRe,dnIm},...]
 let voxelRhoUp   = null;           // Float32Array[VRES³] — |ψ↑|²  (allocated only when spinEnabled)
@@ -2776,6 +2776,14 @@ function clearSpin(){
   toggleSpin();
 }
 
+// The Guidance law buttons (Core): 'standard' is v = Im(∇ψ/ψ); 'spin' adds the Pauli spin term.
+function guidanceLaw(){return spinEnabled&&spinTerm?'spin':'standard';}
+function setGuidanceLaw(law){
+  // toggleSpin() either switches the spinor on/off or, for a spinor state, flips only the term.
+  for(let i=0;i<2&&guidanceLaw()!==law;i++) toggleSpin();
+  _syncSpinUI();
+}
+
 function toggleSpin(){
   if(spinorStateSelected()){
     // Same state, same positions: only the guidance law changes; trails restart.
@@ -2846,6 +2854,11 @@ function _syncSpinUI(){
     ? 'Switch the Pauli spin term in the guidance law on or off. The spinor state stays the same, so you can compare the two laws.'
     : 'Add the Pauli spin term to the guidance law. It changes the trajectories, not |ψ|². See Physics § 4.';
   document.getElementById('stSpin').textContent=!spinEnabled?'Off':spinTerm?'On':'Off (spinor kept)';
+  for(const [id,law] of [['lawStandard','standard'],['lawSpin','spin']]){
+    const lawBtn=document.getElementById(id); if(!lawBtn) continue;
+    const on=guidanceLaw()===law;
+    lawBtn.classList.toggle('active',on); lawBtn.setAttribute('aria-pressed',String(on));
+  }
   const sec=document.getElementById('spinSubSection');
   if(sec)sec.style.display=spinEnabled?'block':'none';
   const pr=document.getElementById('spinProductRow');
@@ -3165,6 +3178,7 @@ function setInterpretation(value){
     : 'The spin term is part of the pilot-wave guidance law; switch to Pilot Wave to use it.';
   document.querySelector('.hydrogen-predict')?.toggleAttribute('hidden',interp!=='pw');
   document.getElementById('atomsRow')?.toggleAttribute('hidden',interp!=='pw');
+  document.getElementById('lawRow')?.toggleAttribute('hidden',interp!=='pw');
   if(showCloud) initCloudParts();
   if(superKey==='none') updateInfo();
   else document.getElementById('infoDesc').textContent=forReading(SUPER_DESC[superKey]||'');
@@ -3211,9 +3225,9 @@ function updateCaption(){
     else if(comps.some(c=>c.m!==0)) text+=' Each sample also moves along its pilot-wave path about z.';
   }else{
     text='Pilot wave: each dot is the electron of a separate atom, started at a position drawn from |ψ|²; trails are their paths.';
-    if(spin&&spinTerm) text+=' The spin term is on, so the electrons move even where |ψ|² does not change.'+spinAxisText();
+    if(spin&&spinTerm) text+=' Guidance law with the spin term: the electrons move even where |ψ|² does not change'+(psiRealUpToPhase()?'; with the Standard law they would be at rest here.':'.')+spinAxisText();
     else if(spin) text+=' Spin term off: the same spinor, guided by the convective current Im(Ψ†∇Ψ)/ρ only.';
-    else if(psiRealUpToPhase()) text+=' ψ is real here, so with the standard guidance law the velocity is zero and the electrons stay put (Physics § 3; § 4 for the spin term).';
+    else if(psiRealUpToPhase()) text+=' Standard guidance law: ψ is real here, so the velocity is zero and the electrons stay put. Choose With spin to see them move (Physics § 3 and § 4).';
   }
   el.textContent=text;
 }
@@ -3494,4 +3508,8 @@ syncDisplayToggle('axesBtn',showAxes);
 syncDisplayToggle('insetBtn',showInset);
 syncDisplayToggle('projBtn',showProjections);
 applyShareParams();
+// Default guidance law: with the spin term, spin up along z, so the electrons move in every state.
+// A link that carries a state keeps what it says: no spin parameter means the standard law (as in older links).
+if(![...new URLSearchParams(location.search).keys()].some(k=>!['level','quiz','interp'].includes(k))) setGuidanceLaw('spin');
+_syncSpinUI();
 requestAnimationFrame(loop);

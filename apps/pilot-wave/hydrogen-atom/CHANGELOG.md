@@ -1,5 +1,15 @@
 # Hydrogen Atom — changelog
 
+## 1.3.0 · 2026-11-30
+The guidance law is a visible choice, and the app opens with the spin term (decided by Pablo, so that the electrons move in every state).
+- Core tab, every level, Pilot Wave view: "Guidance law: Standard | With spin". Standard is v = Im(∇ψ/ψ); With spin adds the Pauli spin term. It replaces the Spin term button of the Advanced tab.
+- Default: With spin, spin up along z (the spin-direction default changes from θ = π/2 to θ = 0). In 1s each electron circles the z axis with angular speed 1/r; with the Standard law it is at rest.
+- Levels: the law is available at Basic; Expert adds the spin direction (θ, φ), the j-states and the spinor presets. Below Expert the spin is up along z.
+- Captions name the law in use and say when the Standard law would give rest.
+- Links: a link that carries a state keeps what it says (no spin parameter = Standard law, as in older links); the plain address opens with the spin term. Share links round-trip.
+- Quiz unchanged: every pilot-wave question uses the Standard law and says so; after "Watch it" the switch shows Standard.
+- "Spin term" readout shown at every level. Physics § 4 describes the buttons and the default.
+
 ## 1.2.23 · 2026-11-30
 - "Restore default settings" button at the foot of the control panel (new optional shared module, shared/qontic-defaults.js). It returns to the state of a first visit: 2p₊₁, Pilot Wave view, 12 electrons, default display and camera. The level and the theme are kept.
 

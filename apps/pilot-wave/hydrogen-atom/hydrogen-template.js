@@ -6,7 +6,7 @@ import { mountQonticShortcuts } from '../../../shared/qontic-shortcuts.js';
 import { mountQonticQuiz } from '../../../shared/qontic-quiz.js?v=10';
 import { mountQonticLevels } from '../../../shared/qontic-levels.js?v=2';
 import { mountQonticDefaults } from '../../../shared/qontic-defaults.js?v=1';
-import { APP_RELEASE } from './release.js?v=1.2.23';
+import { APP_RELEASE } from './release.js?v=1.3.0';
 
 const controls = document.querySelector('qontic-controls');
 const canvas = document.getElementById('c');
@@ -112,9 +112,9 @@ if (matchMedia('(pointer: coarse)').matches) {
 }
 
 // Levels of detail (Basic · Standard · Expert), as in N-Slits.
-//   Basic:    the four suggested states, the number of electrons, the two views.
+//   Basic:    the four suggested states, the two guidance laws, the number of electrons, the two views.
 //   Standard: every orbital and superposition, trajectory settings, P(r) and projections.
-//   Expert:   the Pauli spin term in the guidance law and the spinor presets.
+//   Expert:   the spin direction and j-states for the spin term, the spinor presets, diagnostics.
 // A setting hidden by the level returns to its default; the user's own choice is kept
 // and comes back when the level shows the setting again.
 const BASIC_STATES = new Set(['orb:0', 'sup:px', 'orb:3', 'sup:sp']);   // 1s, 2pₓ, 2p₊₁, 1s + 2p₀
@@ -151,13 +151,19 @@ controls.addEventListener('qontic:level', ({ detail }) => {
     if (key === 'orb:3' && kept !== key) setState(kept);
   }
 });
-const levelOfState = () => (spinEnabled || stateKey().startsWith('sup:spin_') ? 'expert' : BASIC_STATES.has(stateKey()) ? 'basic' : 'standard');
+const spinIsDefault = () => !spinEnabled || (spinMode === 'product' && Math.abs(spinTheta) < 1e-6 && Math.abs(spinPhi) < 1e-6);
+const levelOfState = () => (stateKey().startsWith('sup:spin_') || !spinIsDefault() ? 'expert' : BASIC_STATES.has(stateKey()) ? 'basic' : 'standard');
 const levels = mountQonticLevels({
   controls,
   storageKey: 'qontic-hydrogen-atom',
   rememberLinkLevel: false,   // a level that comes from a link is for that visit only
   settings: [
-    { id: 'spin', min: 'expert', get: () => spinEnabled, set: (on) => { if (spinEnabled !== on) toggleSpin(); }, value: false },
+    // The guidance law itself (Standard / With spin) is a Core control at every level. Expert adds the
+    // spin direction and the j-states; below Expert the spin is up along z.
+    { id: 'spin-mode', min: 'expert', get: () => spinMode,
+      set: (mode) => { if (spinMode === mode) return; const radio = document.getElementById(mode === 'jstate' ? 'spinModeJst' : 'spinModeProd'); if (radio) radio.checked = true; setSpinMode(mode); }, value: 'product' },
+    { id: 'spin-theta', min: 'expert', ...slider('sSpinTheta'), value: 0 },
+    { id: 'spin-phi', min: 'expert', ...slider('sSpinPhi'), value: 0 },
     // Touch screens use shorter trails by default (set below, after this mount).
     { id: 'trail', min: 'standard', ...slider('sTR'), value: matchMedia('(pointer: coarse)').matches ? 400 : 800 },
     { id: 'step', min: 'standard', ...slider('sDT') },
