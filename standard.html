@@ -76,16 +76,17 @@
 
   <section id="skills">
     <h2>Skills for AI assistants</h2>
-    <p class="lead">If you build or check apps or notebooks with an AI assistant, give it these skills first. In Claude, download each ZIP and upload it as a custom skill. With any other assistant, open “read” and give it that file as instructions; the skills are plain text in the open Agent Skills format.</p>
+    <p class="lead">If you build or check apps or notebooks with an AI assistant, give it these skills first. They are plain-text instructions in the open Agent Skills format and work with any assistant: paste or attach the text, or install the ZIP if your assistant supports skills.</p>
     <table>
-      <thead><tr><th>Skill</th><th>Use it to</th><th>Download</th></tr></thead>
+      <thead><tr><th>Skill</th><th>Use it to</th><th>Get it</th></tr></thead>
       <tbody>
-        <tr><td>qontic-app-builder</td><td>Build or port an app or notebook that passes this standard</td><td><a href="skills/qontic-app-builder.zip">ZIP</a> · <a href="skills/qontic-app-builder/SKILL.md">read</a></td></tr>
-        <tr><td>qontic-app-standard</td><td>Audit an app against this standard, item by item</td><td><a href="skills/qontic-app-standard.zip">ZIP</a> · <a href="skills/qontic-app-standard/SKILL.md">read</a></td></tr>
-        <tr><td>quantum-sim-physics</td><td>Write and validate the physics engine</td><td><a href="skills/quantum-sim-physics.zip">ZIP</a> · <a href="skills/quantum-sim-physics/SKILL.md">read</a></td></tr>
-        <tr><td>quantum-interpretation-views</td><td>Present the views with the project’s wording</td><td><a href="skills/quantum-interpretation-views.zip">ZIP</a> · <a href="skills/quantum-interpretation-views/SKILL.md">read</a></td></tr>
+        <tr><td>qontic-app-builder</td><td>Build or port an app or notebook that passes this standard</td><td><a href="skills/qontic-app-builder/SKILL.md">text</a> · <a href="skills/qontic-app-builder.zip">ZIP</a></td></tr>
+        <tr><td>qontic-app-standard</td><td>Audit an app against this standard, item by item</td><td><a href="skills/qontic-app-standard/SKILL.md">text</a> · <a href="skills/qontic-app-standard.zip">ZIP</a></td></tr>
+        <tr><td>quantum-sim-physics</td><td>Write and validate the physics engine</td><td><a href="skills/quantum-sim-physics/SKILL.md">text</a> · <a href="skills/quantum-sim-physics.zip">ZIP</a></td></tr>
+        <tr><td>quantum-interpretation-views</td><td>Present the views with the project’s wording</td><td><a href="skills/quantum-interpretation-views/SKILL.md">text</a> · <a href="skills/quantum-interpretation-views.zip">ZIP</a></td></tr>
       </tbody>
     </table>
+    <p>The physics and interpretation skills need nothing but the text. The builder and audit skills ask the assistant to run tests and take screenshots, so they need one that can run code.</p>
     <p>Notebooks follow the same six parts, with the notebook template in place of the app template in Part 2. An audit by an AI assistant does not replace the physics review by a person or the final approval.</p>
   </section>
 
