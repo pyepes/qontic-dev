@@ -1,5 +1,8 @@
 # Hydrogen Atom — changelog
 
+## 1.3.4 · 2026-11-30
+- Default number of electrons drawn: 2 (was 12), decided by Pablo. Links that carry `electrons=` keep their number; the slider still goes from 1 to 50.
+
 ## 1.3.3 · 2026-11-30
 Four decisions by Pablo after the review of 1.3.1.
 - Restore default settings also returns to Basic: the remembered level is forgotten, so the next student at a shared computer does not inherit Expert. Tooltip says so. (Shared: `levels.forget()` in qontic-levels.js, `title` option in qontic-defaults.js; the template now recommends this for every app with levels.)

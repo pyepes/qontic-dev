@@ -430,7 +430,7 @@ const INFO={
 // ════════════════════════════════════════════════════════════════
 let orbIdx=3,superKey='none';
 let selectedN=ORBITALS[3].n; // n-shell shown in sub-grid (defaults to n=2) 
-let nPart=12,simSpeed=1.0,trailLen=800,dtStep=0.04;
+let nPart=2,simSpeed=1.0,trailLen=800,dtStep=0.04;
 const BASE_SPEED=20;
 let running=true;
 // Reading of the display: 'pw' (pilot wave: |ψ|² plus electron positions) or 'cpn' (orthodox: |ψ|² only).
