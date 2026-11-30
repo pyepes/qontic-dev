@@ -1,5 +1,5 @@
 // Quiz tab (shared qontic-quiz.js): the six predictions of the former walk-through, asked before the student watches.
-// The numbers in the answers are the model's: contrast 57 % without gas, 30 % at 0.5 × 10⁻⁶ mbar methane, 5 % at 2.
+// The numbers in the answers are the model's: visibility 57 % without gas, 30 % at 0.5 × 10⁻⁶ mbar methane, 5 % at 2.
 // Each still picture is drawn from the model (gratings, gas density ∝ pressure, predicted screen curves) and does not show the answer;
 // the Many Worlds picture would (separate branches), so it appears only after an answer.
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=10';
@@ -43,42 +43,42 @@ export function mountGasQuiz({ panel, tab, simulationTab, app }) {
   const set = ({ view = 'orthodox', p, sorted = false }, then) => { app.setView(view); app.setGas('CH4'); app.setPressure(p); app.setSorted(sorted); app.clear(); watch = then; };
   const questions = [
     {
-      question: 'No gas in the chamber. C₇₀ molecules fly one at a time through G1, G2 and G3 to the screen. Will the clicks make stripes?',
+      question: 'No gas in the chamber. C₇₀ molecules fly one at a time through G1, G2 and G3 to the screen. Will the clicks make fringes?',
       caption: 'The empty apparatus; the screen has no clicks yet.',
-      answers: [{ id: 'yes', label: 'Yes, stripes' }, { id: 'no', label: 'No, an even spread' }],
+      answers: [{ id: 'yes', label: 'Yes, fringes' }, { id: 'no', label: 'No, an even spread' }],
       answer: 'yes',
-      plain: 'Stripes: each molecule passes several G2 slits at once.',
-      explain: "Each molecule's wave passes several G2 slits, and the parts interfere. The model's screen has 57 % contrast; the 2003 experiment measured 39 %, because it read the stripes through G3's mask (the row under the screen).",
+      plain: 'Fringes: each molecule passes several G2 slits at once.',
+      explain: "Each molecule's wave passes several G2 slits, and the parts interfere. The model's screen has 57 % visibility; the 2003 experiment measured 39 %, because it read the fringes through G3's mask (the row under the screen).",
       prepare: () => set({ p: 0 }, () => app.send(1000)),
       draw: cv => { const c = cv.getContext('2d'); apparatus(c, { p: 0 }); screen(c); },
     },
     {
-      question: 'Now 0.5 × 10⁻⁶ mbar of methane: on average less than one collision per molecule. The stripes will…',
+      question: 'Now 0.5 × 10⁻⁶ mbar of methane: on average less than one collision per molecule. The fringes will…',
       caption: 'The same apparatus with the gas; the screen has no clicks yet.',
       answers: [{ id: 'same', label: 'stay as they were' }, { id: 'weaker', label: 'get weaker' }, { id: 'gone', label: 'vanish completely' }],
       answer: 'weaker',
-      plain: 'Weaker, about 30 % contrast instead of 57 %.',
-      explain: 'A collision writes a record of the molecule\'s path into the gas molecule and shifts the molecule\'s stripe pattern. Most collisions shift it by a large part of a period, and the shifted patterns wash out; the molecules that no collision shifted much still make stripes.',
+      plain: 'Weaker, about 30 % visibility instead of 57 %.',
+      explain: 'A collision writes a record of the molecule\'s path into the gas molecule and shifts the molecule\'s fringe pattern. Most collisions shift it by a large part of a period, and the shifted patterns wash out; the molecules that no collision shifted much still make fringes.',
       prepare: () => set({ p: 0.5 }, () => app.send(1000)),
       draw: cv => { const c = cv.getContext('2d'); apparatus(c, { p: 0.5 }); screen(c); },
     },
     {
-      question: 'Four times the gas, 2 × 10⁻⁶ mbar: most molecules meet a gas molecule on the way. The contrast will be about…',
+      question: 'Four times the gas, 2 × 10⁻⁶ mbar: most molecules meet a gas molecule on the way. The fringe visibility V will be about…',
       caption: 'Dashed: the predicted screen without gas (57 %).',
       answers: [{ id: 'quarter', label: '15 % (a quarter of 57 %)' }, { id: 'five', label: '5 %' }],
       answer: 'five',
-      plain: 'About 5 %: the contrast falls exponentially with the pressure, not in proportion to it.',
-      explain: 'The contrast follows $V = V_0\\,e^{-p/p_0}$ with $p_0 = 0.81 \\times 10^{-6}$ mbar: a molecule keeps its stripes only if no collision shifted its stripe pattern by a large part of a period, and the chance of that, $e^{-p/p_0}$, falls exponentially with the pressure. At $p = 2 \\times 10^{-6}$ mbar it is $e^{-2/0.81} \\approx 0.085$, and $0.57 \\times 0.085 \\approx 0.05$: about 5 % contrast remains, not a quarter.',
+      plain: 'About 5 %: the visibility falls exponentially with the pressure, not in proportion to it.',
+      explain: 'The visibility follows $V = V_0\\,e^{-p/p_0}$ with $p_0 = 0.81 \\times 10^{-6}$ mbar: a molecule keeps its fringes only if no collision shifted its fringe pattern by a large part of a period, and the chance of that, $e^{-p/p_0}$, falls exponentially with the pressure. At $p = 2 \\times 10^{-6}$ mbar it is $e^{-2/0.81} \\approx 0.085$, and $0.57 \\times 0.085 \\approx 0.05$: about 5 % visibility remains, not a quarter.',
       prepare: () => set({ p: 2 }, () => app.send(1000)),
       draw: cv => { const c = cv.getContext('2d'); apparatus(c, { p: 2 }); screen(c, { curves: [{ y: central(app.predict({ gas: 'none', p: 0 }).vac), dash: [4, 3] }] }); },
     },
     {
-      question: 'Back to 0.5 × 10⁻⁶ mbar. Each collision shifted the molecule’s stripes by an amount the gas molecule recorded. Sorted by that record, the clicks show…',
-      caption: 'The predicted screen at 0.5 × 10⁻⁶ mbar, all clicks together (weak stripes).',
-      answers: [{ id: 'stripes', label: 'stripes again' }, { id: 'weak', label: 'still a weak pattern' }],
-      answer: 'stripes',
-      plain: 'Stripes again, in each group of clicks.',
-      explain: "The record tells how far each molecule's stripes were shifted; grouping the clicks by it undoes the shift. Nothing was destroyed: the information went into the gas. (The 2003 experiment did not read the gas; here the model keeps each molecule's records.)",
+      question: 'Back to 0.5 × 10⁻⁶ mbar. Each collision shifted the molecule’s fringes by an amount the gas molecule recorded. Sorted by that record, the clicks show…',
+      caption: 'The predicted screen at 0.5 × 10⁻⁶ mbar, all clicks together (weak fringes).',
+      answers: [{ id: 'fringes', label: 'fringes again' }, { id: 'weak', label: 'still a weak pattern' }],
+      answer: 'fringes',
+      plain: 'Fringes again, in each group of clicks.',
+      explain: "The record tells how far each molecule's fringes were shifted; grouping the clicks by it undoes the shift. Nothing was destroyed: the information went into the gas. (The 2003 experiment did not read the gas; here the model keeps each molecule's records.)",
       prepare: () => set({ p: 0.5 }, () => { app.send(2000); app.setSorted(true); }),
       draw: cv => { const c = cv.getContext('2d'); apparatus(c, { p: 0.5 }); screen(c, { curves: [{ y: central(app.predict({ gas: 'CH4', p: 0.5 }).gas) }] }); },
     },
@@ -88,14 +88,14 @@ export function mountGasQuiz({ panel, tab, simulationTab, app }) {
       answers: [{ id: 'same', label: 'where it would have landed anyway' }, { id: 'shifted', label: 'shifted by the kick' }],
       answer: 'shifted',
       plain: 'Shifted: the kick acts on the wave that guides the particle.',
-      explain: 'The kick tilts the conditional wave that guides the particle, and the particle follows it. Each struck molecule is shifted by a different amount, so together they wash the stripes out.',
+      explain: 'The kick tilts the conditional wave that guides the particle, and the particle follows it. Each struck molecule is shifted by a different amount, so together they wash the fringes out.',
       prepare: () => set({ view: 'pilot', p: 0.5 }, () => app.send(1)),
       draw: cv => { const c = cv.getContext('2d'), { x, k } = apparatus(c, { p: 0.5, label: 'Pilot Wave · methane, 0.5 × 10⁻⁶ mbar' }); screen(c);
         c.strokeStyle = k.path; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x.src, 190); c.lineTo(x.g1, 186); c.lineTo(x.g2, 160); c.lineTo(205, 150); c.stroke();
         c.fillStyle = k.gas; c.beginPath(); c.arc(209, 146, 4, 0, 7); c.fill(); },
     },
     {
-      question: 'Many Worlds view. Nobody ever reads the gas. Do the stripes come back?',
+      question: 'Many Worlds view. Nobody ever reads the gas. Do the fringes come back?',
       caption: 'After one collision: the joint wave of molecule and gas, one branch per gas record.',
       answers: [{ id: 'yes', label: 'Yes, since nobody looked' }, { id: 'no', label: 'No' }],
       answer: 'no',

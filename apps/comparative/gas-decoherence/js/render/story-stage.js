@@ -6,7 +6,7 @@
 // gas particles other than the one that strikes (number ∝ p/k_BT, speeds in the true ratio to the molecule's), the direction of the
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
-// the records they carry; periwinkle and pink = the two paths that make one stripe; grey = no definite phase (a mixture), stopped.
+// the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
 import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.0.0';
 import { NS, psiAt, atS } from '../physics/story.js?v=2.0.0';
 import { gPath } from '../physics/scattering.js?v=2.0.0';
@@ -272,7 +272,7 @@ export class StoryStage {
       c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.textBaseline = 'middle';
       const avail = g.g3X - g.g1X - 24, sz = Math.max(12, Math.min(18, 18 * avail / 640)), wrapT = (t, f) => { c.font = f; const out = []; let ln = ''; for (const wd of t.split(' ')) { const x = ln ? ln + ' ' + wd : wd; if (c.measureText(x).width > avail - 20 && ln) { out.push(ln); ln = wd; } else ln = x; } out.push(ln); return out; };
       const f1 = `600 ${sz}px Inter, sans-serif`, f2 = `400 ${sz - 2}px Inter, sans-serif`;   // fitted to the stage; wrapped rather than cut
-      const l1 = wrapT('Big molecules, sent one at a time through three gratings, make stripes.', f1), l2 = wrapT('A thin gas strikes them, and the stripes fade. Watch one.', f2), lh = sz + 5;
+      const l1 = wrapT('Big molecules, sent one at a time through three gratings, make fringes.', f1), l2 = wrapT('A thin gas strikes them, and the fringes fade. Watch one.', f2), lh = sz + 5;
       c.font = f1; let wd = Math.max(...l1.map(t => c.measureText(t).width)); c.font = f2; wd = Math.max(wd, ...l2.map(t => c.measureText(t).width)) + 28;
       const hh = (l1.length + l2.length) * lh + 12; c.fillStyle = 'rgba(7,19,29,0.82)'; c.fillRect(cx - wd / 2, yy - 18, wd, hh);
       let y0 = yy - 18 + 6 + lh / 2; c.font = f1; c.fillStyle = '#ffffff'; for (const t of l1) { c.fillText(t, cx, y0); y0 += lh; }
@@ -332,7 +332,7 @@ export class StoryStage {
         c.globalAlpha = 1;
         if (fade > 0.3 && age < 0.05 && ax > g.g1X + 40 && ax < g.g3X - 40 && ay > g.top + 30 && ay < g.bottom - 10) St.recordLabel = [ax, ay - sep / 2 - rB - 6];   // only while the atom is near the strike
       }
-      // the two paths that make one stripe: they leave one G1 point, pass two G2 openings ξ apart and meet again at G3
+      // the two paths that make one fringe: they leave one G1 point, pass two G2 openings ξ apart and meet again at G3
       const show = Math.max(0, 1 - Math.abs(age) / 0.12);
       if (show > 0) {
         const xi = m.xi, x0 = X, pts = s => [g.sX(s), y(x0 + xi / 2 * gPath(s)), y(x0 - xi / 2 * gPath(s))];
@@ -391,7 +391,7 @@ export class StoryStage {
     c.restore();
     c.save(); c.globalAlpha = St.zoomAlpha ?? 1; c.strokeStyle = '#8fb6c8'; c.lineWidth = 1; c.strokeRect(bx - 0.5, by - 0.5, bw + 1, bh + 1); c.restore();
     labels.add('zoom', `last part, magnified ×${st.mag} sideways`, bx + 4, by + bh + 10, { priority: 75, color: COLORS.text, offsets: [[0, 0]] });
-    c.save(); c.globalAlpha = St.zoomAlpha ?? 1; c.font = '600 12px Inter, sans-serif'; c.textBaseline = 'top'; const tt = 'paths bend into bright stripes', tw = c.measureText(tt).width; c.fillStyle = 'rgba(7,19,29,0.8)'; c.fillRect(bx + 3, by + 3, tw + 8, 17); c.fillStyle = '#ffffff'; c.fillText(tt, bx + 7, by + 5); c.restore();
+    c.save(); c.globalAlpha = St.zoomAlpha ?? 1; c.font = '600 12px Inter, sans-serif'; c.textBaseline = 'top'; const tt = 'paths bend into bright fringes', tw = c.measureText(tt).width; c.fillStyle = 'rgba(7,19,29,0.8)'; c.fillRect(bx + 3, by + 3, tw + 8, 17); c.fillStyle = '#ffffff'; c.fillText(tt, bx + 7, by + 5); c.restore();
   }
   /** Many Worlds at G2: the branch in which the bars stopped the molecule (grey, its Born weight), fading as the passed branch flies on. */
   stoppedBranch(c, g, St, y) {
@@ -461,7 +461,7 @@ export class StoryStage {
     L('g3', 'G3 · screen', g.g3X, g.top - 9, { ...head, align: 'right' });
     L('src', 'C₇₀', g.sourceX + 3, g.mid - 30, { priority: 95, align: 'center', color: COLORS.text, weight: 600, size: 13, offsets: [[0, 0]] });
     const ts = St.ts, teach = St.scale === 'teaching';
-    L('scale', teach ? (ts.c > 0.97 ? 'scaled model, same Talbot ratio' : `scaled model, height ÷${(1 / ts.c).toFixed(1)}`) : `z÷${Math.round(ts.zFactor).toLocaleString('en-US')} · λ ${(St.setup.lam * 1e6).toFixed(1)} pm`, (g.g1X + g.g3X) / 2, g.bottom + 27, { priority: 60, align: 'center', color: COLORS.dim, offsets: [[0, 0]] });
+    L('scale', teach ? (ts.c > 0.97 ? 'scaled model, same Talbot ratio λL/d²' : `scaled model, height ÷${(1 / ts.c).toFixed(1)}`) : `z÷${Math.round(ts.zFactor).toLocaleString('en-US')} · λ ${(St.setup.lam * 1e6).toFixed(1)} pm`, (g.g1X + g.g3X) / 2, g.bottom + 27, { priority: 60, align: 'center', color: COLORS.dim, offsets: [[0, 0]] });
     if (St.arrows?.length && St.arrowGain) L('arrows', `sideways guidance ×${St.arrowGain}`, g.g3X - 6, g.bottom - 10, { priority: 72, align: 'right', color: COLORS.text, background: 'rgba(7,19,29,0.7)', offsets: [[0, 0]] });
     if (St.recordLabel) { L('rec', `${St.gasNoun ?? 'gas particle'} with record`, St.recordLabel[0], St.recordLabel[1], { priority: 70, align: 'center', color: COLORS.gasPale, background: 'rgba(7,19,29,0.7)' }); St.recordLabel = null; }
   }

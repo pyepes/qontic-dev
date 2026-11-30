@@ -3,8 +3,8 @@
 //      (the teaching kick: q Gaussian with rms 1/2ℓ), brightness |Ψ|, hue its phase. Before any collision it is a product state.
 //   2. Tracing out the gas gives the molecule's density matrix ρ(x, x′) = ψ(x)ψ*(x′) η(x − x′) per collision (the ρ worker evolves it
 //      between collisions with the molecule's own flight); brightness |ρ|. The diagonal is where it can land; the off-diagonal
-//      ridges, |x − x′| = ξ g(s) apart, are the coherence between the two paths that make one stripe.
-//   3. γ = Π η along the flight, and the stripe contrast it leaves: V₀ γ.
+//      ridges, |x − x′| = ξ g(s) apart, are the coherence between the two paths that make one fringe.
+//   3. γ = Π η along the flight, and the fringe visibility it leaves: V₀ γ.
 //   4. For experts, the Wigner function W(x, p) of ρ: violet where it is negative (interference), fading at each collision.
 import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.0.0';
 
@@ -54,7 +54,7 @@ export function drawRho(cv, dpr, { rho, M, i0, i1, h, x0, sep }) {
   ['off-diagonal:', 'coherence', 'between', 'the paths'].forEach((t, k) => axisText(c, dpr, t, tx, PAD.t + 4 + 14 * k, 'left', 'top', '#c7dbe5'));
 }
 
-/** 3. γ(s) along the flight (each collision multiplies it by η), the plane in view, and the stripe contrast V₀γ. */
+/** 3. γ(s) along the flight (each collision multiplies it by η), the plane in view, and the fringe visibility V₀γ. */
 export function drawGauge(cv, dpr, { collisions, sc, V0, V }) {
   const F = fit(cv, dpr); if (!F) return; const { c } = F; c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const l = PAD.l, r = F.W - 8, t = 6, b = F.H - 20, X = s => l + (r - l) * s, Y = g => b - (b - t) * g;
@@ -83,7 +83,7 @@ export function drawWigner(cv, dpr, { W, p, M, i0, i1, x0, h }) {
 }
 
 /** 2. ρ(x, x′) at the latest collision's plane, just before it and just after it (after = before × η(x − x′)), side by side, on an
- *  n × n crop around the molecule's peak; dashed: the diagonal; blue and pink: the ridges |x − x′| = sep of the two paths of one stripe. */
+ *  n × n crop around the molecule's peak; dashed: the diagonal; blue and pink: the ridges |x − x′| = sep of the two paths of one fringe. */
 export function drawRhoPair(cv, dpr, { before, after, M, i0, n, h, x0, sep }) {
   const F = fit(cv, dpr); if (!F) return; const { c } = F, gap = 10, top = 16, side = Math.max(20, Math.min((F.W - 8 - gap) / 2, F.H - top - 20)), S = Math.round(side * dpr);
   let pk = 1e-30; for (let i = i0; i < i0 + n; i++) pk = Math.max(pk, Math.abs(before[2 * (i * M + i)]));

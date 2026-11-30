@@ -44,13 +44,13 @@ export const PLOTS = {
     compute(S) {
       const ps = range(0, 3, 31), pts = ps.map(p => predict(S.setup, { ...S.prm, p }, 101));
       const series = [
-        { type: 'line', color: COLORS.theory, label: `model, G3-scan contrast, ${S.prm.gas === 'none' ? 'no gas' : GASES[S.prm.gas].short} (p₀: ${S.prm.model === 'measured' ? 'the measured value' : S.prm.model === 'theory' ? 'full theory' : 'van der Waals'})`, data: ps.map((p, i) => [p, 100 * pts[i].scan.Vs]) },
+        { type: 'line', color: COLORS.theory, label: `model, G3-scan visibility, ${S.prm.gas === 'none' ? 'no gas' : GASES[S.prm.gas].short} (p₀: ${S.prm.model === 'measured' ? 'the measured value' : S.prm.model === 'theory' ? 'full theory' : 'van der Waals'})`, data: ps.map((p, i) => [p, 100 * pts[i].scan.Vs]) },
         { type: 'line', color: COLORS.dim, dash: [4, 3], label: 'teaching-screen visibility', data: ps.map((p, i) => [p, 100 * pts[i].V]) },
         { type: 'points', color: '#c9d6dc', square: true, label: 'Hornberger et al. 2003, Fig. 2 (CH₄, 117 m/s)', data: FIG2.map(([p, V, hi, lo]) => [p, V, hi ? (hi - lo) / 2 : 0]) },
       ];
       const xs = S.record.hits.map(id => S.record.events[id].hit), fit = xs.length >= 200 ? clickVisibility(xs, S.setup.d, S.pred.phase) : null;
       if (fit) series.push({ type: 'points', color: COLORS.plus, label: `measured from ${xs.length.toLocaleString('en-US')} clicks ± 1σ`, data: [[S.prm.gas === 'none' ? 0 : S.prm.p, 100 * fit.V, 100 * fit.err]] });   // no gas: the point belongs at p = 0
-      const cur = S.prm.gas === 'none' ? 0 : S.prm.p, Vc = 100 * S.pred.V;   // the teaching screen's contrast, as the screens above show it
+      const cur = S.prm.gas === 'none' ? 0 : S.prm.p, Vc = 100 * S.pred.V;   // the teaching screen's visibility, as the screens above show it
       return { series, xRange: [0, 3], yRange: [0, 70], current: [cur, Vc], currentLabel: `now: ${cur.toFixed(2)} → ${Vc.toFixed(0)} % (teaching screen)` };
     },
   },
@@ -81,13 +81,13 @@ export const PLOTS = {
     },
   },
   talbot: {
-    title: 'Talbot–Lau resonance: vacuum contrast vs grating period', x: 'grating period d (µm)', y: 'visibility (%)',
+    title: 'Talbot–Lau resonance: vacuum visibility vs grating period', x: 'grating period d (µm)', y: 'visibility (%)',
     deps: S => `${S.prm.v}/${S.prm.L}/${S.prm.a}/${S.prm.g2}/${S.prm.mass}`,
     compute(S) {
       const t = talbotScan(S.setup);
       return { series: [
         { type: 'line', color: COLORS.theory, label: 'teaching-screen visibility', data: t.map(p => [p.d, 100 * p.V]) },
-        { type: 'line', color: COLORS.dim, dash: [4, 3], label: 'G3-scan contrast', data: t.map(p => [p.d, 100 * p.Vscan]) },
+        { type: 'line', color: COLORS.dim, dash: [4, 3], label: 'G3-scan visibility', data: t.map(p => [p.d, 100 * p.Vscan]) },
         { type: 'points', color: COLORS.select, label: `current d = ${S.prm.d.toFixed(3)} µm`, data: [[S.prm.d, 100 * S.pred.V0]] },
       ], xRange: [0.75, 1.25] };
     },
@@ -127,8 +127,8 @@ export const PLOTS = {
     compute(S) {
       const s = S.pred.scan, o = Array.from(s.offs);
       return { series: [
-        { type: 'line', color: COLORS.dim, dash: [4, 3], label: `vacuum, contrast ${(100 * s.Vs0).toFixed(1)} %`, data: o.map((x, i) => [x, s.vac[i]]) },
-        { type: 'line', color: COLORS.theory, label: `with gas, contrast ${(100 * s.Vs).toFixed(1)} %`, data: o.map((x, i) => [x, s.gas[i]]) },
+        { type: 'line', color: COLORS.dim, dash: [4, 3], label: `vacuum, V = ${(100 * s.Vs0).toFixed(1)} %`, data: o.map((x, i) => [x, s.vac[i]]) },
+        { type: 'line', color: COLORS.theory, label: `with gas, V = ${(100 * s.Vs).toFixed(1)} %`, data: o.map((x, i) => [x, s.gas[i]]) },
       ] };
     },
   },

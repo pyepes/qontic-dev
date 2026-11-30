@@ -63,7 +63,7 @@ export class Carpet {
   }
   /** The scale of plane f: its maximum, or twice its mean if that is larger. The beam spreads and is masked along z, so each plane
    *  has its own scale; with the floor a uniform plane (the ensemble between the gratings) is drawn at half, not at full value,
-   *  and fringes keep their contrast. A single molecule's plane (peak far above twice the mean) is scaled to its peak. */
+   *  and fringes keep their visibility. A single molecule's plane (peak far above twice the mean) is scaled to its peak. */
   scale(f) {
     const { rows, planes } = this; let mx = 1e-30, sum = 0;
     for (let r = 0; r < rows; r++) { const v = this.acc[r * planes + f]; mx = Math.max(mx, v); sum += v; }

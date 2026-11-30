@@ -87,7 +87,7 @@ export class DetectorView {
 // from this run's record) dimmer, this run's brighter; a molecule a gas particle struck is amber. Bars: earlier + this run, per bin.
 // Curves: the theory with gas (solid) and without gas (dashed), scaled to the same number of clicks.
 // Modes: 'single' (one screen); 'pair' (Pilot Wave: the vacuum twins' clicks beside the real ones); 'sorted' (the clicks sorted by
-// the fringe shift their gas records wrote, Δx mod d in four classes: each class shows full stripes, shifted; their sum is washed out).
+// the fringe shift their gas records wrote, Δx mod d in four classes: each class shows full fringes, shifted; their sum is washed out).
 export function renderScreens(view, S, top, bottom, labels) {
   const cv = view.canvas, dpr = S.dpr, W = S.cssW ?? cv.clientWidth, H = S.cssH ?? cv.clientHeight;
   if (!W || !H) return;
@@ -95,7 +95,7 @@ export function renderScreens(view, S, top, bottom, labels) {
   const c = view.c; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; c.lineWidth = 1; c.setLineDash([]); c.clearRect(0, 0, W, H); labels.begin();
   const w = S.w, mid = (top + bottom) / 2, half = (bottom - top) / 2, yOf = x => mid - x / w * half, rec = S.record, pf = S.prefill, d = S.d;
   const cls = dx => { const f = ((dx / d) % 1 + 1) % 1; return Math.floor(f * 4 + 0.5) % 4; };
-  const defs = S.mode === 'pair' ? [{ id: 'twin', title: `no gas (twins) · ${pct(S.V0)}`, twin: true }, { id: 'gas', title: `with gas · ${pct(S.V)}` }]
+  const defs = S.mode === 'pair' ? [{ id: 'twin', title: `no collisions · V = ${pct(S.V0)}`, twin: true }, { id: 'gas', title: `with gas · V = ${pct(S.V)}` }]
     : S.mode === 'sorted' ? [0, 1, 2, 3].map(k => ({ id: 's' + k, title: `shift ${k}/4`, sel: k }))
     : S.mode === 'trio' ? S.trio.map(t => ({ id: t.current ? 'gas' : 'p' + t.p, title: `${t.p === 0 ? 'no gas' : t.p} · ${pct((t.p === 0 ? t.pred.V0 : t.pred.V))}`, trio: t }))
     : [{ id: 'gas', title: '' }];
@@ -170,8 +170,8 @@ export function renderScreens(view, S, top, bottom, labels) {
   { const counts = rec.histogram(S.bins, w, 'all'), nn = counts.reduce((a, b) => a + b, 0), prob = S.theoryBins('all', S.bins);
     view.last = { columns: [{ subset: 'all', counts: Array.from(counts), expected: Array.from(prob, q => q * Math.max(nn, 1e-9)), n: nn }], bins: S.bins, w, screens: cols.map(col => ({ id: col.id, n: col.n })) }; }
   if (S.mode === 'single') {
-    labels.add('vis', `stripe contrast ${pct(S.V)}`, cols[0].x0, top - 11, { priority: 50, color: COLORS.text, weight: 600, offsets: [[0, 0]] });
-    labels.add('vis0', `no gas ${pct(S.V0)}`, cols[0].hx1, top - 11, { priority: 45, align: 'right', color: COLORS.dim, offsets: [[0, 0]] });
+    labels.add('vis', `fringe visibility V = ${pct(S.V)}`, cols[0].x0, top - 11, { priority: 50, color: COLORS.text, weight: 600, offsets: [[0, 0]] });
+    labels.add('vis0', `no gas: V₀ = ${pct(S.V0)}`, cols[0].hx1, top - 11, { priority: 45, align: 'right', color: COLORS.dim, offsets: [[0, 0]] });
   }
   labels.end(c, { x: 0, y: 0, w: W, h: H });
 }

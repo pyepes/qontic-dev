@@ -1,5 +1,5 @@
 // The pressure ladder beside the gas controls: the predicted screen pattern (engine.predict, the same model as the screen's theory
-// curve) at a few pressures, each row a strip of stripes with its visibility, and a sprinkle of gas particles whose number grows with
+// curve) at a few pressures, each row a strip of fringes with its visibility, and a sprinkle of gas particles whose number grows with
 // the density n = p/k_BT. The row of the current pressure is outlined. Computed, not illustrative (except the atoms' places).
 import { sequentialLUT, COLORS, THEME } from './palette.js?v=2.0.0';
 
@@ -13,7 +13,7 @@ export function drawLadder(cv, rows, current, T, dpr) {
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
   const n = rows.length, rowH = (H - 18) / n, x0 = 58, x1 = W - 40, sw = x1 - x0;
   c.font = '10.5px Inter, sans-serif'; c.textBaseline = 'middle'; c.fillStyle = COLORS.dim;
-  c.textAlign = 'right'; c.fillText('10⁻⁶ mbar', x0 - 5, 7); c.textAlign = 'left'; c.fillText('predicted screen', x0, 7); c.textAlign = 'right'; c.fillText('contrast', W, 7);
+  c.textAlign = 'right'; c.fillText('10⁻⁶ mbar', x0 - 5, 7); c.textAlign = 'left'; c.fillText('predicted screen', x0, 7); c.textAlign = 'right'; c.fillText('visibility', W, 7);
   c.font = '12px Inter, sans-serif';
   rows.forEach((row, i) => {
     const y0 = 16 + i * rowH, h = rowH - 5, mx = Math.max(...row.y) || 1;
@@ -28,7 +28,7 @@ export function drawLadder(cv, rows, current, T, dpr) {
     const on = Math.abs(row.p - current) < 1e-9;
     if (on) { c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; c.strokeRect(x0 - 1, y0 - 1, sw + 2, h + 2); }
     c.fillStyle = on ? COLORS.text : COLORS.dim; c.textAlign = 'right'; c.fillText(row.p === 0 ? 'none' : row.p.toFixed(row.p < 1 ? 1 : 0), x0 - 5, y0 + h / 2);
-    c.textAlign = 'left'; if (on) c.fillStyle = '#ffd68c'; c.fillText(`${Math.round(100 * row.V)} %`, x1 + 5, y0 + h / 2);   // the current pressure's contrast in gold, the colour for "now"
+    c.textAlign = 'left'; if (on) c.fillStyle = '#ffd68c'; c.fillText(`${Math.round(100 * row.V)} %`, x1 + 5, y0 + h / 2);   // the current pressure's visibility in gold, the colour for "now"
   });
 }
 
@@ -62,7 +62,7 @@ export function drawLegend(cv, mode = 'crests', view = 'orthodox', dpr = 1) {
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
   const teal = LUT ? `rgb(${LUT[4 * 200]},${LUT[4 * 200 + 1]},${LUT[4 * 200 + 2]})` : '#63d6b0';
   const wave = mode === 'phase' ? ['hue', 'wave: brightness |ψ|, hue its phase'] : mode === 'interference' ? ['int', 'violet less, white more than openings alone'] : ['wave', 'molecule wave (C₇₀), bands: crests', teal];
-  const items = [wave, ...(view === 'pilot' ? [['dot', 'the particle, and the clicks', '#ffffff'], ['dot', 'pale dots: its possible positions', '#d7faf6']] : [['dot', 'the clicks on the screen', '#ffffff']]), ['dot', 'gas particles and their records', COLORS.gas], ['line', 'the two paths of one stripe', COLORS.pathA, COLORS.pathB],
+  const items = [wave, ...(view === 'pilot' ? [['dot', 'the particle, and the clicks', '#ffffff'], ['dot', 'pale dots: its possible positions', '#d7faf6']] : [['dot', 'the clicks on the screen', '#ffffff']]), ['dot', 'gas particles and their records', COLORS.gas], ['line', 'the two paths of one fringe', COLORS.pathA, COLORS.pathB],
     ...(view === 'orthodox' ? [['wave', 'grey: a mixture, no definite phase', '#8a979e']] : []), ['wave', "faint: the last molecules' waves", 'rgba(99,214,176,0.35)'], ['strip', 'strip: collisions and γ', COLORS.gas]];
   c.font = '12px Inter, sans-serif'; c.textBaseline = 'middle';
   items.forEach(([kind, text, col, col2], i) => {

@@ -67,7 +67,7 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
   const oven = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.16), new THREE.MeshStandardMaterial({ color: 0x1d3a4a, metalness: 0.3, roughness: 0.6 }));
   oven.position.set(sW(-0.13), 0, 0.08); scene.add(oven);
   const mouth = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.06), new THREE.MeshBasicMaterial({ color: 0xcfe9f2, transparent: true, opacity: 0.55 })); mouth.rotation.y = Math.PI / 2; mouth.position.set(sW(-0.13) + 0.081, 0, 0.08); scene.add(mouth);
-  // the plate glows with the accumulated density of the clicks (smoothed across, uniform up the plate), so the stripes read from every shot
+  // the plate glows with the accumulated density of the clicks (smoothed across, uniform up the plate), so the fringes read from every shot
   const glowCv = Object.assign(document.createElement('canvas'), { width: 256, height: 4 }), glowCtx = glowCv.getContext('2d'), plateTex = new THREE.CanvasTexture(glowCv); plateTex.colorSpace = THREE.SRGBColorSpace;
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(SY + 0.06, PLATE_H), new THREE.MeshStandardMaterial({ color: 0x0f2533, metalness: 0.2, roughness: 0.7, transparent: true, opacity: 0.95, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: plateTex, emissiveIntensity: 0.9 }));
   plate.rotation.set(Math.PI / 2, -Math.PI / 2, 0); plate.position.set(sW(1) + 0.012, 0, PLATE_H / 2); scene.add(plate);
@@ -96,7 +96,7 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
   const gasPts = pointsOf(2600, 0.016, new THREE.Color(COLORS.gas), 0.75);
   const cloudPts = pointsOf(130, 0.02, 0xd7faf6, 0.95);
   const clickPts = pointsOf(42000, 0.0075, 0xffffff, 1, true);
-  // lines: trails (particle, twin, batch), the two paths of one stripe, the γ ribbon, ensemble paths
+  // lines: trails (particle, twin, batch), the two paths of one fringe, the γ ribbon, ensemble paths
   const lineOf = (n, color, opacity = 1, dashed = false) => {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * n), 3)); g.setDrawRange(0, 0);
     const mat = dashed ? new THREE.LineDashedMaterial({ color, dashSize: 0.03, gapSize: 0.03, transparent: true, opacity, toneMapped: false }) : new THREE.LineBasicMaterial({ color, transparent: true, opacity, toneMapped: false });
@@ -304,7 +304,7 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
     const gp = gasPts.geometry.attributes.position.array, G = St.gasOn ? St.gas : null, ng = G ? Math.min(G.n, gp.length / 3) : 0;
     for (let i = 0; i < ng; i++) { gp[3 * i] = sW(G.x[i]); gp[3 * i + 1] = SY / 2 - SY * G.y[i]; gp[3 * i + 2] = 0.04 + 0.62 * hash(i, 3); }
     gasPts.geometry.setDrawRange(0, ng); gasPts.geometry.attributes.position.needsUpdate = true;
-    // collisions: the striking atom, the two record packets, the two paths of one stripe, marks of passed collisions
+    // collisions: the striking atom, the two record packets, the two paths of one fringe, marks of passed collisions
     striker.reset(); recA.reset(); recB.reset(); marks.reset(); strikerTracks.forEach(l => { l.visible = false; }); pathA.visible = pathB.visible = false;
     const m = St.mol;
     if (m) m.collisions.forEach((col, j) => {
