@@ -403,3 +403,6 @@ label .help { margin-left: 6px; }
 html.qontic-light .note-3d-dark { display: block; }
 /* the shared footer keeps its dark-theme grey (#829dad, 2.7:1 on a light page); use the light colour of shared/qontic-notebook.css */
 html.qontic-light .qontic-footer, html.qontic-light .qontic-footer span, html.qontic-light .qontic-footer [class*="contact"] { color: #4a6272; border-top-color: #aec2cb; }
+html.qontic-light .qontic-footer a { color: #0b5f73; }
+/* the shared header stays navy in both themes, so its view label keeps the light text colour */
+.qontic-header-tools > .qontic-stage-label { color: #a9c4d2; }
