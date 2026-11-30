@@ -114,7 +114,7 @@ body.dragging-split { user-select: none; cursor: col-resize; }
 .card-btn[aria-pressed="true"] { border-color: #55d8e6; color: #e3f2f8; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Many-Worlds: growing branches */
+/* Many Worlds: growing branches */
 .plots-body.tree-pane { flex-direction: column; gap: 6px; overflow: hidden; }
 .mw-bar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); }
 .mw-bar .qontic-app-toggle { font-size: 14px; padding: 3px 8px; }

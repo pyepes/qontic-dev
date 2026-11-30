@@ -1,4 +1,4 @@
-// Pilot-Wave particles in real time (js/physics/simulate.js Flight, js/physics/guidance.js). One id per check:
+// Pilot Wave particles in real time (js/physics/simulate.js Flight, js/physics/guidance.js). One id per check:
 //   node tests/particles.mjs P5-ks | P5-barrier | P5-step | P5-hits   (no id: all)
 //   P5-step options: --stage-height=<px> (default 713: a stage of ≥ 55 % of 1440 × 900 at its planned width) and
 //   --flight=<s> (default FLIGHT_SECONDS_1X): pixels per µm = (height − 64 px of margins) / (2w), 60 frames per second.

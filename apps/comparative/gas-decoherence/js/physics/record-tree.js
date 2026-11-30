@@ -1,4 +1,4 @@
-// The Many-Worlds record tree of the gas-decoherence app: the gas is the environment. Pure (no DOM).
+// The Many Worlds record tree of the gas-decoherence app: the gas is the environment. Pure (no DOM).
 // Each molecule splits twice:
 //   1. by its gas-record class k = 0, 1, 2, ≥ 3 (number of collisions), weights w_k = ⟨Pois(k; n̄)⟩ over the speeds;
 //      the overlap of the path records the gas holds is |γ| = Σ_k w_k I₁^k = R₁ = V/V₀ (1 without gas, → 0 when every

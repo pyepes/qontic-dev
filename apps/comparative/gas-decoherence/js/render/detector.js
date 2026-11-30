@@ -85,7 +85,7 @@ export class DetectorView {
 // The story screens. Dots: the clicks at their true heights, earlier molecules (computed with the same seed and settings, apart
 // from this run's record) dimmer, this run's brighter; a molecule a gas atom struck is amber. Bars: earlier + this run, per bin.
 // Curves: the theory with gas (solid) and without gas (dashed), scaled to the same number of clicks.
-// Modes: 'single' (one screen); 'pair' (Pilot-Wave: the vacuum twins' clicks beside the real ones); 'sorted' (the clicks sorted by
+// Modes: 'single' (one screen); 'pair' (Pilot Wave: the vacuum twins' clicks beside the real ones); 'sorted' (the clicks sorted by
 // the fringe shift their gas records wrote, Δx mod d in four classes: each class shows full stripes, shifted; their sum is washed out).
 export function renderScreens(view, S, top, bottom, labels) {
   const cv = view.canvas, dpr = S.dpr, W = S.cssW ?? cv.clientWidth, H = S.cssH ?? cv.clientHeight;

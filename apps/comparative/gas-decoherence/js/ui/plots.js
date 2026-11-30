@@ -152,7 +152,7 @@ PLOTS.decay = {
   },
 };
 PLOTS.entropy = {
-  title: 'Many-Worlds: branching entropy written vs molecules', x: 'molecules drawn on the stage', y: 'entropy (bits)',
+  title: 'Many Worlds: branching entropy written vs molecules', x: 'molecules drawn on the stage', y: 'entropy (bits)',
   deps: S => `${S.modelKey}/${S.surprisal.length}`,
   compute(S) {
     const H = S.H1, n = S.surprisal.length, N = Math.max(4, n);

@@ -2,18 +2,18 @@
 //   the complex wave ψ(x, s) at NS + 1 planes, with its kicks and the G2 mask at their places (FFT free flight);
 //   its collisions, each with the record it leaves: path separation ξ g(s), overlap η = exp(−(ξg)²/8ℓ²), the fringe shift
 //   Δx = (q/k) L g(s), and the kick bin (five equal-probability bins of the Gaussian kick);
-//   its Pilot-Wave track (equal-quantile rule with the band-limited density, as Flight), a cloud of possible positions
+//   its Pilot Wave track (equal-quantile rule with the band-limited density, as Flight), a cloud of possible positions
 //   (the same rule for other quantiles, each with its own place inside the packet), and its vacuum twin (the same quantile and
 //   the same G2 draw, no kicks);
-//   Many-Worlds: at each collision, the sibling branches with the other kick bins (bin means), evolved to the screen.
+//   Many Worlds: at each collision, the sibling branches with the other kick bins (bin means), evolved to the screen.
 import { propagate } from './predict.js?v=2.0.0';
 import { quantileAt, cdfAt, gridLinear } from './quantile.js?v=2.0.0';
 import { pathSeparation, gPath, etaGauss } from './scattering.js?v=2.0.0';
 import { uniform, erf } from './numerics.js?v=2.0.0';
 
 export const NS = 160;              // planes s = f/NS
-export const KICK_BINS = 5;         // equal-probability bins of the kick (Many-Worlds records)
-export const CLOUD = 120;           // possible positions drawn inside the packet (Pilot-Wave)
+export const KICK_BINS = 5;         // equal-probability bins of the kick (Many Worlds records)
+export const CLOUD = 120;           // possible positions drawn inside the packet (Pilot Wave)
 
 const Phi = z => 0.5 * (1 + erf(z / Math.SQRT2)), phi = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
 function probit(p) { let lo = -9, hi = 9; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (Phi(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
@@ -85,7 +85,7 @@ export function storyMolecule(S, dr, { seed = 1, cloud = CLOUD, siblings = true,
     else for (let f = half; f <= NS; f++) X[f] = Xg;
     cl.X.push(X);
   }
-  // Many-Worlds siblings: at collision j, the other kick bins (bin means), no later kicks
+  // Many Worlds siblings: at collision j, the other kick bins (bin means), no later kicks
   const sib = [];
   if (siblings) collisions.forEach((c, j) => {
     const before = kicks.slice(0, j);
@@ -99,7 +99,7 @@ export function storyMolecule(S, dr, { seed = 1, cloud = CLOUD, siblings = true,
 }
 function normalFromU(u1, u2) { return Math.sqrt(-2 * Math.log(Math.max(1e-12, u1))) * Math.cos(2 * Math.PI * u2); }
 
-/** Pilot-Wave track of quantile u through the planes of W (exact rule: band-limited quantiles, the CDF recomputed after G2). */
+/** Pilot Wave track of quantile u through the planes of W (exact rule: band-limited quantiles, the CDF recomputed after G2). */
 export function particleTrack(S, W, u, ug2, exact = true) {
   const up = exact ? 2 : 1, X = new Float64Array(NS + 1), half = NS / 2;
   const q = (r, m, uu) => quantileAt(S, Float64Array.from(r), Float64Array.from(m), uu, up);

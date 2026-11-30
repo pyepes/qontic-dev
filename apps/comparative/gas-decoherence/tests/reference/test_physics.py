@@ -469,7 +469,7 @@ def test_collisionlab_api_and_limits():
 
 @slow
 def test_collisionlab_equivariance_at_preview_quality():
-    """Live runs use the preview grid: its Pilot-Wave pairs must stay |Ψ|²-distributed too (6000 pairs, another seed)."""
+    """Live runs use the preview grid: its Pilot Wave pairs must stay |Ψ|²-distributed too (6000 pairs, another seed)."""
     from qontic_gas import collisionlab as cl
     o = cl.simulate(Vc=45.0, C6=200.0, seed=21, ntraj=6000, nsamp=4, **{k: v for k, v in cl.QUALITY['preview'].items() if k != 'ntraj'})
     e = o['equivariance']

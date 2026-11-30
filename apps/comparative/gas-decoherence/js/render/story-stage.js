@@ -1,7 +1,7 @@
 // The stage: one C₇₀ molecule at a time, drawn from its computed wave (js/physics/story.js).
 // Computed: the wave ψ(x, s) of the molecule (density and phase), its crests (the phase of ψ e^{ikz} in the teaching picture, which
-// is drawn to scale with the real Talbot ratio), the kicks, the Pilot-Wave particle, its possible positions and its vacuum twin,
-// the Many-Worlds kicked branches, the collision records (path separation, overlap η), the clicks.
+// is drawn to scale with the real Talbot ratio), the kicks, the Pilot Wave particle, its possible positions and its vacuum twin,
+// the Many Worlds kicked branches, the collision records (path separation, overlap η), the clicks.
 // Illustrative, and said so on the page: the packet's length along z (the real coherence length is set by the speed spread), the
 // gas atoms other than the one that strikes (number ∝ p/k_BT, speeds in the true ratio to the molecule's), the direction of the
 // striking atom, the two outgoing record packets (their overlap is the computed η).
@@ -238,7 +238,7 @@ export class StoryStage {
     if (m && St.view === 'pilot' && St.zoomData) this.zoom(c, g, St, labels);
     if (m && St.view === 'mw') this.stoppedBranch(c, g, St, y);
     if (St.batch?.length) this.batch(c, g, St, y, k);
-    if (St.slabs?.length) {   // many molecules at once (Orthodox, Many-Worlds): each one's wave at its front, a soft packet (its |ψ|² across, a Gaussian along z)
+    if (St.slabs?.length) {   // many molecules at once (Orthodox, Many Worlds): each one's wave at its front, a soft packet (its |ψ|² across, a Gaussian along z)
       const R = 120, Z = 24, sp = this.slabSprite ??= document.createElement('canvas'); sp.width = Z; sp.height = R;
       const sc = sp.getContext('2d'), img = this.slabImg ??= sc.createImageData(Z, R), zg = this.slabZ ??= Float32Array.from({ length: Z }, (_, z) => Math.exp(-0.5 * ((z + 0.5 - Z / 2) / (Z / 6)) ** 2));
       const H = g.bottom - g.top, zw = Math.max(16, 2.4 * PACKET_SIGMA * (g.g3X - g.g1X));   // ±3 σ of the sprite across zw
@@ -256,7 +256,7 @@ export class StoryStage {
       c.strokeStyle = `rgba(255,255,255,${0.85 * (1 - 0.5 * K)})`; c.lineWidth = 3; c.beginPath(); c.moveTo(x, Math.max(g.top, py - spread)); c.lineTo(x, Math.min(g.bottom, py + spread)); c.stroke();
       glow(c, x, py, '#ffffff', 8 + 16 * K, 2.5 + 1.5 * K, k);
     }
-    if (St.branchFlash) {   // Many-Worlds at the screen: every screen bin is an outcome in its own branch (bar: its Born weight)
+    if (St.branchFlash) {   // Many Worlds at the screen: every screen bin is an outcome in its own branch (bar: its Born weight)
       const F = St.branchFlash, K = F.p.length, top = Math.max(...F.p) || 1, fade = Math.min(1, F.left / 0.8);
       for (let b = 0; b < K; b++) {
         const y0 = y(-w + 2 * w * (b + 1) / K) + 1, y1 = y(-w + 2 * w * b / K) - 1, len = 4 + 46 * F.p[b] / top;
@@ -345,14 +345,14 @@ export class StoryStage {
     }
   }
 
-  /** Pilot-Wave: the whole paths of the possible positions (each the equal-quantile rule in the molecule's wave), up to the packet. */
+  /** Pilot Wave: the whole paths of the possible positions (each the equal-quantile rule in the molecule's wave), up to the packet. */
   ensemblePaths(c, g, St, y) {
     const E = St.ensemble, n = Math.round(Math.max(0, Math.min(1, St.sc)) * NS); if (n < 2) return;
     c.save(); c.beginPath(); c.rect(g.g1X, g.top, g.g3X - g.g1X, g.bottom - g.top); c.clip(); c.strokeStyle = 'rgba(205,245,238,0.22)'; c.lineWidth = 0.8; c.beginPath();
     for (const [j, X] of E.paths.entries()) for (let f = 0; f <= (E.alive[j] ? n : Math.min(n, NS / 2)); f++) { const px = g.sX(f / NS), py = y(X[f] + E.shift); if (f) c.lineTo(px, py); else c.moveTo(px, py); }
     c.stroke(); c.restore();
   }
-  /** Pilot-Wave: what the wave does to the paths, as short sideways arrows inside the packet: the sideways velocity dX/ds = 2D Im(ψ*∂ψ)/|ψ|²
+  /** Pilot Wave: what the wave does to the paths, as short sideways arrows inside the packet: the sideways velocity dX/ds = 2D Im(ψ*∂ψ)/|ψ|²
    *  minus that of the straight ray from the particle's G1 slit (a free spread has none), drawn as the sideways drift over 5 % of the flight,
    *  exaggerated ×gain (stated on the stage). */
   arrows(c, g, St, y) {
@@ -370,7 +370,7 @@ export class StoryStage {
     }
     c.restore();
   }
-  /** Pilot-Wave: a magnified window on the last part of the flight (sideways ×mag around the particle's landing place): |ψ|² with the
+  /** Pilot Wave: a magnified window on the last part of the flight (sideways ×mag around the particle's landing place): |ψ|² with the
    *  whole paths of the possible positions, which bend into the bright fringes and cross the dark ones quickly (Sanz and Miret-Artés 2007). */
   zoom(c, g, St, labels) {
     const m = St.mol, st = St.zoomData; if (!st || !m.track.alive) return;
@@ -391,7 +391,7 @@ export class StoryStage {
     labels.add('zoom', `last part, magnified ×${st.mag} sideways`, bx + 4, by + bh + 10, { priority: 75, color: COLORS.text, offsets: [[0, 0]] });
     c.save(); c.globalAlpha = St.zoomAlpha ?? 1; c.font = '600 12px Inter, sans-serif'; c.textBaseline = 'top'; const tt = 'paths bend into bright stripes', tw = c.measureText(tt).width; c.fillStyle = 'rgba(7,19,29,0.8)'; c.fillRect(bx + 3, by + 3, tw + 8, 17); c.fillStyle = '#ffffff'; c.fillText(tt, bx + 7, by + 5); c.restore();
   }
-  /** Many-Worlds at G2: the branch in which the bars stopped the molecule (grey, its Born weight), fading as the passed branch flies on. */
+  /** Many Worlds at G2: the branch in which the bars stopped the molecule (grey, its Born weight), fading as the passed branch flies on. */
   stoppedBranch(c, g, St, y) {
     const sb = St.stopped; if (!sb || St.sc < 0.5 || St.sc > 0.68) return;
     const k = Math.max(0, 1 - (St.sc - 0.5) / 0.18), x = g.sX(0.5), H = g.bottom - g.top, rows = sb.col.length;
@@ -428,7 +428,7 @@ export class StoryStage {
     c.restore();
   }
 
-  /** Many molecules at once (Pilot-Wave): each a white dot with its path; its vacuum twin a hollow ring with a dashed path. */
+  /** Many molecules at once (Pilot Wave): each a white dot with its path; its vacuum twin a hollow ring with a dashed path. */
   batch(c, g, St, y, k) {
     c.save(); c.beginPath(); c.rect(g.g1X, g.top, g.g3X - g.g1X + 1, g.bottom - g.top); c.clip();
     for (const p of St.batch) {

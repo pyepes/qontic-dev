@@ -1,4 +1,4 @@
-// The Many-Worlds fork tree (js/physics/record-tree.js and js/render/fork-layout.js). One id per check:
+// The Many Worlds fork tree (js/physics/record-tree.js and js/render/fork-layout.js). One id per check:
 //   node tests/fork-tree.mjs P6-weights | P6-invariance | P6-angle | P10-stem | P10-count   (no id: all)
 // Exit 0: pass; 1: fail; 3: unknown id.
 import { parseParams, setupFrom, predict, recordHarmonics, binProbabilities, nsimFn } from '../js/physics/engine.js';

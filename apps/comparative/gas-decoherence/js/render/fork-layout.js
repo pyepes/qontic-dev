@@ -1,4 +1,4 @@
-// Fork geometry of a Many-Worlds record tree: pure, no DOM, no app imports (shared by the Q-Ontic comparative apps).
+// Fork geometry of a Many Worlds record tree: pure, no DOM, no app imports (shared by the Q-Ontic comparative apps).
 // Every split is a Y-fork. Its children leave the parent's end point with directions spread evenly over an opening
 // angle α = angleScale · arccos|γ|, where |γ| is the overlap of the alternative records made at that split (|γ| = 1:
 // nothing recorded, the fork stays closed; |γ| = 0: orthogonal records, α = angleScale · π/2). A child's thickness is

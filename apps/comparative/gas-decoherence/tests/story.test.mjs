@@ -55,7 +55,7 @@ const CHECKS = {
     const pw = Math.max(...Array.from(cnt, c => Math.abs(c / N - 0.2))), mw = Math.max(...Array.from(sum, (s2, b) => Math.abs(s2 / cnt[b] - KB.mean[b]) / KB.sq));
     return say(worst < 1e-12 && pw < 0.003 && mw < 0.01, 'P11-records', `${n} collisions: η and Δx equal the formulas (${worst.toExponential(1)}); kick bins equal-probability within ${pw.toFixed(4)}, bin means within ${mw.toFixed(4)} σ_q of Monte Carlo (${KB.mean.map(v => v.toFixed(2)).join(', ')} µm⁻¹)`);
   },
-  // Many-Worlds siblings: the other kick bins at each collision, each with weight 1/5; with the followed bin they sum to 1
+  // Many Worlds siblings: the other kick bins at each collision, each with weight 1/5; with the followed bin they sum to 1
   'P11-siblings'() {
     let i = 0, dr; do dr = draws(S, 4, i++, nf, 0); while (dr.times.length < 2);
     const m = storyMolecule(S, dr, { seed: 4, cloud: 2 }), per = m.collisions.map((c, j) => 1 / 5 + m.siblings.filter(b => b.at === j).reduce((a, b) => a + b.weight, 0));
@@ -74,7 +74,7 @@ const CHECKS = {
     for (const s of [0.25, 0.5, 0.75, 1]) { const a = run(S, s), b = run(T, s), ma = Math.max(...a), mb = Math.max(...b); for (let i = 0; i < S.N; i++) worst = Math.max(worst, Math.abs(a[i] / ma - b[i] / mb)); }
     return say(worst < 1e-6 && Math.abs(ts.tau - S.lam * S.L * 1e6 / S.d ** 2) < 1e-12, 'P11-teach', `scaled apparatus d = 300 nm, L = ${(ts.LTeach).toFixed(2)} µm, λ = ${(ts.lamTeach * 1000).toFixed(1)} nm (τ = ${ts.tau.toFixed(4)}): |ψ(x/d, s)|² equal to the real one at s = ¼, ½, ¾, 1 within ${worst.toExponential(1)} of the peak; crests ${ts.lamPx.toFixed(1)} px apart on a 69 px period`);
   },
-  // the Many-Worlds bookkeeping: every ring's weights sum to 1; H by enumeration; H grows with pressure; the followed weight is a product
+  // the Many Worlds bookkeeping: every ring's weights sum to 1; H by enumeration; H grows with pressure; the followed weight is a product
   'P11-branching'() {
     const m = branchingModel(S, pred, pred.nbar, { bins: 16 }), m0 = branchingModel(S, pred, 0, { bins: 16 }), m2 = branchingModel(S, pred, 2 * pred.nbar, { bins: 16 });
     const sums = [...m.slices.map(sl => sl.weights.reduce((a, b) => a + b, 0)), m.g2.weights[0] + m.g2.weights[1], m.screenFor(0.37).reduce((a, b) => a + b, 0)];

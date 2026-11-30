@@ -3,7 +3,7 @@ import {drawPointers} from './render/pointers.js?v=2.0.0';
 import { drawPositionHistogram, showPositionHistogram } from './render/position-histogram.js?v=2.0.0';
 import {gasCohort,gasHistogram} from './render/guidance-cloud.js?v=2.0.0';
 // Gas Decoherence: application state, controls, the stage and the animation loop.
-// Physics: js/physics/. Every molecule has one history (entry place, Pilot-Wave quantile, collisions and kicks, G2 pass,
+// Physics: js/physics/. Every molecule has one history (entry place, Pilot Wave quantile, collisions and kicks, G2 pass,
 // click) shared by the three views; switching view changes what is drawn, never the record.
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.8';
@@ -12,6 +12,7 @@ import { mountQonticLevels } from '../../../../shared/qontic-levels.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { APP_RELEASE } from './release.js?v=2.0.0';
+import { mountGasQuiz } from './quiz.js?v=2.0.0';
 import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.0.0';
 import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.0.0';
 import { draws, history, Flight } from './physics/simulate.js?v=2.0.0';
@@ -226,7 +227,7 @@ function advance(dt) {
     if (p >= 1) {
       S.flights.delete(id);
       if (!F.e.ghost) { S.record.land(F.e, F.e.tEmit + F.e.flight); noteCount(); S.carpet.count++; } else F.e.landed = true;
-      if (S.view === 'mw' && F.e.alive && Number.isFinite(F.e.hit)) {   // Many-Worlds: every screen bin becomes a branch (one flash at a time)
+      if (S.view === 'mw' && F.e.alive && Number.isFinite(F.e.hit)) {   // Many Worlds: every screen bin becomes a branch (one flash at a time)
         const T = treeModel(), w = S.setup.visWindow(), K = S.treeBins;
         S.events = S.events.filter(ev => ev.kind !== 'branches');
         S.events.push({ kind: 'branches', age: 0, weights: T.marginal(), hit: Math.floor((F.e.hit + w) / (2 * w) * K) });
@@ -388,7 +389,7 @@ function advanceStory(F, dtSim) {
     const view = S.view, struck = mol.collisions.length > 0;
     const hint = ++S.landings === 2 && S.detView !== 'sorted' ? [{ text: 'With gas the stripes are weaker than without (left screen).' }, { text: 'Sorting the clicks by gas record (button under the screen) brings them back.' }] : [];
     if (hint && !S.renderMode) { const b = $('sortBtn'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
-    if (view === 'orthodox') { S.collapse = { t0: S.time }; captionSeq(['Collapse: the wave becomes one click, here at the screen and nowhere else.', more, ...hint], 'sec-orthodox'); }
+    if (view === 'orthodox') { S.collapse = { t0: S.time }; captionSeq(['State update: the click is recorded, and the formalism replaces the wave by that one result.', more, ...hint], 'sec-orthodox'); }
     else if (view === 'pilot') captionSeq([struck ? 'The particle lands where its path leads. The hollow ring: where it would have landed without the gas.' : 'No atom struck it: the particle lands on the stripes.', more, ...hint], 'sec-pilot');
     else {
       const w = S.setup.visWindow(), K = 16, shift = mol.collisions.reduce((a, c) => a + c.shift, 0), hitBin = Math.min(K - 1, Math.max(0, Math.floor((F.e.hit + w) / (2 * w) * K)));
@@ -473,7 +474,7 @@ function particles() {
   for (let i = S.trails.length - 1; i >= 0 && out.length < S.drawn; i--) { const t = S.trails[i]; if (t.alive) out.push({ s: 1, X: t.X, trail: t.trail, flying: false, color: particleColor(t) }); }
   return out;
 }
-/** The particle in flight nearest to a point of the stage (CSS px), within r px: Pilot-Wave selection by a click. */
+/** The particle in flight nearest to a point of the stage (CSS px), within r px: Pilot Wave selection by a click. */
 function particleAt(px, py, r = 14) {
   if (S.view !== 'pilot' || !geom) return null;
   const w = S.setup.visWindow(); let best = null, bd = r * r;
@@ -494,9 +495,9 @@ function changeInterpretation(view) {
   if ($('sharedControls').getAttribute('interpretation') !== CODE_OF[view]) $('sharedControls').setAttribute('interpretation', CODE_OF[view]);
   const u = new URL(location.href); u.searchParams.set('view', view); window.history.replaceState?.(null, '', u);
   treeForView(view);
-  const bt = document.querySelector('[data-bottom="tree"]'); if (bt) bt.textContent = view === 'mw' ? 'Branching' : 'Branching (Many-Worlds)';
+  const bt = document.querySelector('[data-bottom="tree"]'); if (bt) bt.textContent = view === 'mw' ? 'Branching' : 'Branching (Many Worlds)';
 }
-/** Many-Worlds opens the record tree by default (0.46 of the workspace, 290 to 400 px); leaving Many-Worlds closes it again if it was
+/** Many Worlds opens the record tree by default (0.46 of the workspace, 290 to 400 px); leaving Many Worlds closes it again if it was
  *  opened that way. A panel the user opened or closed is left as it is. */
 function treeForView(view) {
   if (!S.uiBuilt) return;   // the first call comes after the panels exist (below)
@@ -602,30 +603,26 @@ ctl.addEventListener('qontic:reset', clearScreen);
 ctl.addEventListener('qontic:speed', e => { S.speed = Math.max(0.1, Number(e.detail.speed) || 1); configureGas(); });
 ctl.addEventListener('qontic:tab', e => { for (const t of document.querySelectorAll('.qapp-tab')) t.hidden = t.dataset.tab !== e.detail.tab; });
 
-// ------------------------------------------------------------------ pages (Simulation | Physics | Views)
+// ------------------------------------------------------------------ pages (Simulation | Physics | Rationale | Quiz)
 let physicsLoaded = false;
 document.addEventListener('click', e => { const b = e.target.closest?.('button[data-page]'); if (b) showPage(Number(b.dataset.page)); });
 function showPage(i) {
-  ['pageSimulation', 'pagePhysics', 'pageViews'].forEach((id, k) => { $(id).hidden = k !== i; });
+  ['pageSimulation', 'pagePhysics', 'pageRationale', 'quiz'].forEach((id, k) => { $(id).hidden = k !== i; });
+  if (i !== 0) setPlaying(false);
   for (const b of document.querySelectorAll('button[data-page]')) { const on = Number(b.dataset.page) === i; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); }
   if (i === 1 && !physicsLoaded) loadPhysics();
   if (i === 0) requestAnimationFrame(layoutChanged);
 }
-/** The Physics tab: theory.html's article, then KaTeX (kept with the app, js/vendor/katex). The page always shows; if KaTeX cannot
+/** The Physics tab: its text is in index.html (2.0.0); KaTeX is kept with the app (js/vendor/katex). The page always
  *  load, the formulas stay as TeX source and a line says why. */
 const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(`could not load ${src}`)); document.head.append(s); });
-async function loadPhysics() {
+async function loadPhysics() {   // 2.0.0: the Physics text is in index.html; only KaTeX is loaded here
   physicsLoaded = true;
-  let art = null;
-  try {
-    const r = await fetch(new URL('../theory.html?v=2.0.0', import.meta.url)); if (!r.ok) throw new Error(`theory.html: HTTP ${r.status} ${r.statusText}`);
-    art = new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('article.theory'); if (!art) throw new Error('theory.html has no article.theory');
-    art.id = 'physicsContent'; $('physicsContent').replaceWith(art);
-  } catch (err) { physicsLoaded = false; $('physicsContent').textContent = `The physics page could not be loaded (${err instanceof Error ? err.message : String(err)}). Check the connection to this site and open the tab again.`; return; }
+  const art = $('physicsContent');
   try {
     if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.0.0', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
     if (!window.katex) await loadScript(new URL('./vendor/katex/katex.min.js?v=2.0.0', import.meta.url).href);
-    for (const el of document.querySelectorAll('#physicsContent .tex')) { try { window.katex.render(el.textContent, el, { displayMode: el.classList.contains('d'), throwOnError: false }); } catch { /* leave the source */ } }
+    for (const el of art.querySelectorAll('.tex')) { try { window.katex.render(el.textContent, el, { displayMode: el.classList.contains('d'), throwOnError: false }); } catch { /* leave the source */ } }
     document.body.dataset.math = 'rendered';
   } catch (err) {
     document.body.dataset.math = 'unavailable';
@@ -638,9 +635,9 @@ async function loadPhysics() {
 // ------------------------------------------------------------------ the story stage: what each view draws of the molecule in view
 const storyStage = new StoryStage();
 const REAL = {
-  orthodox: ['Orthodox', 'Only the wave is real. It collapses at the screen, nowhere else.'],
-  pilot: ['Pilot-Wave', 'Real: the wave and a particle that it guides.'],
-  mw: ['Many-Worlds', 'Only the wave is real. Every outcome happens, each in a branch.'],
+  orthodox: ['Orthodox', 'The standard formalism: it gives the probability of each click. After unread collisions the molecule is a mixture, so the stripes fade.'],
+  pilot: ['Pilot Wave', 'Each molecule has a position at all times, guided by the wave; a collision kicks the wave that guides it.'],
+  mw: ['Many Worlds', 'The joint wave of molecule and gas never collapses; each collision splits it into branches, one per record.'],
 };
 function teachScale() { const w = S.setup.visWindow(); return teachingScale(S.setup, (geom.bottom - geom.top) / (2 * w / S.setup.d), (geom.g3X - geom.g1X) / 2); }
 function storyState() {
@@ -691,7 +688,7 @@ function backdropImage() {
   if (S.backdropKey !== S.modelKey) { const C = new Carpet(ROWS, NF + 1); C.addEnsemble(S.carpetC, 1, S.setup, S.setup.visWindow()); S.backdrop = C.image(); S.backdropKey = S.modelKey; }
   return S.backdrop;
 }
-/** Many-Worlds at G2: the density the bars stopped, |ψ_pre|²(1 − T₂²), on 120 window rows (scaled to its maximum), and its weight. */
+/** Many Worlds at G2: the density the bars stopped, |ψ_pre|²(1 − T₂²), on 120 window rows (scaled to its maximum), and its weight. */
 function stoppedColumn(st, w) {
   const S0 = S.setup, pre = st.mol.wave.pre, rows = 120, col = new Float32Array(rows); let mx = 1e-30;
   for (let r = 0; r < rows; r++) { const x = w * (1 - 2 * (r + 0.5) / rows) - st.e.shift, t = (x - S0.x[0]) / S0.dx, i = Math.floor(t); if (i < 0 || i >= S0.N - 1) continue;
@@ -699,7 +696,7 @@ function stoppedColumn(st, w) {
   for (let r = 0; r < rows; r++) col[r] = Math.sqrt(col[r] / mx);
   return { col, weight: 1 - st.mol.g2pass };
 }
-/** Pilot-Wave: the guidance field dx/ds sampled inside the packet (columns ~22 px apart, rows ~15 px), from the stored planes. */
+/** Pilot Wave: the guidance field dx/ds sampled inside the packet (columns ~22 px apart, rows ~15 px), from the stored planes. */
 function guidanceArrows(st, sc, w) {
   const g = geom, mol = st.mol, Wf = g.g3X - g.g1X, cols = [], D = S.setup.D * S.setup.v / st.dr.v, sig = 0.045, Xs = S.setup.d * Math.round(mol.track.X[0] / S.setup.d);   // the particle's G1 slit
   st.vcache ??= new Map();
@@ -739,7 +736,7 @@ function updateStatusLine() {
 
 // ------------------------------------------------------------------ rendering
 const overlay = $('overlay'), oc = overlay.getContext('2d'), detector = new DetectorView($('detector'));
-overlay.addEventListener('click', ev => { const F = particleAt(ev.offsetX, ev.offsetY); if (F && F.e !== S.focus) setFocus(F.e, F.dr); });   // Pilot-Wave: a click selects a particle
+overlay.addEventListener('click', ev => { const F = particleAt(ev.offsetX, ev.offsetY); if (F && F.e !== S.focus) setFocus(F.e, F.dr); });   // Pilot Wave: a click selects a particle
 overlay.addEventListener('pointermove', ev => { overlay.style.cursor = particleAt(ev.offsetX, ev.offsetY) ? 'pointer' : ''; });
 const stageLabels = new LabelRegistry(), detLabels = new LabelRegistry();
 let geom = null;
@@ -866,7 +863,7 @@ function render(now) {
   if (S.bottom === 'lab') lab.render(S.dpr, now);
   S.frames++;
 }
-/** The screen column: the story screens (one screen; the Pilot-Wave twins beside the real clicks; sorted by gas record), or the
+/** The screen column: the story screens (one screen; the Pilot Wave twins beside the real clicks; sorted by gas record), or the
  *  record-class histograms of the Display tab (no collision, at least one, the three side by side). */
 function drawDetector(o, top, bottom) {
   const base = { record: S.record, w: S.setup.visWindow(), bins: S.bins, detView: S.detView, theoryBins, ghost: S.ghost, labelsOn: S.labelsOn, ...o };
@@ -887,7 +884,7 @@ function detHead(text, o) {
   if (!text || !o.cssW) return;   // render mode only: the output is the canvases
   const c = detector.c; c.save(); c.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); c.font = '400 11px Inter, sans-serif'; c.fillStyle = COLORS.dim; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(text, 6, 9); c.restore();
 }
-/** Many-Worlds panel: the records of the molecule in view (sunburst, sector angle = Born weight) and the amount of branching. */
+/** Many Worlds panel: the records of the molecule in view (sunburst, sector angle = Born weight) and the amount of branching. */
 function renderBurst(now) {
   const st = S.story, cv = $('burst'); if (!cv) return;
   if (!st) { drawSunburst(cv, S.lastModel ?? (S.lastModel = branchingModel(S.setup, S.pred, S.pred.nbar, { bins: 16 })), { path: [], rings: 0 }, S.dpr); $('burstNote').textContent = 'Waiting for a molecule.'; return; }
@@ -903,7 +900,7 @@ function renderBurst(now) {
     $('burstNote').innerHTML = `<b>This molecule:</b> ${fol.rings} of ${st.mol.track.alive ? 6 : 3} rings written (a quarter with no collision is a record too); the branch we follow has ${pc(fol.weight)} % of its weight.`;
     $('treeBits').textContent = `Entropy of the records: ${H.toFixed(1)} bits per molecule at 16 screen bins and 5 kick bins; ${Nmol.toLocaleString('en-US')} sent, ${S.record.detected.toLocaleString('en-US')} on the screen: ${tot.toFixed(0)} bits.`; }
 }
-/** Many-Worlds account: the entropy written so far (Born weights), 2^H, the followed branch, the allowed branches, a count at its resolution. */
+/** Many Worlds account: the entropy written so far (Born weights), 2^H, the followed branch, the allowed branches, a count at its resolution. */
 function branchAccount(st, fol) {
   const Nmol = S.record.events.filter(e => !e.ghost).length, H = st.model.H, tot = Nmol * H, key = `${Nmol}/${H.toFixed(3)}/${S.mwDrawn ?? 0}/${fol.rings}`;
   if (key === S.accountKey) return; S.accountKey = key;
@@ -913,7 +910,7 @@ function branchAccount(st, fol) {
     + `<details><summary>What the rings and the numbers mean</summary>`
     + `<p>${S.record.detected.toLocaleString('en-US')} reached the screen, ${S.mwDrawn ?? 0} ${(S.mwDrawn ?? 0) === 1 ? 'was' : 'were'} drawn on the stage, the rest were stopped by G2 or recorded unseen. Each molecule's records: four quarters of the flight (dark: no collision, amber: a kick), G2 (teal passed, grey stopped), the screen bin (of 16); each band is one molecule, drawn inside the followed branch of the one before.</p>`
     + `<p><b>2<sup>H</sup> ≈ ${Nmol ? pow(tot * Math.log10(2)) : '1'}</b> equally weighted branches would hold the same entropy; the branches are not equally weighted.</p>`
-    + (S.mwDrawn ? `<p>The branch we follow through the ${S.mwDrawn} molecule${S.mwDrawn > 1 ? 's' : ''} drawn has weight ${pow(S.mwWeightLog)}; in Many-Worlds the others are just as real.</p>` : '')
+    + (S.mwDrawn ? `<p>The branch we follow through the ${S.mwDrawn} molecule${S.mwDrawn > 1 ? 's' : ''} drawn has weight ${pow(S.mwWeightLog)}; in Many Worlds the others are just as real.</p>` : '')
     + `<p class="dim">Allowed branches have nonzero Born weight; G2 stops ${Math.round(100 * (1 - T))} % and that branch writes nothing more. Counting outcomes instead, 36 × (1 + 36 × 16) record sequences per molecule give 10<sup>${Math.round(leaves * Nmol).toLocaleString('en-US')}</sup> for ${Nmol.toLocaleString('en-US')} molecules: a number set by the bins chosen (the Record tree uses coarser ones, 8 screen bins × 4 record classes), not a probability.</p></details>`
     + `<p>Each ring is one molecule, the newest outside. It fills the branch we followed through the molecule before, scaled up to the whole circle; sector angles are Born weights.</p>`
     + `<p>Written so far: ${Nmol.toLocaleString('en-US')} molecules sent, ${H.toFixed(1)} bits each. Probabilities come from the Born weights of the branches, never from counting them.</p>`;
@@ -1223,7 +1220,7 @@ window.__deco = { runStory: () => runStory(),
   S, send, changeInterpretation, resetRecord: () => { S.ghost = null; resetRecord(); }, hits: () => Array.from(S.record.hitCoordinates()), detected: () => S.record.detected,
   ready: () => !!S.pred && S.frames > 1, idle: () => !S.playing && S.queue === 0 && !S.flights.size && !S.pending, layout: () => layout.get(),
   detectorData: () => detector.last, plotStats: () => ({ compute: { ...plots.computeCount }, draw: { ...plots.drawCount }, order: plots.order() }), plots,
-  setBottom: which => { if (S.bottom !== which) setBottom(which); },   // opens that panel (Many-Worlds may have opened the tree already); the buttons toggle
+  setBottom: which => { if (S.bottom !== which) setBottom(which); },   // opens that panel (Many Worlds may have opened the tree already); the buttons toggle
   showPage,
   exportReplay, importReplay, replayEvent, tree: () => ({ drawn: tree.segments.map(s => ({ path: s.path, depth: s.depth, weight: s.weight, p0: s.p0, p1: s.p1, aggregated: s.aggregated, stem: !!s.stem })), sel: S.treeSel, stem: tree.stem && { generations: tree.stem.records.length, grow: tree.stem.grow } }), treeModel: () => S.treeT,
 };
@@ -1283,3 +1280,13 @@ mountQonticShortcuts({
   reset: clearScreen,
   screenshot: () => document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]')?.click(),
 });
+
+// ------------------------------------------------------------------ 2.0.0: the Quiz tab (the former walk-through's six predictions)
+if (!S.renderMode) mountGasQuiz({ panel: $('quiz'), tab: $('quizTab'), simulationTab: document.querySelector('button[data-page="0"]'), app: {
+  setView: v => { changeInterpretation(v); ctl.setAttribute('interpretation', CODE_OF[v]); },
+  setGas: g => { S.raw.gas = g; $('gas').value = g; rebuild(); },
+  setPressure: p => { S.raw.p = p; $('pressure').value = String(p); rebuild(); },
+  setSorted, send: n => send(n), showPage,
+  clear: () => { S.ghost = null; resetRecord(); S.queue = 0; setPlaying(false); },
+  predict: q => predict(S.setup, parseParams({ ...S.prm, ...q }), 241),
+} });

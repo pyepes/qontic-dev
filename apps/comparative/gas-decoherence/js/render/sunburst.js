@@ -1,4 +1,4 @@
-// Many-Worlds: the records of one molecule as a sunburst (js/physics/branching.js). Rings from the centre outward, in the order the
+// Many Worlds: the records of one molecule as a sunburst (js/physics/branching.js). Rings from the centre outward, in the order the
 // records are written: the first and second quarter of the flight (no collision, or a collision with its kick bin), G2 (passed or
 // stopped), the third and fourth quarter, the screen bin. The angle of a sector is its Born weight; a ring appears when its record is
 // written, so the structure grows while the molecule flies. The followed branch is outlined in white. Sectors under 0.5° are not
@@ -104,7 +104,7 @@ function paintMolecule(c, cx, cy, rIn, rOut, model, fol, grow, start, alpha = 1)
 }
 
 /**
- * Many-Worlds, the branching across molecules: each molecule a ring of the same thickness (its six record rings inside it, sector angle =
+ * Many Worlds, the branching across molecules: each molecule a ring of the same thickness (its six record rings inside it, sector angle =
  * Born weight), the newest outside. Each ring spans the whole circle: the branch we followed through the molecule before, scaled up; a
  * funnel joins that followed sector to the next ring. Four molecules are shown; a new one slides in from outside as the others step in.
  * hist: [{ model, fol }] of the followed molecules, oldest first, the last one live; zoom: 0…1 eases a new band in.

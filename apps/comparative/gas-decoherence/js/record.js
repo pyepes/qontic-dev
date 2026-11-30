@@ -1,7 +1,7 @@
 // The detector record of the molecules, shared by every interpretation view. A molecule's history depends only on
 // (run seed, molecule number) and the parameters, so the clicks are identical in all three views; switching view
 // changes what is drawn and what a record means, never the record.
-export const VIEW_LABEL = Object.freeze({ orthodox: 'Orthodox', pilot: 'Pilot-Wave', mw: 'Many-Worlds' });
+export const VIEW_LABEL = Object.freeze({ orthodox: 'Orthodox', pilot: 'Pilot Wave', mw: 'Many Worlds' });
 export const RECORD_MEANING = Object.freeze({
   orthodox: 'clicks: one Born-rule outcome per molecule; gas collisions decohere the molecule without being read',
   pilot: 'landing positions of guided molecules; a collision kicks the guiding wave, the particle keeps its place',

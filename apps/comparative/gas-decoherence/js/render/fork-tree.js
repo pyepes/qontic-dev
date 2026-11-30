@@ -1,4 +1,4 @@
-// Many-Worlds record tree (bottom panel) of the gas-decoherence app. The weights come from js/physics/record-tree.js and the
+// Many Worlds record tree (bottom panel) of the gas-decoherence app. The weights come from js/physics/record-tree.js and the
 // geometry from js/render/fork-layout.js and js/render/fork-stem.js; nothing here changes a weight, the record or the prediction.
 //   - each molecule splits every branch twice: by its gas records (k = 0, 1, 2, ≥ 3 collisions), a fork that opens by
 //     arccos R₁ (R₁ = |γ|, the overlap of the path records the gas holds), then by its screen bin (orthogonal records: 90°);

@@ -1,4 +1,4 @@
-// Many-Worlds bookkeeping for one molecule (pure; no DOM). A branch is a record with a nonzero Born weight. The records of one
+// Many Worlds bookkeeping for one molecule (pure; no DOM). A branch is a record with a nonzero Born weight. The records of one
 // molecule, in the order they are written:
 //   four quarter-flight slices: "no collision" (weight e^(−n̄/4)) or "a collision whose kick fell in bin b" (weight (1 − e^(−n̄/4))/B
 //   each; collision times are uniform, so each quarter holds n̄/4 of them; two collisions in one quarter are one record here);

@@ -1,4 +1,4 @@
-// Pilot-Wave guidance in real time for the gas-decoherence app (pure; no DOM).
+// Pilot Wave guidance in real time for the gas-decoherence app (pure; no DOM).
 // The molecule's transverse wave ψ(x, s) is kept in Fourier space (free flight is a phase); every frame the particles move
 // with dX/ds = 2D Im(∂ₓψ/ψ)|_X, integrated by RK4 from the wave at s, s + h/2 and s + h. ψ, ψ′ and ψ″ come from the
 // spectrum, and ψ, ψ′ are evaluated at X by cubic Hermite interpolation, so the guidance is accurate to O(dx⁴) between

@@ -1,5 +1,5 @@
 // The engine's entry points (port of qontic_gas/api.py and environment.py): setups from parameters, the gas physics,
-// the predictions for the page, the record weights for the Many-Worlds tree and the environment summary.
+// the predictions for the page, the record weights for the Many Worlds tree and the environment summary.
 import { DEFAULTS, LIMITS, GASES, RATE_MODELS } from './constants.js?v=2.0.0';
 import { Setup } from './apparatus.js?v=2.0.0';
 import { Beam, blur, pattern, visibility, fringePhase, g3Scan, NH } from './predict.js?v=2.0.0';
@@ -47,7 +47,7 @@ export function predict(S, p, nx = 801) {
 }
 
 /**
- * Many-Worlds records of one molecule: the gas collisions are the environment. With k collisions at uniform times and
+ * Many Worlds records of one molecule: the gas collisions are the environment. With k collisions at uniform times and
  * Gaussian kicks, the averaged harmonic factor is I_n^k, so the pattern of the molecules with exactly k records is
  * P_k ∝ Σ_v w_v Pois(k; n̄(v)) c_n(v) I_n(v)^k and Σ_k P_k = P (because R_n = Σ_k Pois(k; n̄) I_n^k).
  * Returns weights w_k (k = 0 … K−1, the last entry aggregating k ≥ K−1) and harmonics per k.

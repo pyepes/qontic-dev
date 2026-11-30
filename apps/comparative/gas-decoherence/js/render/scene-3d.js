@@ -6,8 +6,8 @@
 // Computed and drawn: the molecule's wave ψ(X, s) as a surface whose height is |ψ| (each plane scaled to its largest |ψ|, as in 2D)
 // and whose colour carries its crests (Re ψe^{ikz}) or its phase; the floor shows where this molecule's wave has been (its |ψ|²);
 // the gratings; the screen fills with the clicks (this run white, earlier molecules dim); the collisions with their record packets;
-// Pilot-Wave particle, possible positions, paths and vacuum twin; Many-Worlds kicked branches; Orthodox collapse.
-// Visual encodings, said in the caption: height is |ψ|; the lift of Many-Worlds branch layers; the height of a click on the screen
+// Pilot Wave particle, possible positions, paths and vacuum twin; Many Worlds kicked branches; Orthodox collapse.
+// Visual encodings, said in the caption: height is |ψ|; the lift of Many Worlds branch layers; the height of a click on the screen
 // (the model is one-dimensional across the gratings, so a click's height on the plate is drawn at random); gas atoms' heights.
 import { COLORS, sequentialLUT, cyclicColor, hexToRgb } from './palette.js?v=2.0.0';
 import { NS, psiAt, atS } from '../physics/story.js?v=2.0.0';
@@ -109,13 +109,13 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
   const stem = lineOf(2, 0xffffff, 0.8), gammaLine = lineOf(64, 0xe3f2f8, 0.9), gammaBase = lineOf(2, 0x3b5d70, 0.8);
   const strikerTracks = Array.from({ length: 4 }, () => lineOf(2, new THREE.Color(COLORS.gas), 0.4, true));
   const batchLines = Array.from({ length: 30 }, () => lineOf(NS + 2, 0xffffff, 0.45)), batchTwins = Array.from({ length: 30 }, () => lineOf(NS + 2, 0xffffff, 0.25, true));
-  // ensemble paths (Pilot-Wave, the possible positions' whole paths): one LineSegments
+  // ensemble paths (Pilot Wave, the possible positions' whole paths): one LineSegments
   const ensGeo = new THREE.BufferGeometry(); ensGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(130 * 2 * NS * 3), 3)); ensGeo.setDrawRange(0, 0);
   const ensLines = new THREE.LineSegments(ensGeo, new THREE.LineBasicMaterial({ color: 0xbfeee6, transparent: true, opacity: 0.22, toneMapped: false, depthWrite: false })); ensLines.frustumCulled = false; scene.add(ensLines);
-  // Pilot-Wave: the guidance field dx/ds as short segments on the surface (St.arrows, as the 2D stage)
+  // Pilot Wave: the guidance field dx/ds as short segments on the surface (St.arrows, as the 2D stage)
   const arrGeo = new THREE.BufferGeometry(); arrGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 2 * 1600), 3)); arrGeo.setDrawRange(0, 0);
   const arrows = new THREE.LineSegments(arrGeo, new THREE.LineBasicMaterial({ color: 0xe8faff, transparent: true, opacity: 0.85, toneMapped: false, depthTest: false })); arrows.frustumCulled = false; arrows.renderOrder = 6; scene.add(arrows);
-  // Many-Worlds: screen branches (Born weight per screen bin) as bars out of the plate
+  // Many Worlds: screen branches (Born weight per screen bin) as bars out of the plate
   const flashBars = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, toneMapped: false }), 32); flashBars.count = 0; flashBars.frustumCulled = false; scene.add(flashBars);
   flashBars.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(96), 3);
   // text labels
@@ -279,7 +279,7 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
         c.globalAlpha = (0.12 + 0.55 * ((j + 0.5) / N) ** 2) * St.fade; c.drawImage(seg.img, s0 * (P - 1), 0, Math.max(0.01, (s1 - s0) * (P - 1)), seg.img.height, s0 * Wc, 0, (s1 - s0) * Wc + 0.5, Hc); }
     }
     for (const sw of St.sibWakes || []) { if (front <= sw.s) continue; const P = sw.img.width; c.globalAlpha = 0.12 * St.fade; c.drawImage(sw.img, sw.s * (P - 1), 0, (front - sw.s) * (P - 1), sw.img.height, sw.s * Wc, 0, (front - sw.s) * Wc, Hc); }
-    if (St.ensemble) {   // Pilot-Wave: the whole paths of the possible positions, on the floor (fine lines)
+    if (St.ensemble) {   // Pilot Wave: the whole paths of the possible positions, on the floor (fine lines)
       c.globalAlpha = 0.5 * St.fade; c.strokeStyle = 'rgba(205,245,238,0.55)'; c.lineWidth = 1;
       for (const [j, X] of St.ensemble.paths.entries()) { c.beginPath(); const n = Math.round(Math.min(1, St.sc) * NS) * 0 + (St.ensemble.alive[j] ? Math.round(Math.min(1, St.sc) * NS) : Math.min(NS / 2, Math.round(Math.min(1, St.sc) * NS))); for (let f = 0; f <= n; f++) { const xx = f / NS * Wc, yy = (1 - (X[f] + St.ensemble.shift + w) / (2 * w)) * Hc; if (f) c.lineTo(xx, yy); else c.moveTo(xx, yy); } c.stroke(); }
     }
@@ -331,7 +331,7 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
     else gammaLine.visible = false;
     { const gNow = m && St.sc > 0 ? m.collisions.filter(c => c.s <= St.sc).reduce((a, c) => c.gamma, 1) : null, sup = k => String(k).replace(/-/g, '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]), txt = gNow === null ? '' : `path coherence γ = ${gNow >= 0.01 ? gNow.toFixed(2) : gNow > 0 ? '10' + sup(Math.round(Math.log10(gNow))) : '0'}`;
       LG.userData.gamma = gNow; LG.visible = false; if (false) if (txt) { LG.position.set(sW(Math.min(1, St.sc)), yR, 0.03 + 0.14 * gNow); LG.center.set(1, -0.25); } }   // on the ribbon it names, ending where the ribbon ends (inside the frame)
-    // Pilot-Wave
+    // Pilot Wave
     const pilot = view === 'pilot' && m && St.sc > -0.2;
     particle.visible = twinRing.visible = false; trail.visible = twinLine.visible = false; stem.visible = false; bead.visible = false; beadTrail.visible = false; cloudPts.geometry.setDrawRange(0, 0);
     if (pilot) {
@@ -360,14 +360,14 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
       if (pilot && St.arrows) for (const col of St.arrows) for (const [X, u] of col.pts) { if (k >= a.length / 6) break; const x0 = sW(col.s), y0 = yW(X), dy = Math.max(-0.09, Math.min(0.09, u * 0.05 * (St.arrowGain ?? 1) / w * SY / 2)), z = surfaceZ(St, col.s, X) + 0.01;   // sideways drift beyond the straight ray, ×gain as in 2D
         if (Math.abs(dy) < 0.004) continue; a[6 * k] = x0; a[6 * k + 1] = y0; a[6 * k + 2] = z; a[6 * k + 3] = x0; a[6 * k + 4] = y0 + dy; a[6 * k + 5] = z; k++; }
       arrGeo.setDrawRange(0, 2 * k); arrGeo.attributes.position.needsUpdate = true; }
-    // a batch of molecules (Pilot-Wave): each one's path and its vacuum twin
+    // a batch of molecules (Pilot Wave): each one's path and its vacuum twin
     batchGlows.reset(); batchRings.reset();
     batchLines.forEach((l, i) => { const p = St.batch?.[i]; if (!p) { l.visible = false; batchTwins[i].visible = false; return; }
       setLine(l, p.trail.map(([s, X]) => [sW(s), yW(X), 0.006])); l.material.color.set(p.struck ? COLORS.gas : '#ffffff'); l.material.opacity = p.stopped ? 0.18 : 0.45;
       const [s, X] = p.trail.at(-1); if (!p.stopped) { const g = batchGlows.take(); if (g) { g.visible = true; g.position.set(sW(s), yW(X), 0.03); g.material.color.set(p.struck ? COLORS.gas : '#ffffff'); } }
       if (p.twin) { setLine(batchTwins[i], p.twin.map(([s2, X2]) => [sW(s2), yW(X2), 0.005])); const t = p.twin.at(-1), r = batchRings.take(); if (r) { r.visible = true; r.position.set(sW(t[0]), yW(t[1]), 0.02); } } else batchTwins[i].visible = false; });
     batchGlows.end(); batchRings.end();
-    // the screen: clicks; the newest flashes; Orthodox collapse; Many-Worlds screen branches
+    // the screen: clicks; the newest flashes; Orthodox collapse; Many Worlds screen branches
     setClicks(St); hitGlow.visible = false; collapseGlow.visible = false;
     if (St.flash) { hitGlow.visible = true; hitGlow.position.set(sW(1) - 0.02, yW(St.flash.X), 0.03 + (PLATE_H - 0.06) * hash(St.flash.id, 7)); hitGlow.material.opacity = St.flash.k; hitGlow.scale.setScalar(0.08 + 0.12 * St.flash.k); }
     if (St.collapse) { collapseGlow.visible = true; collapseGlow.position.set(sW(1) - 0.03, yW(St.collapse.hit), 0.06 + 0.1 * St.collapse.K); collapseGlow.scale.setScalar(0.12 + 0.3 * smooth(St.collapse.K)); collapseGlow.material.opacity = 1 - 0.4 * St.collapse.K; }

@@ -21,7 +21,7 @@ the left. Everything shown is computed from Ψ:
   ρ(x, x') = ∫ Ψ(x, y) Ψ*(x', y) dy (checked against the same trace taken in the gas's momentum space, Σ_k Ψ̃(x, k)Ψ̃*(x', k)),
   its eigenvalues from a Schmidt (singular-value) decomposition of Ψ, the coherence between the
   two packets γ = ‖ρ_LR‖₁ / √(Tr ρ_LL Tr ρ_RR), the purity and entanglement entropy, the norm, total momentum and energy;
-  Pilot-Wave pairs (X, Y) moved by dX/dt = Im(∂ₓΨ/Ψ)/M, dY/dt = Im(∂_yΨ/Ψ)/m (Heun steps, Ψ and ∇Ψ interpolated to
+  Pilot Wave pairs (X, Y) moved by dX/dt = Im(∂ₓΨ/Ψ)/M, dY/dt = Im(∂_yΨ/Ψ)/m (Heun steps, Ψ and ∇Ψ interpolated to
   the pair; no clipping), the molecule's conditional wave Ψ(x, Y(t)), and an equivariance check of 'ntraj' pairs
   drawn from |Ψ(0)|² against |Ψ(t)|² at the end.
 """

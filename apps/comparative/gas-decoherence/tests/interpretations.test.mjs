@@ -1,10 +1,10 @@
-// The three views read the same molecules. Each molecule has one seeded history (entry place, Pilot-Wave quantile,
+// The three views read the same molecules. Each molecule has one seeded history (entry place, Pilot Wave quantile,
 // collisions and kicks, G2 pass, click); a view only changes what is drawn. Checks:
-//   1. the record built while showing Orthodox, Pilot-Wave or Many-Worlds is identical for a fixed seed;
+//   1. the record built while showing Orthodox, Pilot Wave or Many Worlds is identical for a fixed seed;
 //   2. its histograms (all, no collision, ≥ 1 collision) pass χ² against the computed predictions;
-//   3. Pilot-Wave: the drawn trajectory ends at the click, a collision does not move the particle, a molecule stopped
+//   3. Pilot Wave: the drawn trajectory ends at the click, a collision does not move the particle, a molecule stopped
 //      by G2 has no click;
-//   4. Many-Worlds: kick-branch weights and record-tree weights sum to 1, and the record branches add up to the global
+//   4. Many Worlds: kick-branch weights and record-tree weights sum to 1, and the record branches add up to the global
 //      prediction (so following or selecting a branch cannot change it); the record classes match the observed counts.
 //   node tests/interpretations.mjs
 import assert from 'node:assert/strict';
@@ -41,7 +41,7 @@ const V0 = (() => { const c = rec.histogram(bins, w, 'k0'), d = rec.histogram(bi
 assert(V0[0] > V0[1], 'molecules with no gas record show the higher fringe contrast');
 console.log(`PASS  record vs prediction, ${bins} bins: ${out.join('; ')}; raw contrast ${V0[0].toFixed(2)} (no collision) > ${V0[1].toFixed(2)} (≥ 1 collision)`);
 
-// 3. Pilot-Wave consistency
+// 3. Pilot Wave consistency
 {
   let checked = 0, stopped = 0, collided = 0, maxEnd = 0;
   for (let k = 0; k < 400; k++) {
@@ -55,10 +55,10 @@ console.log(`PASS  record vs prediction, ${bins} bins: ${out.join('; ')}; raw co
     }
   }
   assert(maxEnd < 1e-12, `trajectory end vs click ${maxEnd}`);
-  console.log(`PASS  Pilot-Wave: ${checked} trajectories end at their click (max |Δ| = ${maxEnd.toExponential(1)} µm); ${collided} with collisions follow the no-gas path exactly until the first kick; ${stopped} stopped by G2 have no click`);
+  console.log(`PASS  Pilot Wave: ${checked} trajectories end at their click (max |Δ| = ${maxEnd.toExponential(1)} µm); ${collided} with collisions follow the no-gas path exactly until the first kick; ${stopped} stopped by G2 have no click`);
 }
 
-// 4. Many-Worlds weights
+// 4. Many Worlds weights
 {
   let maxB = 0;
   for (let k = 0; k < 200; k++) { const dr = draws(S, SEED, k, nfun, prm.dv); maxB = Math.max(maxB, Math.abs(kickBranches(S, dr, 2).reduce((a, b) => a + b.w, 0) - 1)); }
@@ -70,5 +70,5 @@ console.log(`PASS  record vs prediction, ${bins} bins: ${out.join('; ')}; raw co
   const nk = [0, 0, 0, 0]; for (const e of rec.events) nk[Math.min(3, e.ncol)]++;
   const chi = chiSquare(nk, R.map(r => r.weight / total * rec.events.length));
   assert(chi.p > 0.01, `record classes χ² p = ${chi.p}`);
-  console.log(`PASS  Many-Worlds: kick-branch weights sum to 1 (${maxB.toExponential(0)}); record-tree weights sum to ${total.toFixed(12)}; Σ_k w_k P_k = P to ${maxP.toExponential(0)} on 32 bins; observed record classes k = 0, 1, 2, ≥ 3 (${nk.join(', ')}) vs Poisson weights: p = ${chi.p.toFixed(3)}`);
+  console.log(`PASS  Many Worlds: kick-branch weights sum to 1 (${maxB.toExponential(0)}); record-tree weights sum to ${total.toFixed(12)}; Σ_k w_k P_k = P to ${maxP.toExponential(0)} on 32 bins; observed record classes k = 0, 1, 2, ≥ 3 (${nk.join(', ')}) vs Poisson weights: p = ${chi.p.toFixed(3)}`);
 }

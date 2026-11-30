@@ -33,6 +33,6 @@ export const LIMITS = { d: [0.7, 1.3], v: [90, 160], ell: [0.05, 1.0], g2: [0.2,
 export const DEFAULTS = { d: 0.991, v: V_REF, ell: ELL_REF, g2: G2_REF, screen: 10.0, npix: 100, gas: 'CH4', p: 0.5, T: T_REF,
   model: 'measured', L: L_GRATING, a: 0.475, mass: M_C70_U, det: 0.0, strength: 1.0, dv: 0.0 };
 
-/** Animation: at speed 1× one molecule crosses the stage (G1 → G3 plane) in this many seconds. Chosen so that a Pilot-Wave
+/** Animation: at speed 1× one molecule crosses the stage (G1 → G3 plane) in this many seconds. Chosen so that a Pilot Wave
  * particle moves less than 2 px per frame at 60 fps on the 1440 × 900 stage (tests/particles.mjs P5-step). */
 export const FLIGHT_SECONDS_1X = 14;

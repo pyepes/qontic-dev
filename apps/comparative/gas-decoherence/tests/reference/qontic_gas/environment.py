@@ -7,7 +7,7 @@ The joint state stays pure and evolves unitarily:
     (|0⟩ + |1⟩)/√2 ⊗ |E⟩  ->  (|0⟩|E₀⟩ + |1⟩|E₁⟩)/√2,   γ = ⟨E₁|E₀⟩ = Π_j γ_j.
 The path state alone (trace over the gas) is ρ_S = ½[[1, γ*], [γ, 1]]: purity (1 + |γ|²)/2, entanglement entropy
 H((1 + |γ|)/2) bits. The fringe this molecule can make is multiplied by |γ|.
-Many-Worlds reading: the two terms are relative states; when γ ≈ 0 they no longer interfere and behave as separate
+Many Worlds reading: the two terms are relative states; when γ ≈ 0 they no longer interfere and behave as separate
 branches. Counting them is a coarse-grained description, not a number of worlds.
 """
 import math

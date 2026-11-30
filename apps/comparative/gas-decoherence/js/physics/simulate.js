@@ -1,7 +1,7 @@
 // One history per molecule, the same for all three interpretations (port of qontic_gas/simulate.py).
 // A history, from counter-based random numbers keyed by (run seed, molecule number):
 //   entry place u in the G1 slit (accepted with the probability of passing G1); its wave ψ = Gaussian × G1;
-//   its Pilot-Wave position from a quantile u_q of the band-limited |ψ|² (equal-quantile rule: the 1D guidance law solved exactly);
+//   its Pilot Wave position from a quantile u_q of the band-limited |ψ|² (equal-quantile rule: the 1D guidance law solved exactly);
 //   collisions: number ~ Poisson(n̄), times uniform over the flight, kicks q ~ N(0, (1/2ℓ)²): ψ → ψ e^{iqx} (|ψ|² and X unchanged);
 //   G2 at s = ½: the molecule passes with probability T₂(X)² (the grating at X); then ψ → T₂ψ and the quantile is recomputed at the same X;
 //   the click at X(1), shown moved by a whole number of periods into the counted screen.
@@ -44,14 +44,14 @@ function evolve(S, re, im, D, s0, s1, kicks, nf = 0, onFrame = null) {
   if (s1 > t) propagate(S, re, im, D, s1 - t);
 }
 
-/** Pilot-Wave position for quantile u of the band-limited |ψ|² (js/physics/quantile.js, 2× upsampled), and back. */
+/** Pilot Wave position for quantile u of the band-limited |ψ|² (js/physics/quantile.js, 2× upsampled), and back. */
 const UP = 2;
 const qPos = (S, re, im, u) => quantileAt(S, re, im, u, UP);
 const qOf = (S, re, im, X) => cdfAt(S, re, im, X, UP);
 /** G2 amplitude transmission at X (the grating function itself, not a grid cell). */
 const T2at = (S, X) => S.grating(X, 0, S.g2);
 
-/** The click (or the stop at G2) of one molecule; with nf > 0 also its density and Pilot-Wave position at every frame. */
+/** The click (or the stop at G2) of one molecule; with nf > 0 also its density and Pilot Wave position at every frame. */
 export function history(S, dr, { det = 0, nf = 0, kicks = null, keep = false } = {}) {
   const { re, im } = S.packet(0, dr.u), D = S.D * S.v / dr.v, ks = kicks ?? dr.times.map((s, j) => [s, dr.q[j]]);
   let uq = dr.uq;
@@ -76,7 +76,7 @@ export function history(S, dr, { det = 0, nf = 0, kicks = null, keep = false } =
 
 /**
  * One molecule in real time, frame by frame: its wave advances by FFT free flight with its kicks and G2 at their places,
- * and its Pilot-Wave position follows the guidance law dX/ds = 2D Im(ψ′/ψ). In one transverse dimension that law
+ * and its Pilot Wave position follows the guidance law dX/ds = 2D Im(ψ′/ψ). In one transverse dimension that law
  * conserves the probability to the left of X, so its exact integral over any frame is X(s) = F_s⁻¹(u_q), with u_q fixed
  * between G2 events and F the CDF of the band-limited |ψ|²: no step error and no drift (js/physics/guidance.js integrates
  * the same law with RK4 as a check). Same random numbers and rules as history(), so the click is the same.

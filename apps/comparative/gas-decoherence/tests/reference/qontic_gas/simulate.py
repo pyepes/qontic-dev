@@ -7,7 +7,7 @@ chosen uniformly among those that put it on the screen. This gives the pattern o
 A history, given its random numbers (a generator seeded by (run seed, molecule number), so any molecule can be replayed
 on its own):
   entry place u in the slit (accepted with the probability of passing G1), its wave ψ = Gaussian (rms σ₀) × G1;
-  its Pilot-Wave position from a quantile u_q of |ψ|² (the equal-quantile rule: in one dimension Bohmian trajectories
+  its Pilot Wave position from a quantile u_q of |ψ|² (the equal-quantile rule: in one dimension Bohmian trajectories
   never cross, so ∫_{-∞}^{X(s)} |ψ(x, s)|² dx stays u_q; this is the guidance equation dX/ds = 2D Im(∂ₓψ/ψ) solved
   exactly, with no time steps);
   collisions: their number from Poisson(n̄), times uniform over the flight, kicks q from N(0, (1/2ℓ)²). At each one the
@@ -73,7 +73,7 @@ def quantile_of_position(S, c, X):
     return lo + np.clip(t - k, 0, 1) * (c[r, k] - lo)
 
 
-# ---------------------------------------------------------------- the record of one collision (Many-Worlds branches)
+# ---------------------------------------------------------------- the record of one collision (Many Worlds branches)
 def kick_bins(S, prob_x, q, ell, full=True):
     """Branches of one gas record: kick bins Δq = 2/w wide (w: rms width of the molecule's wave at the collision; kicks
     closer than that hardly change its state), with their Born weights (Gaussian P(q), rms 1/2ℓ).
@@ -237,7 +237,7 @@ def _run(S, M, first, seed, nbar_of_v, dv, g3, feat, fields, ell, reduced, det=0
 
 def hits(S, M, first, seed, nbar_of_v, dv=0.0, g3=None, ell=None, det=0.0):
     """The same histories without pictures: only the click (or the stop at G2), the ion and the records. Because the
-    quantile of the Pilot-Wave position does not change between events, the waves are propagated exactly from event to
+    quantile of the Pilot Wave position does not change between events, the waves are propagated exactly from event to
     event (collisions, G2, the G3 plane) and nothing else is computed. Same random numbers, same clicks as run()."""
     t0 = time.perf_counter()
     ell = S.ell if ell is None else ell
@@ -357,7 +357,7 @@ def featured(S, d, shift, ell, alive, reduced=True):
     """The followed molecule: its own wave on every frame (pure: its conditional wave, our branch), its reduced
     density if the gas is not read (from the first collision on; every second grid point), |ρ(x, x')| before and after
     the first collision and in the G3 plane, the record branches of each collision, and the Born weights of the
-    screen pixels for its click (Many-Worlds)."""
+    screen pixels for its click (Many Worlds)."""
     from .environment import two_path
     D = S.D * S.v / d['v']
     psi = S.packet(0, d['u'])[0]
@@ -438,7 +438,7 @@ def featured(S, d, shift, ell, alive, reduced=True):
            'featReduced': pack_density(red) if red is not None else None, 'redN': len(x2),
            'featKept': round(env['gamma'], 6) if len(times) else None, 'coh': coh, 'featBins': bins, 'featShift': round(float(shift), 4),
            'featEnv': env}
-    # Many-Worlds: the Born weights of the screen pixels for our molecule (its wave moved by the display shift)
+    # Many Worlds: the Born weights of the screen pixels for our molecule (its wave moved by the display shift)
     if alive:
         w = S.vis_window()
         edges = np.linspace(-w, w, S.npix + 1)

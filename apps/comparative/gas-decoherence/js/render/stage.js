@@ -1,14 +1,14 @@
 import {drawGasCloud} from './guidance-cloud.js?v=2.0.0';
 // Stage of the gas-decoherence app: the Talbot–Lau interferometer on linear axes (z compressed by a stated factor).
 // What is computed: the carpet (the sum of the |ψ(x, s)|² of the molecules that have landed, so it forms as they land),
-// the molecule in view as the slab of its wave at the current plane s(t) with its own history behind it, the Pilot-Wave
+// the molecule in view as the slab of its wave at the current plane s(t) with its own history behind it, the Pilot Wave
 // particles (js/physics/simulate.js Flight), the collisions of the molecule in view. Illustrative (named in the captions
 // behind the Labels toggle): the gas atoms between the gratings, the scattered atom and the scattered wavelets.
 // All canvas text goes through the label registry (js/ui/labels.js).
 import { COLORS, sequentialLUT } from './palette.js?v=2.0.0';
 
 const LUT = sequentialLUT();
-const TAIL = 0.2, TAIL_STEPS = 8;   // Pilot-Wave trails fade over the last Δs = 0.2 of the flight
+const TAIL = 0.2, TAIL_STEPS = 8;   // Pilot Wave trails fade over the last Δs = 0.2 of the flight
 
 /** A glowing dot: a radial glow of radius r in `color` with a white core of radius `core` (CSS px), from a cached sprite at device scale k. */
 const GLOW = new Map();
@@ -194,7 +194,7 @@ function gratings(c, g, setup, w) {
 
 /**
  * Draw one frame. S: { setup, w, view, carpetImg, carpetCount, carpetK (carpet weight), focus, particles, collapseK, events, labelsOn, gasOn, gas, zFactor }
- * focus: { s (its plane), image (its own history, planes 0…P−1), followImg (Many-Worlds: the followed branch), fade, slab (rows),
+ * focus: { s (its plane), image (its own history, planes 0…P−1), followImg (Many Worlds: the followed branch), fade, slab (rows),
  *          trail [[s, X]], alive, landed, hit, collisions [{ s, X }], gamma }
  */
 export function drawStage(c, g, S, labels) {
@@ -249,7 +249,7 @@ export function drawStage(c, g, S, labels) {
     const px = g.sX(col.s), py = y(col.X);
     c.strokeStyle = COLORS.theory; c.lineWidth = 1.5; c.beginPath(); c.arc(px, py, 5, 0, 2 * Math.PI); c.stroke();
   }
-  for (const ev of S.events || []) {   // illustrative: the scattered atom (Pilot-Wave) or two scattered wavelets
+  for (const ev of S.events || []) {   // illustrative: the scattered atom (Pilot Wave) or two scattered wavelets
     if (ev.kind === 'branches') continue;
     const k = Math.min(1, ev.age / 1.8), px = g.sX(ev.s);
     c.globalAlpha = 1 - k;
@@ -287,7 +287,7 @@ export function drawStage(c, g, S, labels) {
   }
   const L = (id, text, x, yy, o) => labels.add(id, text, x, yy, o);
   const flash = S.view === 'mw' && (S.events || []).find(ev => ev.kind === 'branches' && ev.age < 2.5);
-  if (flash) {   // Many-Worlds, for 2.5 s after a detection: every screen bin is recorded in a branch of its own (bar length: its Born weight)
+  if (flash) {   // Many Worlds, for 2.5 s after a detection: every screen bin is recorded in a branch of its own (bar length: its Born weight)
     const K = flash.weights.length, top = Math.max(...flash.weights) || 1, fade = Math.min(1, (2.5 - flash.age) / 1.0);   // fades over the last 40 %
     for (let b = 0; b < K; b++) {
       const y0 = y(-w + 2 * w * (b + 1) / K) + 1.5, y1 = y(-w + 2 * w * b / K) - 1.5, len = 4 + 34 * flash.weights[b] / top;

@@ -2,7 +2,7 @@
 // so the paraxial wave obeys i ∂ψ/∂s = −D ∂²ψ/∂x² (js/physics/apparatus.js): ħ → 1, m → 1/(2D), time → s.
 //   openingParts: the wave after G2 as a sum over the G2 openings, ψ = Σₙ ψₙ (ψₙ: the part that left opening n, kicked by the
 //     later collisions like the whole wave), and the interference term |ψ|² − Σₙ|ψₙ|² (> 0 constructive, < 0 destructive);
-//   velocity: the Pilot-Wave guidance field dx/ds = 2D Im(ψ*∂ₓψ)/|ψ|² (the same law as the equal-quantile rule);
+//   velocity: the Pilot Wave guidance field dx/ds = 2D Im(ψ*∂ₓψ)/|ψ|² (the same law as the equal-quantile rule);
 //   quantumPotential: Q = −D (∂ₓ²R)/R with R = |ψ| (Philippidis, Dewdney and Hiley 1979), in rad per unit s;
 //   wigner: W(x, p) = (1/π) ∫ ρ(x + y, x − y) e^{−2ipy} dy of a density matrix on a uniform grid (p in rad/µm).
 import { fft, ifft } from './numerics.js?v=2.0.0';
@@ -43,7 +43,7 @@ export function velocity(S, re, im, D, floor = 1e-6) {
 
 /** v on a grid `up` times finer (band-limited interpolation by zero-padding the spectrum, as the quantile rule of quantile.js):
  *  { x0, dx, v }. The wave carries much of its power near the grid's Nyquist wavenumber after G2, so linear interpolation of v
- *  between grid points is not enough near the fringes; this is the field the Pilot-Wave arrows sample. */
+ *  between grid points is not enough near the fringes; this is the field the Pilot Wave arrows sample. */
 export function velocityFine(S, re, im, D, up = 4) {
   const N = S.N, M = N * up, a = Float64Array.from(re), b = Float64Array.from(im); fft(a, b);
   const pr = new Float64Array(M), pi = new Float64Array(M), qr = new Float64Array(M), qi = new Float64Array(M);
