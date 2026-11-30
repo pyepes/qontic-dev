@@ -1,5 +1,8 @@
 # Hydrogen Atom — changelog
 
+## 1.2.23 · 2026-11-30
+- "Restore default settings" button at the foot of the control panel (new optional shared module, shared/qontic-defaults.js). It returns to the state of a first visit: 2p₊₁, Pilot Wave view, 12 electrons, default display and camera. The level and the theme are kept.
+
 ## 1.2.22 · 2026-11-29
 Levels, from the ten-student review (approved by Pablo).
 - One line above the level switch says what each level adds.

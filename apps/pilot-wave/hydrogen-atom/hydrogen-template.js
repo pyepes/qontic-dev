@@ -5,7 +5,8 @@ import { mountDistanceScale } from '../../../shared/qontic-overlays.js';
 import { mountQonticShortcuts } from '../../../shared/qontic-shortcuts.js';
 import { mountQonticQuiz } from '../../../shared/qontic-quiz.js?v=10';
 import { mountQonticLevels } from '../../../shared/qontic-levels.js?v=2';
-import { APP_RELEASE } from './release.js?v=1.2.22';
+import { mountQonticDefaults } from '../../../shared/qontic-defaults.js?v=1';
+import { APP_RELEASE } from './release.js?v=1.2.23';
 
 const controls = document.querySelector('qontic-controls');
 const canvas = document.getElementById('c');
@@ -174,6 +175,10 @@ const levels = mountQonticLevels({
 
 // A link that names a level below what its state needs still opens at the level that shows the state.
 if (levels.rank(levelOfState()) > levels.rank(levels.level())) levels.set(levelOfState(), { remember: false });
+
+// Restore default settings: the app keeps no settings between visits (only the level and the
+// theme, which stay), so the plain address is the default state.
+mountQonticDefaults({ host: document.getElementById('sidebar') });
 
 // Sidebar fade when more content is below (laptops with short screens).
 {

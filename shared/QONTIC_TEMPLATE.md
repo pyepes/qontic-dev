@@ -115,6 +115,10 @@ Reference apps: `apps/comparative/n-slits` (its own helper) and `apps/comparativ
   - each entry in `settings` is `{ id, min, get, set, value }`. Below `min` the setting takes `value`; the user's own value is kept and restored when the level shows it again. Keep that value across page loads only if the app keeps its other settings too (`keepAcrossLoads: true`).
 - Basic is for a first visit: one or two controls, the main result and no expert tools. Keep controls that change the record (geometry, timing) at Standard or above. Include `level` in share links.
 
+## Optional "Restore default settings" button
+
+`shared/qontic-defaults.js`: `mountQonticDefaults({ host, restore?, clear?, label? })` appends one small button to `host` (the control panel, below the panes; not in the Start/Reset row). Without `restore` it reloads the page at its plain address, which is the first-visit state; pass `clear` to remove settings the app keeps in localStorage, or `restore` to reset without a reload. The level of detail and the theme are the reader's preferences and are kept. First used in `apps/pilot-wave/hydrogen-atom`.
+
 ## Optional Engine tab (more than one physics engine)
 
 Use it when one app offers two models of the same experiment that students should be able to compare (reference: `apps/comparative/n-slits`, analytical paraxial model and numerical Schrödinger solver).
