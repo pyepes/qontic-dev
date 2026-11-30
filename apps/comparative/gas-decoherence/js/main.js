@@ -13,6 +13,7 @@ import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { APP_RELEASE } from './release.js?v=2.0.0';
 import { mountGasQuiz } from './quiz.js?v=2.0.0';
+import { setMathText, typesetLeaves } from './ui/math.js?v=2.0.0';
 import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.0.0';
 import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.0.0';
 import { draws, history, Flight } from './physics/simulate.js?v=2.0.0';
@@ -576,7 +577,7 @@ $('colorMode').addEventListener('change', e => { S.colorMode = e.target.value; S
 $('ensemblePaths').addEventListener('change', e => { S.ensembleOn = e.target.checked; });
 $('arrowsToggle').addEventListener('change', e => { S.arrowsOn = e.target.checked; });
 $('camera3d').addEventListener('change', e => { S.scene3d?.setShot(e.target.value); sync3dControls(); });
-function setHood(on) { $('moleculePanel').checked = on; $('dock').hidden = !on; document.body.classList.toggle('hood-open', on); if (on && innerWidth <= 900) setTimeout(() => $('dock').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 60); $('hoodBtn').setAttribute('aria-pressed', String(on)); requestAnimationFrame(layoutChanged); }
+function setHood(on) { $('moleculePanel').checked = on; $('dock').hidden = !on; document.body.classList.toggle('hood-open', on); if (on && innerWidth <= 900) setTimeout(() => $('dock').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 60); $('hoodBtn')?.setAttribute('aria-pressed', String(on)); requestAnimationFrame(layoutChanged); }
 $('moleculePanel').addEventListener('change', e => setHood(e.target.checked));
 $('dockClose').addEventListener('click', () => setHood(false));
 $('hoodLab').addEventListener('click', () => { if (S.bottom !== 'lab') setBottom('lab'); });
@@ -610,7 +611,7 @@ function showPage(i) {
   ['pageSimulation', 'pagePhysics', 'pageRationale', 'quiz'].forEach((id, k) => { $(id).hidden = k !== i; });
   if (i !== 0) setPlaying(false);
   for (const b of document.querySelectorAll('button[data-page]')) { const on = Number(b.dataset.page) === i; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); }
-  if (i === 1 && !physicsLoaded) loadPhysics();
+  if ((i === 1 || i === 2) && !physicsLoaded) loadPhysics();
   if (i === 0) requestAnimationFrame(layoutChanged);
 }
 /** The Physics tab: its text is in index.html (2.0.0); KaTeX is kept with the app (js/vendor/katex). The page always
@@ -622,7 +623,7 @@ async function loadPhysics() {   // 2.0.0: the Physics text is in index.html; on
   try {
     if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.0.0', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
     if (!window.katex) await loadScript(new URL('./vendor/katex/katex.min.js?v=2.0.0', import.meta.url).href);
-    for (const el of art.querySelectorAll('.tex')) { try { window.katex.render(el.textContent, el, { displayMode: el.classList.contains('d'), throwOnError: false }); } catch { /* leave the source */ } }
+    for (const el of document.querySelectorAll('#physicsContent .tex, #pageRationale .tex')) { try { window.katex.render(el.textContent, el, { displayMode: el.classList.contains('d'), throwOnError: false }); } catch { /* leave the source */ } }
     document.body.dataset.math = 'rendered';
   } catch (err) {
     document.body.dataset.math = 'unavailable';
@@ -917,7 +918,7 @@ function branchAccount(st, fol) {
 }
 /** Under the hood (the dock): joint state, ρ(x, x′) after the trace over the gas, γ and the stripes, the Wigner function. */
 function renderHood() {
-  const st = S.story, cap = (id, t) => { const el = $(id); if (el.textContent !== t) el.textContent = t; };
+  const st = S.story, cap = (id, t) => setMathText($(id), t);   // formulas between $…$ typeset by KaTeX
   if (!st) { cap('hoodJointCap', 'Waiting for a molecule.'); return; }
   const mol = st.mol, S0 = S.setup, w = S0.visWindow(), sc = Math.max(0, Math.min(1, st.s)), M = 128;
   const at = (W, f, x) => { const t = (x - S0.x[0]) / S0.dx, i = Math.floor(t), a = t - i; if (i < 0 || i >= S0.N - 1 || !W.re[f]) return [0, 0]; return [(1 - a) * W.re[f][i] + a * W.re[f][i + 1], (1 - a) * W.im[f][i] + a * W.im[f][i + 1]]; };
@@ -932,13 +933,13 @@ function renderHood() {
     R = { data, M, x0, h }; src = last ? 'computing the traced state…' : 'a pure state, ψ(x)ψ*(x′)'; }
   const { x0, h } = R, rho = R.data, i0 = 0, i1 = M;
   drawJoint($('hoodJoint'), S.dpr, { psi: x => at(mol.wave, fj, x), xa: x0 + i0 * h, xb: x0 + i1 * h, sq, entangled: !!last });
-  cap('hoodJointCap', last ? `At the last collision (s = ${last.s.toFixed(2)}): Ψ(x, q) = ψ(x)·√p(q)·exp(iqx), x the molecule, q the kick the atom took. The phase stripes tilt: each kick goes with its own tilt of the wave, so the two are entangled. Hue: phase.`
+  cap('hoodJointCap', last ? `At the last collision (s = ${last.s.toFixed(2)}): $\\Psi(x, q) = \\psi(x)\\,\\sqrt{p(q)}\\,e^{iqx}$, x the molecule, q the kick the atom took. The phase stripes tilt: each kick goes with its own tilt of the wave, so the two are entangled. Hue: phase.`
     : 'No collision yet: the molecule and an atom about to strike are independent, Ψ = ψ(x)·χ(q) (no tilt). Hue: phase, brightness: |Ψ|. The kick model is the teaching kick (Gaussian, 1/2ℓ).');
   // 2. ρ(x, x′): pure until the first collision, then the ρ worker's unread state (each collision: ρ → η(x − x′) ρ)
   const sep = mol.xi * gPath(sc);
   drawRho($('hoodRho'), S.dpr, { rho, M, i0, i1, h, x0, sep });
   const gNow = passed.reduce((g, k) => g * k.eta, 1);
-  cap('hoodRhoCap', `s = ${sc.toFixed(2)}, ${src}. Blue and pink lines: |x − x′| = ${sep.toFixed(2)} µm, the two paths of one stripe. Each collision multiplies ρ by η(x − x′) = exp(−(x − x′)²/8ℓ²), ℓ = ${(S0.ell * 1000).toFixed(0)} nm: the ridges fade.`);
+  cap('hoodRhoCap', `s = ${sc.toFixed(2)}, ${src}. Blue and pink lines: |x − x′| = ${sep.toFixed(2)} µm, the two paths of one stripe. Each collision multiplies ρ by $\\eta(x - x') = e^{-(x - x')^2/8\\ell^2}$, ℓ = ${(S0.ell * 1000).toFixed(0)} nm: the ridges fade.`);
   // 2. ρ at the last collision's plane: just before (the ρ worker's state there, or ψψ* before the first collision) and just after (× η(x − x′))
   if (last) {
     const kk = last.s * NF; let RB = null; if (red?.rho && passed.length > 1) { let k = Math.floor(kk - 1e-9); while (k > 0 && !red.rho[k]) k--; if (k > passed.at(-2).s * NF) RB = red.rho[k] ?? null; }
@@ -954,7 +955,7 @@ function renderHood() {
       const n = Math.max(24, Math.min(Mb, Math.round(6 * sep2 / hb))), i0 = Math.max(0, Math.min(Mb - n, ip - Math.floor(n / 2)));
       S.pair = { before: RB.data, after, M: Mb, i0, n, h: hb, x0: RB.x0, sep: sep2 }; }
     drawRhoPair($('hoodRhoPair'), S.dpr, S.pair);
-    cap('hoodPairCap', `At s = ${last.s.toFixed(2)} the two paths of one stripe are ${S.pair.sep.toFixed(2)} µm apart (blue, pink). The atom's record multiplies ρ by η(x − x′) = exp(−(x − x′)²/8ℓ²): the ridges between the paths fade${passed.length > 1 ? '' : ' (before it: the pure state ψψ*)'}; the diagonal, where it can land, stays.`);
+    cap('hoodPairCap', `At s = ${last.s.toFixed(2)} the two paths of one stripe are ${S.pair.sep.toFixed(2)} µm apart (blue, pink). The atom's record multiplies ρ by $\\eta(x - x') = e^{-(x - x')^2/8\\ell^2}$: the ridges between the paths fade${passed.length > 1 ? '' : ' (before it: the pure state ψψ*)'}; the diagonal, where it can land, stays.`);
   } else { $('hoodRhoPair').hidden = true; cap('hoodPairCap', 'No collision yet: ρ = ψ(x)ψ*(x′) keeps its coherence between the paths; the panel below shows it.'); }
   if (last) $('hoodRhoPair').hidden = false;
   // 3. γ along the flight and the stripes
@@ -1242,7 +1243,7 @@ function loadKatexForHelp() {
   return (katexLoading ??= loadScript(new URL('./vendor/katex/katex.min.js?v=2.0.0', import.meta.url).href));
 }
 const help = mountHelp({ pop: $('helpPop'), text: $('helpText'), eq: $('helpEq'), more: $('helpMore'), onMore: sec => { showPage(1); const go = () => document.getElementById(sec)?.scrollIntoView({ block: 'start' }); setTimeout(go, 300); } });
-if (!S.renderMode) loadKatexForHelp().catch(() => {});
+if (!S.renderMode) loadKatexForHelp().then(() => typesetLeaves($('quiz'))).catch(() => {});
 let opening = null;
 window.__deco.round7 = { help, clearScreen };
 

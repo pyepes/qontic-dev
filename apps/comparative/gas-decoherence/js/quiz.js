@@ -3,6 +3,7 @@
 // Each still picture is drawn from the model (gratings, gas density ∝ pressure, predicted screen curves) and does not show the answer;
 // the Many Worlds picture would (separate branches), so it appears only after an answer.
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=10';
+import { typesetLeaves } from './ui/math.js?v=2.0.0';
 
 const light = () => document.body.classList.contains('qontic-light');
 const ink = () => light()
@@ -11,7 +12,7 @@ const ink = () => light()
 
 /** The apparatus seen from above: source, G1, G2, G3 and the screen box; gas atoms scattered with a density ∝ pressure (seeded). */
 function apparatus(c, { p = 0, label = '' } = {}) {
-  const k = ink(), W = c.width, H = c.height, x = { src: 22, g1: 70, g2: 160, g3: 250, scr: 268 };
+  const k = ink(), W = c.canvas.width, H = c.canvas.height, x = { src: 22, g1: 70, g2: 160, g3: 250, scr: 268 };
   c.fillStyle = k.bg; c.fillRect(0, 0, W, H);
   c.strokeStyle = k.grating; c.lineWidth = 2;
   for (const gx of [x.g1, x.g2, x.g3]) for (let y = 40; y < 300; y += 14) { c.beginPath(); c.moveTo(gx, y); c.lineTo(gx, y + 8); c.stroke(); }
@@ -67,7 +68,7 @@ export function mountGasQuiz({ panel, tab, simulationTab, app }) {
       answers: [{ id: 'quarter', label: '15 % (a quarter of 57 %)' }, { id: 'five', label: '5 %' }],
       answer: 'five',
       plain: 'About 5 %: the contrast falls exponentially with the pressure.',
-      explain: 'V = V₀ e^(−p/p₀): a molecule keeps its stripes only if no atom struck it at all, and the chance of that falls exponentially with the pressure.',
+      explain: 'The contrast follows $V = V_0\\,e^{-p/p_0}$ with $p_0 = 0.81 \\times 10^{-6}$ mbar: a molecule keeps its stripes only if no atom struck it at all, and the chance of that, $e^{-p/p_0}$, falls exponentially with the pressure. At $p = 2 \\times 10^{-6}$ mbar it is $e^{-2.5} \\approx 0.09$, so about 5 % contrast remains, not a quarter.',
       prepare: () => set({ p: 2 }, () => app.send(1000)),
       draw: cv => { const c = cv.getContext('2d'); apparatus(c, { p: 2 }); screen(c, { curves: [{ y: central(app.predict({ gas: 'none', p: 0 }).vac), dash: [4, 3] }] }); },
     },
@@ -107,6 +108,7 @@ export function mountGasQuiz({ panel, tab, simulationTab, app }) {
         c.globalAlpha = 1; c.strokeStyle = k.path; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x.src, 190); c.lineTo(x.g1, 186); c.lineTo(x.g2, 160); c.lineTo(205, 150); c.stroke(); },
     },
   ];
+  new MutationObserver(() => typesetLeaves(panel)).observe(panel, { childList: true, subtree: true, characterData: true });
   return mountQonticQuiz({ panel, tab, simulationTab, questions, score: true, shareLink: true, title: 'Quiz · predict before you watch',
     intro: 'C₇₀ molecules at 117 m/s through three gratings; the gas is methane at room temperature.',
     onWatch: () => { app.showPage(0); watch(); } });
