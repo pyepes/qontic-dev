@@ -2,12 +2,28 @@
 
 ## 2.0.0 — 2026-11-30
 
-Port to qontic-dev and cut to the Q-Ontic App Standard (Pablo Yepes's review of 30 Nov 2026). The engine and its numbers are unchanged (V₀ 56.5 %, V 30.5 % at 0.5 × 10⁻⁶ mbar methane, p₀ 0.81 × 10⁻⁶ mbar; `tests/recorded-numbers.test.mjs`).
-- **Levels** (Basic, Standard, Expert; shared `qontic-levels.js`). Basic shows four controls: pressure, gas, Send and "Sort clicks by gas record". Restore default settings (shared `qontic-defaults.js`) and keyboard shortcuts (shared `qontic-shortcuts.js`).
-- **Cut:** the 20,000 earlier molecules drawn on the screen and the three screens (separate random draws, not molecules of the run); the pressure ladder (the plot of contrast against pressure shows the same); Custom number, Next molecule, Clear the screen (the shell's Reset clears it), More labels, the magnified window; the opening caption, the About card, the walk-through card and the "?" buttons on the stage, and the 2D/3D and camera buttons on it (Display has them).
-- **Moved:** the sentence line, the gas line, the colour legend and the plots to the column right of the stage; Temperature and the seed to Advanced; "Sort clicks by gas record" to Core.
-- **Tests** are `tests/*.test.mjs` and run under plain `node`; the Python reference is in `tests/reference/`. New independent checks against Hornberger et al. 2003 (`tests/hornberger2003.test.mjs`).
-- `js/release.js` holds the version.
+Port to qontic-dev and cut to Parts 1 and 2 of the Q-Ontic App Standard, after Pablo Yepes's review of 30 Nov 2026 and two further review rounds the same day. The physics engine is unchanged: the numbers the 1.3.0 page showed are pinned by `tests/recorded-numbers.test.mjs` (V₀ 56.5 %, V 30.5 % at 0.5 × 10⁻⁶ mbar methane, p₀ 0.81 × 10⁻⁶ mbar); the one addition is a readout (the branching entropy split, below).
+
+**Template (Part 2).**
+- Shared levels (Basic, Standard, Expert): Basic shows four controls, pressure, gas, Send and "Sort clicks by gas record"; model parameters are in Advanced (Standard, the apparatus at Expert), appearance in Display. Restore default settings (also forgets the level and the panel sizes), keyboard shortcuts, `js/release.js` with the version.
+- Tabs Simulation / Physics / Rationale / Quiz. The Physics text moved from `theory.html` into the page: a Standard summary of about 1,700 words (the experiment, the gratings, every exaggeration with its factor, collisions and records, the fraction of collisions that wash the fringes out, the three views) and the full 1.3.0 derivations at Expert. Readouts, things to try, worked examples and the glossary moved to `NOTES.md`. The Rationale tab replaces Views ("What the experiment decides"). The Quiz tab (shared quiz module) replaces the walk-through on the stage: the same six predictions with pictures drawn from the model.
+- The share link carries the model (pressure, gas, temperature, rate model, apparatus), the seed, the scale, the level and the view; a link opens at the level that shows its settings, and values out of range are clamped.
+- Light and dark themes, canvas included: one palette (`js/render/palette.js`) maps every colour of the stage, the screen, the plots and Under the hood; wave crests stay deep teal in the light theme; every cached layer is redrawn on a theme switch. The 3D view stays dark (Display says so).
+- Tests are `tests/*.test.mjs` under plain `node`; the Python reference is in `tests/reference/`. New: `hornberger2003.test.mjs` (independent checks against PRL 90, 160401), `recorded-numbers.test.mjs`, `gas-noun.test.mjs`, the entropy split in `story.test.mjs`.
+
+**Cut, because the standard forbids them or Pablo asked.** The 20,000 earlier molecules drawn on the screen and the three side-by-side screens (separate random draws, not molecules of the run); the pressure ladder (the visibility plot shows the same); Custom number, Next molecule, Clear the screen, More labels, the magnified window; the opening caption, the About card, the walk-through card, the "?" buttons, the 2D/3D and camera buttons on the stage. The sentence line, the gas line, the model row and the legend moved to the column right of the stage. `back-home.js` is no longer loaded (it sent a request to an analytics site).
+
+**Physics and wording.**
+- Orthodox is "the standard formalism" (no "only the wave is real", no collapse "nowhere else"); Pilot Wave names the conditional wave; Many Worlds the joint wave of molecule and gas. No hyphenated view names.
+- "gas molecule" for CH₄, N₂, H₂, D₂ and "gas atom" for He, Ne, Ar, Kr, Xe (`js/gas-noun.js`); "gas particle" where the gas is not known.
+- "fringes" and "fringe visibility V" everywhere a student reads ("fringes (stripes)" once, after the first click); Under the hood, the Branching panel and the bottom panel renamed with their academic names; "bright" and "white" replaced where the meaning flips in the light theme.
+- One format for a visibility on the page (V₀ = 57 % everywhere).
+- The Physics tab gives the fraction of collisions that wash the fringes out (0.86 at 0.5 × 10⁻⁶ mbar methane); quiz answers 2 and 3 no longer say a molecule keeps its fringes only if nothing struck it.
+- Many Worlds: "branching entropy", split into the gas records (the decoherence) and G2 plus the screen (present without gas as well).
+- Pilot Wave: the twin screen says the twin is the same molecule from the same start without collisions, and why there are fewer of them.
+- All formulas a student reads are typeset by KaTeX, in the quiz and the Under the hood captions too.
+
+**Fixed.** The level settings snapped the default mass 840.77 u to the slider's 840 u (V₀ showed 56 %); Under the hood threw an error at Expert; text overlaps in the right column and the Core panel; the quiz picture's background; Send is styled as the primary button.
 
 ## 1.3.0 — 2026-11-30
 
