@@ -42,7 +42,10 @@ export function branchingModel(S, pred, nbar, { T = pred.transmission_G2, bins =
       for (let k = 0; k < bins; k++) leaf(w4 * p[k]);
     }
   }
-  return { slices, g2, screen: { bins, H0, p0 }, H, Heff: 2 ** H, kickBins: KB, nbar, shiftPerKick, screenFor };
+  // H split by the chain rule into the gas records (decoherence) and the rest (G2 and the screen, which branch with no gas too):
+  // the first two quarters are always written, the last two only on the G2-passed branch (weight T).
+  const Hgas = slices[0].H + slices[1].H + T * (slices[2].H + slices[3].H);
+  return { slices, g2, screen: { bins, H0, p0 }, H, Hgas, Hrest: H - Hgas, Heff: 2 ** H, kickBins: KB, nbar, shiftPerKick, screenFor };
 }
 
 /**

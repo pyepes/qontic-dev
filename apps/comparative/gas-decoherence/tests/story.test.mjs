@@ -74,6 +74,13 @@ const CHECKS = {
     for (const s of [0.25, 0.5, 0.75, 1]) { const a = run(S, s), b = run(T, s), ma = Math.max(...a), mb = Math.max(...b); for (let i = 0; i < S.N; i++) worst = Math.max(worst, Math.abs(a[i] / ma - b[i] / mb)); }
     return say(worst < 1e-6 && Math.abs(ts.tau - S.lam * S.L * 1e6 / S.d ** 2) < 1e-12, 'P11-teach', `scaled apparatus d = 300 nm, L = ${(ts.LTeach).toFixed(2)} µm, λ = ${(ts.lamTeach * 1000).toFixed(1)} nm (τ = ${ts.tau.toFixed(4)}): |ψ(x/d, s)|² equal to the real one at s = ¼, ½, ¾, 1 within ${worst.toExponential(1)} of the peak; crests ${ts.lamPx.toFixed(1)} px apart on a 69 px period`);
   },
+  // review item 7: the branching entropy splits into the gas records (the decoherence) and G2 plus the screen; with no gas the
+  // gas-record part is exactly zero and all of H is G2 and the screen
+  'P11-entropy-split'() {
+    const m = branchingModel(S, pred, pred.nbar, { bins: 16 }), m0 = branchingModel(S, pred, 0, { bins: 16 });
+    const ok = m0.Hgas === 0 && Math.abs(m0.Hrest - m0.H) < 1e-12 && m.Hgas > 0 && m.Hrest > 0 && Math.abs(m.Hgas + m.Hrest - m.H) < 1e-12;
+    return say(ok, 'P11-entropy-split', `branching entropy per molecule: no gas ${m0.H.toFixed(2)} bits, gas records ${m0.Hgas} bits; with gas (n̄ ${pred.nbar.toFixed(2)}) gas records ${m.Hgas.toFixed(2)} + G2 and screen ${m.Hrest.toFixed(2)} = ${m.H.toFixed(2)} bits`);
+  },
   // the Many Worlds bookkeeping: every ring's weights sum to 1; H by enumeration; H grows with pressure; the followed weight is a product
   'P11-branching'() {
     const m = branchingModel(S, pred, pred.nbar, { bins: 16 }), m0 = branchingModel(S, pred, 0, { bins: 16 }), m2 = branchingModel(S, pred, 2 * pred.nbar, { bins: 16 });

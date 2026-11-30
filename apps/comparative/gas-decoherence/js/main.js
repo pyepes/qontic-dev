@@ -901,7 +901,7 @@ function renderBurst(now) {
   const key = `${fol.rings}/${Nmol}/${S.record.detected}/${H.toFixed(3)}`, pc = x => (x >= 0.995 ? '100' : x >= 0.01 ? (100 * x).toFixed(x >= 0.1 ? 0 : 1) : (100 * x).toPrecision(1));
   if (key !== st.noteKey) { st.noteKey = key;
     $('burstNote').innerHTML = `<b>This molecule:</b> ${fol.rings} of ${st.mol.track.alive ? 6 : 3} rings written (a quarter with no collision is a record too); the branch we follow has ${pc(fol.weight)} % of its weight.`;
-    $('treeBits').textContent = `Entropy of the records: ${H.toFixed(1)} bits per molecule at 16 screen bins and 5 kick bins; ${Nmol.toLocaleString('en-US')} sent, ${S.record.detected.toLocaleString('en-US')} on the screen: ${tot.toFixed(0)} bits.`; }
+    $('treeBits').textContent = `Branching entropy: ${H.toFixed(1)} bits per molecule (gas records ${st.model.Hgas.toFixed(1)}, G2 and the screen ${st.model.Hrest.toFixed(1)}) at 16 screen bins and 5 kick bins; ${Nmol.toLocaleString('en-US')} sent, ${S.record.detected.toLocaleString('en-US')} on the screen: ${tot.toFixed(0)} bits.`; }
 }
 /** Many Worlds account: the entropy written so far (Born weights), 2^H, the followed branch, the allowed branches, a count at its resolution. */
 function branchAccount(st, fol) {
@@ -909,7 +909,7 @@ function branchAccount(st, fol) {
   if (key === S.accountKey) return; S.accountKey = key;
   const pow = x => { const e = Math.floor(x), m = 10 ** (x - e); return `${m.toFixed(1)} × 10<sup>${e.toLocaleString('en-US')}</sup>`; };
   const leaves = Math.log10(36 * (1 + 36 * 16)), T = st.model.g2.weights[0];
-  $('branchAccount').innerHTML = `<p class="big">H = ${tot.toLocaleString('en-US', { maximumFractionDigits: 0 })} bits</p><p class="dim">of record, at 16 screen bins and 5 kick bins</p>`
+  $('branchAccount').innerHTML = `<p class="big">Branching entropy ${tot.toLocaleString('en-US', { maximumFractionDigits: 0 })} bits</p><p>gas records: ${(Nmol * st.model.Hgas).toLocaleString('en-US', { maximumFractionDigits: 0 })} bits (the decoherence); G2 and the screen: ${(Nmol * st.model.Hrest).toLocaleString('en-US', { maximumFractionDigits: 0 })} bits (there with no gas too)</p><p class="dim">at 16 screen bins and 5 kick bins</p>`
     + `<details><summary>What the rings and the numbers mean</summary>`
     + `<p>${S.record.detected.toLocaleString('en-US')} reached the screen, ${S.mwDrawn ?? 0} ${(S.mwDrawn ?? 0) === 1 ? 'was' : 'were'} drawn on the stage, the rest were stopped by G2 or recorded unseen. Each molecule's records: four quarters of the flight (dark: no collision, amber: a kick), G2 (teal passed, grey stopped), the screen bin (of 16); each band is one molecule, drawn inside the followed branch of the one before.</p>`
     + `<p><b>2<sup>H</sup> ≈ ${Nmol ? pow(tot * Math.log10(2)) : '1'}</b> equally weighted branches would hold the same entropy; the branches are not equally weighted.</p>`
