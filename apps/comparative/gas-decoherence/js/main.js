@@ -872,13 +872,14 @@ function drawDetector(o, top, bottom) {
   const base = { record: S.record, w: S.setup.visWindow(), bins: S.bins, detView: S.detView, theoryBins, ghost: S.ghost, labelsOn: S.labelsOn, ...o };
   if (S.detView === 'all' || S.detView === 'sorted') {
     const mode = S.detView === 'sorted' ? 'sorted' : S.view === 'pilot' && S.twinOn ? 'pair' : S.trio && !S.pfHidden ? 'trio' : 'single';
+    const tn = $('twinNote'); if (tn && tn.hidden !== (mode !== 'pair')) tn.hidden = mode !== 'pair';   // review item 8: what a twin is, and why the counts differ
     const trio = mode === 'trio' ? S.trio.map(col => ({ ...col, pf: col.current ? S.prefill : col.pf, theory: bins => trioTheory(col, bins) })) : null;
     renderScreens(detector, { ...base, mode, trio, prefill: S.pfHidden ? null : S.prefill, d: S.setup.d, theory: screenTheory, V: S.pred.V, V0: S.pred.V0 }, top, bottom, detLabels);
     detHead(DET_HEAD[mode] ?? '', o);
   } else { detector.render(base, top, bottom, detLabels); detHead(["this run's clicks only, sorted by their gas records", "this run's clicks, sorted by record"], o); }
 }
 /** The line over the screens (a DOM line, so it counts as page words, not as a stage label; drawn on the canvas in render mode). */
-const DET_HEAD = { trio: ['gas pressure (10⁻⁶ mbar) · stripe contrast', 'pressure (10⁻⁶ mbar) · contrast'], pair: ['the same molecules, without and with kicks', 'same molecules: no kicks, kicks'], sorted: ['clicks grouped by the shift their gas record wrote', 'grouped by their gas-record shift'] };
+const DET_HEAD = { trio: ['gas pressure (10⁻⁶ mbar) · stripe contrast', 'pressure (10⁻⁶ mbar) · contrast'], pair: ['twins: each molecule from the same start, without its kicks', 'twins: same start, no kicks'], sorted: ['clicks grouped by the shift their gas record wrote', 'grouped by their gas-record shift'] };
 /** The first of the variants that fits the width w at the given font (the last one otherwise). */
 function fitVariant(list, w, font) { if (!Array.isArray(list)) return list; measureCtx ??= document.createElement('canvas').getContext('2d'); measureCtx.font = font; return list.find(t => measureCtx.measureText(t).width <= w) ?? list.at(-1); }
 function detHead(text, o) {
