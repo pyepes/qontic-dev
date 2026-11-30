@@ -26,7 +26,7 @@ import { recordTree, branchCount, branchCountText } from './physics/record-tree.
 import { MoleculeRecord, VIEW_LABEL } from './record.js?v=2.0.0';
 import { drawStage, stageGeometry, Carpet, GasField, historyImage, column, clearSprites as clearStageSprites } from './render/stage.js?v=2.0.0';
 import { DetectorView, renderScreens } from './render/detector.js?v=2.0.0';
-import { COLORS, hexToRgb, applyTheme } from './render/palette.js?v=2.0.0';
+import { COLORS, hexToRgb, applyTheme, THEME } from './render/palette.js?v=2.0.0';
 import { ForkTreeView } from './render/fork-tree.js?v=2.0.0';
 import { CollisionLab } from './render/lab.js?v=2.0.0';
 import { storyMolecule, teachingScale, NS as STORY_NS, atS } from './physics/story.js?v=2.0.0';
@@ -949,7 +949,7 @@ function renderHood() {
       const xs = m1 / Math.max(1e-30, m0) - M * h2 / 2, v = Array.from({ length: M }, (_, k) => at(mol.wave, fb, xs + k * h2)), data = new Float32Array(2 * M * M);
       for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) { const [a, b] = v[i], [c2, d2] = v[j], o = 2 * (i * M + j); data[o] = a * c2 + b * d2; data[o + 1] = b * c2 - a * d2; }
       RB = { data, M, x0: xs, h: h2 }; }
-    const key = `${st.e.index}/${last.s}/${RB.data === S.pairSrc ? 1 : 0}`;
+    const key = `${THEME.version}/${st.e.index}/${last.s}/${RB.data === S.pairSrc ? 1 : 0}`;
     if (key !== S.pairKey || RB.data !== S.pairSrc) { S.pairKey = key; S.pairSrc = RB.data;
       const Mb = RB.M, hb = RB.h, after = new Float32Array(RB.data.length), sep2 = mol.xi * gPath(last.s);
       for (let i = 0; i < Mb; i++) for (let j = 0; j < Mb; j++) { const e2 = Math.exp(-(((i - j) * hb) ** 2) / (8 * S0.ell * S0.ell)), o = 2 * (i * Mb + j); after[o] = RB.data[o] * e2; after[o + 1] = RB.data[o + 1] * e2; }   // the collision: ρ → η(x − x′) ρ

@@ -1,7 +1,7 @@
 // The pressure ladder beside the gas controls: the predicted screen pattern (engine.predict, the same model as the screen's theory
 // curve) at a few pressures, each row a strip of stripes with its visibility, and a sprinkle of gas particles whose number grows with
 // the density n = p/k_BT. The row of the current pressure is outlined. Computed, not illustrative (except the atoms' places).
-import { sequentialLUT, COLORS } from './palette.js?v=2.0.0';
+import { sequentialLUT, COLORS, THEME } from './palette.js?v=2.0.0';
 
 const LUT = sequentialLUT();
 export const LADDER_P = [0, 0.5, 1, 2, 3];
@@ -57,7 +57,7 @@ export function drawScaleCard(cv, info, dpr) {
 /** The legend (canvas, 12 px): one line per colour, for the stage's colour mode and view. */
 export function drawLegend(cv, mode = 'crests', view = 'orthodox', dpr = 1) {
   const W = cv?.clientWidth, H = cv?.clientHeight; if (!W || !H) return;
-  const key = `${mode}/${view}/${W}x${H}/${dpr}`; if (cv.dataset.key === key) return; cv.dataset.key = key;
+  const key = `${THEME.version}/${mode}/${view}/${W}x${H}/${dpr}`; if (cv.dataset.key === key) return; cv.dataset.key = key;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
   const teal = LUT ? `rgb(${LUT[4 * 200]},${LUT[4 * 200 + 1]},${LUT[4 * 200 + 2]})` : '#63d6b0';

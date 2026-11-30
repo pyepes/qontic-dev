@@ -5,7 +5,7 @@ import { pct } from '../ui/format.js?v=2.0.0';
 // Expected counts per bin = N ∫_bin P dx, with P from the harmonics (detector resolution included) normalised over the
 // counted screen [−w, w]; histogram and theory share bins and normalisation. Views: all molecules, those with no gas
 // collision (k = 0), those with at least one (k ≥ 1), and the three side by side on matched coordinates.
-import { COLORS } from './palette.js?v=2.0.0';
+import { COLORS, THEME } from './palette.js?v=2.0.0';
 
 const FLASH = 0.45;
 const SUBSETS = { all: { label: 'All molecules', short: 'All', color: COLORS.text, fill: 'rgba(219,232,239,0.78)' },
@@ -68,7 +68,7 @@ export class DetectorView {
   }
 
   paintDots(S, cols, yOf, dpr, W, H, top, bottom) {
-    const key = [W, H, dpr, top, bottom, S.record.seed, S.detView, cols.map(c => c.x0 + ':' + c.stripW).join(',')].join('/');
+    const key = [THEME.version, W, H, dpr, top, bottom, S.record.seed, S.detView, cols.map(c => c.x0 + ':' + c.stripW).join(',')].join('/');
     const d = this.dots, c = d.getContext('2d');
     if (key !== this.key || S.record.hits.length < this.drawnUpTo || S.record !== this.record) { d.width = Math.round(W * dpr); d.height = Math.round(H * dpr); this.key = key; this.drawnUpTo = 0; this.record = S.record; }
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -110,7 +110,7 @@ export function renderScreens(view, S, top, bottom, labels) {
     if (src) for (let i = 0; i < src.count; i++) fn(src.alive[i] ? src.hit[i] : NaN, src.twin ? src.twin[i] : NaN, src.ncol[i], src.dx ? src.dx[i] : 0, true, i);
     if (!col.trio || col.trio.current) for (const id of rec.hits) { const e = rec.events[id]; fn(e.hit, e.twin ?? NaN, e.ncol, e.dx ?? 0, false, e.id); }
   };
-  const key = [W, H, dpr, top, bottom, S.mode, bins, pf?.key, pf?.count, rec.revision, rec.seed, rec.hits.length, ...(S.trio || []).map(t => `${t.p}:${t.pf?.count ?? 0}`)].join('/');
+  const key = [THEME.version, W, H, dpr, top, bottom, S.mode, bins, pf?.key, pf?.count, rec.revision, rec.seed, rec.hits.length, ...(S.trio || []).map(t => `${t.p}:${t.pf?.count ?? 0}`)].join('/');
   if (key !== view.storyKey) {
     view.storyKey = key; const dc = view.sdots ??= document.createElement('canvas'); dc.width = Math.round(W * dpr); dc.height = Math.round(H * dpr); const g = dc.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     for (const col of cols) { col.counts.fill(0); col.n = 0; col.early = 0; }
@@ -119,7 +119,7 @@ export function renderScreens(view, S, top, bottom, labels) {
         const X = col.twin ? xt : x; if (!Number.isFinite(X)) return;
         if (col.sel !== undefined && cls(dx) !== col.sel) return;
         take(col, X, early);
-        const many = rec.hits.length > 3000, r = early || many ? 0.6 : 1.25, struck = ncol > 0 && !col.twin;
+        const many = rec.hits.length > 3000, r = (early || many ? 0.6 : 1.25) * (THEME.light ? 1.15 : 1), struck = ncol > 0 && !col.twin;   // a dark mark on a light ground loses more of its antialiased edge: 15 % larger in the light theme
         g.fillStyle = struck ? (early ? 'rgba(240,162,74,0.5)' : many ? 'rgba(247,207,154,0.55)' : 'rgba(247,207,154,0.95)') : (early ? 'rgba(200,226,236,0.55)' : many ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.95)');
         g.fillRect(col.x0 + 3 + (col.stripW - 6) * jitter(id + (early ? 7919 : 0)) - r, yOf(X) - r, 2 * r, 2 * r);
       }

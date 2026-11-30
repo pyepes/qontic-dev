@@ -13,7 +13,7 @@
 import { layoutForks } from './fork-layout.js?v=2.0.0';
 import { layoutStem } from './fork-stem.js?v=2.0.0';
 import { subtreeAt, stemSteps } from '../physics/record-tree.js?v=2.0.0';
-import { COLORS } from './palette.js?v=2.0.0';
+import { COLORS, THEME } from './palette.js?v=2.0.0';
 import { LabelRegistry } from '../ui/labels.js?v=2.0.0';
 
 const CLASS_COLORS = [COLORS.unread, COLORS.gasPale, COLORS.gas, COLORS.gasDeep];   // 0, 1, 2, 3+ gas records
@@ -54,7 +54,7 @@ export class ForkTreeView {
     const cv = this.canvas, W = cv.clientWidth, H = cv.clientHeight, T = this.tree;
     if (!W || !H || !T) return;
     // nothing changed since the last frame: keep the picture (a deep tree has thousands of branches)
-    const key = JSON.stringify([W, H, dpr, T.bins, T.recordOverlap, T.classes.map(c => c.weight), this.molecules, this.zoom, this.sel, this.stem && { ...this.stem, number: this.stem.number(0) }]);
+    const key = JSON.stringify([THEME.version, W, H, dpr, T.bins, T.recordOverlap, T.classes.map(c => c.weight), this.molecules, this.zoom, this.sel, this.stem && { ...this.stem, number: this.stem.number(0) }]);
     if (key === this.key && cv.width === Math.round(W * dpr)) return;
     this.key = key;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }

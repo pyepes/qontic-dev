@@ -1,7 +1,7 @@
 // Plot manager of the gas-decoherence app (same manager as the quantum-eraser app): add, remove, fold, reorder cards.
 // Each plot's data are computed once per dependency key and cached; folding or hiding never recomputes. Every plot has
 // labelled axes with units, a legend and error bars where they apply.
-import { COLORS } from '../render/palette.js?v=2.0.0';
+import { COLORS, THEME } from '../render/palette.js?v=2.0.0';
 import { FIG2, GASES } from '../physics/constants.js?v=2.0.0';
 import { predict, environmentSummary } from '../physics/engine.js?v=2.0.0';
 import { talbotScan } from '../physics/predict.js?v=2.0.0';
@@ -311,7 +311,7 @@ export class PlotManager {
   render(S, dpr) {
     for (const [kind, card] of this.cards) {
       if (card.el.classList.contains('folded') || !card.canvas.clientWidth) continue;
-      const entry = this.data(kind, S), drawKey = `${entry.key}/${card.canvas.clientWidth}x${card.canvas.clientHeight}/${dpr}/${card.hover ? card.hover.x + ',' + card.hover.y : ''}`;
+      const entry = this.data(kind, S), drawKey = `${THEME.version}/${entry.key}/${card.canvas.clientWidth}x${card.canvas.clientHeight}/${dpr}/${card.hover ? card.hover.x + ',' + card.hover.y : ''}`;
       if (drawKey === card.drawnKey) continue;
       drawPlot(card.canvas, dpr, PLOTS[kind], entry.data, card.hover);
       card.drawnKey = drawKey; this.drawCount[kind] = (this.drawCount[kind] || 0) + 1;

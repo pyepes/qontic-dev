@@ -5,7 +5,7 @@ import {drawGasCloud} from './guidance-cloud.js?v=2.0.0';
 // particles (js/physics/simulate.js Flight), the collisions of the molecule in view. Illustrative (named in the captions
 // behind the Labels toggle): the gas particles between the gratings, the scattered atom and the scattered wavelets.
 // All canvas text goes through the label registry (js/ui/labels.js).
-import { COLORS, sequentialLUT } from './palette.js?v=2.0.0';
+import { COLORS, sequentialLUT, THEME } from './palette.js?v=2.0.0';
 
 const LUT = sequentialLUT();
 const TAIL = 0.2, TAIL_STEPS = 8;   // Pilot Wave trails fade over the last Δs = 0.2 of the flight
@@ -158,7 +158,7 @@ const WAKES = new WeakMap();
 function wake(image, part, s) {
   let w = WAKES.get(image);
   if (!w) { w = { cv: Object.assign(document.createElement('canvas'), { width: image.width, height: image.height }), key: '' }; w.ctx = w.cv.getContext('2d'); w.out = w.ctx.createImageData(image.width, image.height); WAKES.set(image, w); }
-  const key = `${part}/${Math.round(s * 960)}`;
+  const key = `${THEME.version}/${part}/${Math.round(s * 960)}`;
   if (w.key === key) return w.cv;
   const src = image.img.data, out = w.out.data, P = image.width, R = image.height;
   for (let f = 0; f < P; f++) {
