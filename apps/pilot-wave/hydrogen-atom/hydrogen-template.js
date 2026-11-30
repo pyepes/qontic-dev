@@ -6,7 +6,7 @@ import { mountQonticShortcuts } from '../../../shared/qontic-shortcuts.js';
 import { mountQonticQuiz } from '../../../shared/qontic-quiz.js?v=10';
 import { mountQonticLevels } from '../../../shared/qontic-levels.js?v=2';
 import { mountQonticDefaults } from '../../../shared/qontic-defaults.js?v=1';
-import { APP_RELEASE } from './release.js?v=1.3.1';
+import { APP_RELEASE } from './release.js?v=1.3.2';
 
 const controls = document.querySelector('qontic-controls');
 const canvas = document.getElementById('c');
@@ -152,7 +152,33 @@ controls.addEventListener('qontic:level', ({ detail }) => {
   }
 });
 const spinIsDefault = () => !spinEnabled || (spinMode === 'product' && Math.abs(spinTheta) < 1e-6 && Math.abs(spinPhi) < 1e-6);
+// Spin direction sliders: on a spinor preset or a j-state the direction is not in use, so the slider is
+// moved without rebuilding the spinor (its input handler would turn the preset into a product state).
+const spinAngle = (id) => {
+  const input = document.getElementById(id);
+  return {
+    get: () => Number(input.value),
+    set: (v) => {
+      if (stateKey().startsWith('sup:spin_') || spinMode === 'jstate') {
+        input.value = v;
+        if (id === 'sSpinTheta') spinTheta = v / 100; else spinPhi = v / 100;
+        document.getElementById(id === 'sSpinTheta' ? 'vSpinTheta' : 'vSpinPhi').textContent = `${(v / 100).toFixed(2)}rad`;
+      } else { input.value = v; input.dispatchEvent(new Event('input')); }
+    },
+  };
+};
+// Moving the spin direction can change the state from one channel to two: refresh the texts.
+for (const id of ['sSpinTheta', 'sSpinPhi']) document.getElementById(id).addEventListener('input', () => { _syncSpinUI(); _syncVizUI(); updateInfo(); });
 const levelOfState = () => (stateKey().startsWith('sup:spin_') || !spinIsDefault() ? 'expert' : BASIC_STATES.has(stateKey()) ? 'basic' : 'standard');
+// A link that names a level lower than its state needs is corrected before the levels are mounted,
+// so that the level's defaults do not overwrite the state the link asked for.
+{
+  const url = new URL(location.href), ORDER = ['basic', 'standard', 'expert'], asked = url.searchParams.get('level');
+  if (ORDER.includes(asked) && ORDER.indexOf(levelOfState()) > ORDER.indexOf(asked)) {
+    url.searchParams.set('level', levelOfState());
+    history.replaceState(history.state, '', url);
+  }
+}
 const levels = mountQonticLevels({
   controls,
   storageKey: 'qontic-hydrogen-atom',
@@ -162,8 +188,8 @@ const levels = mountQonticLevels({
     // spin direction and the j-states; below Expert the spin is up along z.
     { id: 'spin-mode', min: 'expert', get: () => spinMode,
       set: (mode) => { if (spinMode === mode) return; const radio = document.getElementById(mode === 'jstate' ? 'spinModeJst' : 'spinModeProd'); if (radio) radio.checked = true; setSpinMode(mode); }, value: 'product' },
-    { id: 'spin-theta', min: 'expert', ...slider('sSpinTheta'), value: 0 },
-    { id: 'spin-phi', min: 'expert', ...slider('sSpinPhi'), value: 0 },
+    { id: 'spin-theta', min: 'expert', ...spinAngle('sSpinTheta'), value: 0 },
+    { id: 'spin-phi', min: 'expert', ...spinAngle('sSpinPhi'), value: 0 },
     // Touch screens use shorter trails by default (set below, after this mount).
     { id: 'trail', min: 'standard', ...slider('sTR'), value: matchMedia('(pointer: coarse)').matches ? 400 : 800 },
     { id: 'step', min: 'standard', ...slider('sDT') },
@@ -176,6 +202,8 @@ const levels = mountQonticLevels({
     // Spinor presets are an Expert choice: not selectable below it (disabled also covers browsers that show hidden options).
     const group = document.getElementById('spinPresetGroup');
     group.hidden = group.disabled = level !== 'expert';
+    // The level may have changed the state or the spin direction: redraw what describes them.
+    _syncSpinUI(); _syncVizUI(); updateInfo();
   },
 });
 

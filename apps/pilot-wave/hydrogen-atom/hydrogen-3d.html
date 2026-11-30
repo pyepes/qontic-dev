@@ -24,19 +24,19 @@
     <section class="qontic-workspace" id="simulation" aria-label="Hydrogen simulation">
       <div class="qontic-sidebar hydrogen-sidebar">
       <aside class="qontic-panel qontic-control-panel" id="sidebar" aria-label="Simulation controls">
-        <p class="hydrogen-prompt level-note"><b>Level.</b> Basic: four states, two guidance laws. Standard: all orbitals and superpositions, trajectory settings. Expert: spin direction, j-states and diagnostics.</p>
+        <p class="hydrogen-prompt level-note"><b>Level.</b> Basic: four states. Standard: more states, trajectory settings, P(r). Expert: spin direction, spinor states, numerical checks.</p>
         <qontic-controls running="true" speed="1" speed-min="0.1" speed-max="10" speed-step="0.1"
           show-reset="true" show-autorun="false" interpretations="cpn,pw" interpretation="pw" active-tab="core"
           levels="basic:Basic,standard:Standard,expert:Expert" level="basic" tab-levels="advanced:standard" interpretation-style="segmented"></qontic-controls>
         <div class="qontic-control-body">
           <div data-control-pane="core">
       <div id="lawRow" class="law-row">
-        <div class="slabel">Guidance law (pilot wave)</div>
+        <div class="slabel">Guidance law · how the electrons move</div>
         <div class="qontic-app-toggle-group" role="group" aria-label="Pilot-wave guidance law">
           <button type="button" class="qontic-app-toggle" id="lawStandard" aria-pressed="false" onclick="setGuidanceLaw('standard')"
-            title="v = Im(∇ψ/ψ): the law of most textbooks. Electrons are at rest wherever ψ is real, as in 1s.">Standard</button>
+            title="The standard guidance law, v = Im(∇ψ/ψ): the one in most texts. Electrons are at rest wherever ψ is real, as in 1s.">Without spin term</button>
           <button type="button" class="qontic-app-toggle" id="lawSpin" aria-pressed="false" onclick="setGuidanceLaw('spin')"
-            title="Adds the Pauli spin term, the nonrelativistic limit of the Dirac guidance law. Same |ψ|²; the electrons also circle the spin axis. See Physics § 4.">With spin</button>
+            title="Adds the Pauli spin term to the guidance law (Holland argued it follows from the Dirac equation). Same |ψ|² and same predictions; different paths: in 1s the electrons circle the spin axis instead of resting. See Physics § 4.">With spin term</button>
         </div>
       </div>
       <section class="quick-start" aria-label="Suggested states">
@@ -231,7 +231,7 @@
         <div class="stat-grid" id="stGrid">
           <div class="stat"><span class="stat-label" id="stELabel">Energy</span><span class="stat-val" id="stE">—</span></div>
           <div class="stat"><span class="stat-label" id="stNLMLabel">n, l, m</span><span class="stat-val" id="stNLM">—</span></div>
-          <div class="stat"><span class="stat-label">Spin term</span><span class="stat-val" id="stSpin">Off</span></div>
+          <div class="stat"><span class="stat-label">Guidance law</span><span class="stat-val" id="stSpin">Off</span></div>
           <div class="stat"><span class="stat-label" title="Exact mean distance from the proton, (3n² − l(l+1))/2 Bohr radii for an eigenstate">⟨r⟩ (mean radius)</span><span class="stat-val" id="stRmean">—</span></div>
           <div class="stat"><span class="stat-label">Sim time (attoseconds)</span><span class="stat-val" id="stT">—</span></div>
           <div id="expertRows" style="display:contents">
@@ -325,12 +325,12 @@
           </section>
 
           <section class="tp-sec">
-            <h2>4 &mdash; The optional spin term</h2>
-            <p>For a spin-&frac12; electron the wave function is a two-component spinor Ψ = (ψ<sub>&uarr;</sub>, ψ<sub>&darr;</sub>)<sup>T</sup> with density ρ = |ψ<sub>&uarr;</sub>|&sup2; + |ψ<sub>&darr;</sub>|&sup2;. The continuity equation fixes the probability current only up to a divergence-free term, so a pilot-wave theory has to choose its guidance law. The <b>Guidance law</b> buttons (Core tab) switch between two choices: <b>Standard</b> and <b>With spin</b>. The app opens with the spin term, spin up along z, so the electrons move in every state; with the standard law they are at rest wherever ψ is real. The spin direction and the j-states are in the Advanced tab at the Expert level. On an orbital it adds a spin direction together with the spin term. On a spin preset (1s↑ + 2s↓ …) or a j-state it changes only the guidance law and keeps the state, so you can watch the same spinor under both laws:</p>
-            <div class="tp-eq"><b>v</b> = Im(Ψ<sup>&dagger;</sup>&nabla;Ψ) / ρ &nbsp;&nbsp;(convective; spin off)</div>
+            <h2>4 &mdash; The spin term</h2>
+            <p>For a spin-&frac12; electron the wave function is a two-component spinor Ψ = (ψ<sub>&uarr;</sub>, ψ<sub>&darr;</sub>)<sup>T</sup> with density ρ = |ψ<sub>&uarr;</sub>|&sup2; + |ψ<sub>&darr;</sub>|&sup2;. The continuity equation fixes the probability current only up to a divergence-free term, so a pilot-wave theory has to choose its guidance law. The <b>Guidance law</b> buttons (Core tab) switch between two choices: <b>Without spin term</b> (the standard law of section 3) and <b>With spin term</b>. The app opens with the spin term and the spin up along z. That default was chosen for the picture, so that the electrons move in every state; it is not a claim that this law is the right one. With the standard law the electrons are at rest wherever ψ is real. The spin direction and the j-states are in the Advanced tab at the Expert level, shown while the spin term is on. On an orbital the buttons add or remove a spin state together with the spin term. On a spin preset (1s↑ + 2s↓ …) or a j-state they change only the guidance law and keep the state, so you can watch the same spinor under both laws:</p>
+            <div class="tp-eq"><b>v</b> = Im(Ψ<sup>&dagger;</sup>&nabla;Ψ) / ρ &nbsp;&nbsp;(standard law, without the spin term)</div>
             <div class="tp-eq"><b>v</b> = Im(Ψ<sup>&dagger;</sup>&nabla;Ψ) / ρ &nbsp;+&nbsp; (&nabla;&times;<b>S</b>) / (2ρ) &nbsp;&nbsp;(with the spin term)</div>
             <p>where <b>S</b> = Ψ<sup>&dagger;</sup><b>σ</b>Ψ is the spin density and <b>σ</b> the Pauli matrices. Holland argued that the second law is the one fixed by the nonrelativistic limit of the Dirac current; Colijn and Vrscay computed hydrogen trajectories with it (references 4&ndash;7).</p>
-            <p class="tp-highlight">The added current ½&nabla;&times;<b>S</b> = ρ·(&nabla;&times;<b>S</b>)/(2ρ) has zero divergence (the added velocity itself does not), so both laws move |ψ|&sup2; in exactly the same way and predict the same position statistics. They give different trajectories. With the spin term, a 2p<sub>0</sub> or 1s electron moves even though |ψ|&sup2; is stationary. Whether the 1s electron is at rest therefore depends on which guidance law pilot-wave theory adopts; no position measurement distinguishes the two.</p>
+            <p class="tp-highlight">The added current ½&nabla;&times;<b>S</b> = ρ·(&nabla;&times;<b>S</b>)/(2ρ) has zero divergence (the added velocity itself does not), so both laws move |ψ|&sup2; in exactly the same way and give the same predictions for every measurement. They give different trajectories. With the spin term, a 2p<sub>0</sub> or 1s electron moves even though |ψ|&sup2; is stationary. Whether the 1s electron is at rest therefore depends on which guidance law pilot-wave theory adopts; no position measurement distinguishes the two.</p>
             <h3>1s with a fixed spin direction</h3>
             <p>For 1s &otimes; |<b>n&#x0302;</b>&rang;, <b>S</b> = ρ <b>n&#x0302;</b>, so &nabla;&times;<b>S</b> = &nabla;ρ &times; <b>n&#x0302;</b> with &nabla;ρ = &minus;2ρ <b>r&#x0302;</b>:</p>
             <div class="tp-eq"><b>v</b> = <b>n&#x0302;</b> &times; <b>r&#x0302;</b> &nbsp;&nbsp; |<b>v</b>| = sin &ang;(<b>r&#x0302;</b>, <b>n&#x0302;</b>)</div>
@@ -387,7 +387,7 @@
     </div>
     <pre id="diagnostic-results-text" tabindex="0" aria-label="Diagnostic output" aria-live="polite"></pre>
   </dialog>
-  <script src="hydrogen-3d.js?v=31"></script>
-  <script type="module" src="hydrogen-template.js?v=31"></script>
+  <script src="hydrogen-3d.js?v=32"></script>
+  <script type="module" src="hydrogen-template.js?v=32"></script>
 </body>
 </html>

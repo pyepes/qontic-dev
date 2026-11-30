@@ -9,8 +9,8 @@
 // }) -> the button
 //
 // Without `restore` the page is reloaded at its plain address (no query, no hash), which is
-// the state a first-time visitor gets. The level of detail and the light/dark theme are the
-// reader's preferences, not settings of the model, and are kept.
+// the state a first-time visitor gets. The level of detail is the reader's preference, not a
+// setting of the model, and is kept (so is the theme in apps that store it).
 let styled = false;
 export function mountQonticDefaults({ host, restore = null, clear = null, label = 'Restore default settings' } = {}) {
   if (!host) return null;
@@ -27,7 +27,7 @@ export function mountQonticDefaults({ host, restore = null, clear = null, label 
   button.type = 'button';
   button.className = 'qontic-defaults';
   button.textContent = label;
-  button.title = 'Put every setting of this simulation back to its starting value. The level and the theme are kept.';
+  button.title = 'Put every setting of this simulation back to its starting value. The level of detail is kept.';
   button.addEventListener('click', () => {
     if (clear) clear();
     if (restore) { restore(); return; }

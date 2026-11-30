@@ -539,7 +539,7 @@ function densityAt(x,y,z,time){
 // Sign colouring is meaningful only when ψ is real up to one global phase:
 // a stationary combination of real orbitals (m = 0 states, or p_x).
 function psiRealUpToPhase(){
-  if(spinEnabled&&spinComps.length) return false;
+  if(spinEnabled&&spinComps.length&&!singleChannel()) return false;
   if(densityEvolves()) return false;
   return REAL_SUPERS.has(superKey)||comps.every(c=>c.m===0);
 }
@@ -2039,8 +2039,8 @@ function renderFrame(){
     : comps.reduce((s,c)=>s+(c.cRe**2+c.cIm**2)*exactR(c.n,c.l),0)/comps.reduce((s,c)=>s+c.cRe**2+c.cIm**2,0)
       +(superKey==='ss'?-64/(81*Math.SQRT2)*Math.cos(3*t/8):0);
   document.getElementById('stRmean').textContent=rMean.toFixed(2)+' a\u2080';
-  if(spinEnabled&&spinComps.length) document.getElementById('stNLM').textContent=spinKetText(spinComps);
-  document.getElementById('stNLMLabel').textContent=spinEnabled&&spinComps.length?'State':'n, l, m';
+  if(spinorText()) document.getElementById('stNLM').textContent=spinKetText(spinComps);
+  document.getElementById('stNLMLabel').textContent=spinorText()?'State':'n, l, m';
   document.getElementById('stT').textContent=(t*24.1888).toFixed(0);
 }
 
@@ -2751,8 +2751,8 @@ function toggleProjections(){
 // Phase is an independent OVERLAY that combines with Volume, Slices, or Lobes.
 function toggleViz(which){
   if(which==='phase'){
-    // Phase overlay is incompatible with spin (gauge-ambiguous for spinors)
-    if(spinEnabled){return;}
+    // Phase overlay is not defined for a two-component spinor; a one-channel spinor has the phase of its orbital.
+    if(spinorText()){return;}
     showPhase=!showPhase;
     // Phase overlay makes no sense in Cloud mode — switch to Volume
     if(showPhase&&showCloud){
@@ -2805,8 +2805,9 @@ function _syncVizUI(){
   // Grey out Phase tab when spin is active
   const phBtn=document.getElementById('vtPhase');
   phBtn.dataset.title??=phBtn.title;
-  phBtn.disabled=spinEnabled;
-  phBtn.title=spinEnabled?'Phase overlay unavailable in spin mode (gauge-ambiguous for spinors)':phBtn.dataset.title;
+  if(spinorText()&&showPhase) showPhase=false;
+  phBtn.disabled=spinorText();
+  phBtn.title=spinorText()?'Phase overlay unavailable for a two-component spinor (the phase of each component is not a single phase)':phBtn.dataset.title;
   updateLegend();
   updateCaption();
 }
@@ -2822,6 +2823,22 @@ function _syncVizUI(){
 function spinColouring(){
   return spinEnabled&&spinComps.length>0
     &&spinComps.some(c=>Math.hypot(c.upRe,c.upIm)>1e-9)&&spinComps.some(c=>Math.hypot(c.dnRe,c.dnIm)>1e-9);
+}
+
+// A spinor with one populated channel on an orbital or scalar superposition (the default: ψ ⊗ ↑).
+// Its density, phase and sign are those of ψ, so descriptions, Phase and signed lobes are as for
+// the spinless state; only the guidance law differs.
+function singleChannel(){
+  return spinEnabled&&spinComps.length>0&&!spinColouring()&&spinMode==='product'&&!SPIN_SUPERS[superKey];
+}
+// States that are described as spinors (two channels, spinor presets, j-states).
+function spinorText(){return spinEnabled&&spinComps.length>0&&!singleChannel();}
+// State descriptions state facts of the Standard law ("the velocity is zero", "circles at 1/(r sinθ)").
+// With the spin term, as in the Orthodox view, those sentences are left out; the caption gives the law.
+function describeState(text){
+  return (interp==='pw'&&guidanceLaw()==='spin')
+    ? (text||'').split(/(?<=\.)\s+/).filter(x=>!/pilot-wave|pilot wave|guidance|spin term|velocity|electrons? (still )?(move|circle|circulate|stay|ride)/i.test(x)).join(' ')
+    : forReading(text);
 }
 
 function spinorStateSelected(){
@@ -2843,6 +2860,7 @@ function setGuidanceLaw(law){
   // toggleSpin() either switches the spinor on/off or, for a spinor state, flips only the term.
   for(let i=0;i<2&&guidanceLaw()!==law;i++) toggleSpin();
   _syncSpinUI();
+  updateInfo();
 }
 
 function toggleSpin(){
@@ -2863,7 +2881,7 @@ function toggleSpin(){
     if(spinMode==='jstate') _refreshJStateDropdown();
     else buildSpinComps();
     // Phase mode is incompatible with spin
-    if(showPhase){showPhase=false;}
+    if(showPhase&&spinColouring()){showPhase=false;}
   }else{
     spinComps=[];
     if(superKey==='none') buildComps();
@@ -2914,7 +2932,9 @@ function _syncSpinUI(){
   btn.title=spinorStateSelected()
     ? 'Switch the Pauli spin term in the guidance law on or off. The spinor state stays the same, so you can compare the two laws.'
     : 'Add the Pauli spin term to the guidance law. It changes the trajectories, not |ψ|². See Physics § 4.';
-  document.getElementById('stSpin').textContent=!spinEnabled?'Off':spinTerm?'On':'Off (spinor kept)';
+  document.getElementById('stSpin').textContent=!spinEnabled?'Standard (no spin term)':spinTerm?'With spin term':'Standard (spinor kept)';
+  document.getElementById('stSpin').parentElement.hidden=interp!=='pw';
+  document.getElementById('spinSection')?.toggleAttribute('hidden',!spinEnabled);
   for(const [id,law] of [['lawStandard','standard'],['lawSpin','spin']]){
     const lawBtn=document.getElementById(id); if(!lawBtn) continue;
     const on=guidanceLaw()===law;
@@ -3199,8 +3219,8 @@ document.getElementById('superSel').onchange=function(){
   syncSlicePlaneToState();
   fitZoom();
   // The n row shows the highest n in the selected state (3d_xy is an n = 3 state).
-  if(superKey!=='none'&&comps.length){
-    selectedN=comps.reduce((a,c)=>Math.max(a,c.n),1);
+  if(comps.length){
+    selectedN=superKey!=='none'?comps.reduce((a,c)=>Math.max(a,c.n),1):ORBITALS[orbIdx].n;
     document.querySelectorAll('.nbtn').forEach(button=>{const on=button.textContent===`n=${selectedN}`;button.classList.toggle('active',on);button.setAttribute('aria-pressed',String(on));});
   }
   refreshOrbGrid();
@@ -3216,7 +3236,7 @@ document.getElementById('superSel').onchange=function(){
   if(superKey==='none') updateInfo();
   else{
     document.getElementById('infoKet').textContent=this.options[this.selectedIndex].text;
-    document.getElementById('infoDesc').textContent=predictPending?'Make your prediction first.':forReading(SUPER_DESC[superKey]||'');
+    document.getElementById('infoDesc').textContent=predictPending?'Make your prediction first.':describeState(SUPER_DESC[superKey]||'');
   }
   // Sync spin UI heading when a spin preset is selected
   _syncSpinUI();
@@ -3240,6 +3260,7 @@ function setInterpretation(value){
   document.querySelector('.hydrogen-predict')?.toggleAttribute('hidden',interp!=='pw');
   document.getElementById('atomsRow')?.toggleAttribute('hidden',interp!=='pw');
   document.getElementById('lawRow')?.toggleAttribute('hidden',interp!=='pw');
+  _syncSpinUI();
   if(showCloud) initCloudParts();
   if(superKey==='none') updateInfo();
   else document.getElementById('infoDesc').textContent=forReading(SUPER_DESC[superKey]||'');
@@ -3260,7 +3281,7 @@ function spinAxisText(){
   else if(near(th,Math.PI/2)&&near(ph,Math.PI)) axis='−x';
   else if(near(th,Math.PI/2)&&near(ph,3*Math.PI/2)) axis='−y';
   else axis=`θ = ${th.toFixed(2)}, φ = ${ph.toFixed(2)}`;
-  return ` Spin along ${axis}; for 1s the electrons circle that axis (Advanced: θ, φ).`;
+  return ` Spin along ${axis}`+(ORBITALS[orbIdx].label==='1s'?'; the electrons circle that axis':'')+(document.body.dataset.qonticLevel==='expert'?' (Advanced tab: θ, φ).':'.');
 }
 function updateCaption(){
   const el=document.getElementById('viewCaption'); if(!el) return;
@@ -3286,9 +3307,12 @@ function updateCaption(){
     else if(comps.some(c=>c.m!==0)) text+=' Each sample also moves along its pilot-wave path about z.';
   }else{
     text='Pilot wave: each dot is the electron of a separate atom, started at a position drawn from |ψ|²; trails are their paths.';
-    if(spin&&spinTerm) text+=' Guidance law with the spin term: the electrons move even where |ψ|² does not change'+(psiRealUpToPhase()?'; with the Standard law they would be at rest here.':'.')+spinAxisText();
+    if(spin&&spinTerm) text+=(evolving?' Guidance law with the spin term: it changes the paths, not |ψ|².'
+      : psiRealUpToPhase()?' Guidance law with the spin term: the electrons move although |ψ|² does not change. With the Standard law (no spin term) they would be at rest here.'
+      : ' Guidance law with the spin term: the paths differ from those of the Standard law; |ψ|² is the same.')+spinAxisText();
     else if(spin) text+=' Spin term off: the same spinor, guided by the convective current Im(Ψ†∇Ψ)/ρ only.';
-    else if(psiRealUpToPhase()) text+=' Standard guidance law: ψ is real here, so the velocity is zero and the electrons stay put. Choose With spin to see them move (Physics § 3 and § 4).';
+    else if(psiRealUpToPhase()) text+=' Standard guidance law (no spin term): ψ is real here, so the velocity is zero and the electrons stay put. With the spin term they move (Physics § 3 and § 4).';
+    else text+=' Standard guidance law (no spin term).';
   }
   el.textContent=text;
 }
@@ -3304,7 +3328,7 @@ function updateInfo(){
     document.getElementById('infoKet').textContent=sel.options[sel.selectedIndex].text;
     let d=SUPER_DESC[superKey]||'';
     if(SPIN_SUPERS[superKey]&&!spinTerm) d+=' Spin term off: the electrons follow the guidance law without it.';
-    document.getElementById('infoDesc').textContent=predictPending?'Make your prediction first.':forReading(d);
+    document.getElementById('infoDesc').textContent=predictPending?'Make your prediction first.':describeState(d);
     updateCaption();
     return;
   }
@@ -3313,11 +3337,10 @@ function updateInfo(){
     ? document.getElementById('jStateSel').selectedOptions[0]?.textContent
     : `|${o.n}, ${o.l}, ${fmtM(o.m)}⟩`;
   if(predictPending){document.getElementById('infoDesc').textContent='Make your prediction first.';updateCaption();return;}
-  document.getElementById('infoDesc').textContent=(spinEnabled&&interp!=='pw')
-    ? 'Spinor state: the density shown is |ψ↑|² + |ψ↓|².'
-    : forReading(spinEnabled
-    ? (spinTerm?'Pilot-wave guidance includes the Pauli spin term.':'Spinor state; pilot-wave guidance without the spin term.')
-    : INFO[o.label]||'');
+  document.getElementById('infoDesc').textContent=spinorText()
+    ? (interp!=='pw' ? 'Spinor state: the density shown is |ψ↑|² + |ψ↓|².'
+        : (spinTerm?'Spinor state; pilot-wave guidance includes the Pauli spin term.':'Spinor state; pilot-wave guidance without the spin term.'))
+    : describeState(INFO[o.label]||'');
   updateCaption();
 }
 updateInfo();
@@ -3547,7 +3570,7 @@ function applyShareParams(){
       document.getElementById('jStateSel').value=String(idx); setJState(idx);
     }
   }
-  if(q.get('phase')==='1'&&!showPhase&&!spinEnabled) toggleViz('phase');
+  if(q.get('phase')==='1'&&!showPhase&&!spinorText()) toggleViz('phase');
   if(q.get('term')==='0'&&spinorStateSelected()&&spinTerm) toggleSpin();
   const cam=(q.get('cam')||'').split(',').map(Number);
   if(cam.length===3&&cam.every(Number.isFinite)){
@@ -3570,7 +3593,8 @@ syncDisplayToggle('insetBtn',showInset);
 syncDisplayToggle('projBtn',showProjections);
 applyShareParams();
 // Default guidance law: with the spin term, spin up along z, so the electrons move in every state.
-// A link that carries a state keeps what it says: no spin parameter means the standard law (as in older links).
-if(![...new URLSearchParams(location.search).keys()].some(k=>!['level','quiz','interp'].includes(k))) setGuidanceLaw('spin');
+// A link that names a state (orb or sup) keeps what it says: no spin parameter means the Standard law, as in
+// older links. Other parameters (electrons, view, level…) do not change the default.
+if(!['orb','sup','spin'].some(k=>new URLSearchParams(location.search).has(k))) setGuidanceLaw('spin');
 _syncSpinUI();
 requestAnimationFrame(loop);

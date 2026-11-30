@@ -1,5 +1,19 @@
 # Hydrogen Atom — changelog
 
+## 1.3.2 · 2026-11-30
+Fixes from the ten-student review of 1.3.1. The switch, levels, quiz and numbers were sound; the texts had not been updated for the spin-term default.
+- Buttons renamed "Without spin term | With spin term" (two buttons named "Standard" stood on one panel, and "With spin" read as "the electron has spin"). The row is labelled "Guidance law · how the electrons move".
+- State descriptions are back under the default law ("Ground state. Most probable radius 1 a₀.", "Three concentric shells."), in both views. Sentences that hold only for the standard law (velocity zero, circling at 1/(r sin θ)) are shown only with that law, so 2pₓ no longer says "the velocity is zero" while the electrons move.
+- Caption names the law in every case; for a real stationary state with the spin term it adds "With the Standard law (no spin term) they would be at rest here"; the false "|ψ|² does not change" on 1s + 2p₀ is gone; "(Advanced tab: θ, φ)" appears only at Expert; "the electrons circle that axis" only for 1s.
+- Orthodox view no longer depends on the law: "n, l, m" row and plain description for the default spin state; the guidance-law readout is hidden there.
+- Phase colouring and signed (orange/blue) lobes work again with the default law: a spinor with one channel has the phase and sign of its orbital. They stay unavailable for two-channel spinors.
+- Readout "Guidance law: With spin term / Standard (no spin term)" replaces "Spin term: On / Off".
+- Levels: a spinor preset keeps its state through a level change (the spin-direction restore rebuilt it as a product state); a link with a level below what its spin direction or j-state needs opens at the level that shows it; legend, readouts and captions refresh after a level change.
+- Default law: only a link that names a state (orb or sup) without a spin parameter opens with the standard law; ?electrons=…, ?view=… or ?level=… alone keep the default.
+- The n row is right after returning from a superposition to "None (pure state)".
+- Physics § 4 rewritten for the buttons; it says the default was chosen for the picture, not as a claim about which law is right; "same predictions for every measurement". Tooltip: "Holland argued it follows from the Dirac equation".
+- Level line shortened and hidden on phones. Restore default settings: tooltip no longer says the theme is kept (it is not stored by this app).
+
 ## 1.3.1 · 2026-11-30
 Visibility of the density, above all in the Orthodox view, where there are no electrons to look at (reported by Pablo: 1s was barely visible).
 - Exposure of the Volume display: the colours are multiplied by a gain, fixed for each state, so that the brightest line of sight reaches the same level in every state (1s: ×1.8; 3s: ×1.5; 2p₊₁: ×1.1; 3d_xy: ×1.0). The opacity is unchanged, so nodes and shells show as before, and a density that changes in time still brightens and dims. Dark theme only.
