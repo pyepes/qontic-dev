@@ -15,7 +15,7 @@ export const COLORS = DARK_COLORS;   // dark-theme values; the canvas context ma
 // a colour as is in the dark theme and, in the light theme, the same hue with its OKLab lightness turned over (L' = 1.162 − 1.074 L):
 // the dark ground (#07131d) becomes near-white, pale ink becomes dark ink, so text and lines keep their contrast. The app's 2D
 // canvases apply T to every fillStyle, strokeStyle, shadowColor and gradient stop, and to the pixels of putImageData (images built
-// from colour ramps: the wave, the mixture's grey, the phase hues), when they are drawn; so module constants, template colours and
+// from colour ramps: the wave, the mixture's grey, the phase hues; imageLUT, with a floor on the lightness), when they are drawn; so module constants, template colours and
 // cached ramps all follow the theme, while the render code keeps writing dark-theme colours (COLORS); DOM swatches use T. main.js calls applyTheme on the shell's qontic:theme event and drops its cached images.
 // Not themed: the shared quiz's canvas (js/quiz.js draws its own light picture) and the 3D view (WebGL; it stays dark).
 export const THEME = { light: false, version: 0 };
@@ -50,6 +50,26 @@ export function T(c) {
   out = a == null ? `rgb(${R}, ${G}, ${B})` : `rgba(${R}, ${G}, ${B}, ${a})`;
   if (CSS_MEMO.size > 4000) CSS_MEMO.clear(); CSS_MEMO.set(c, out); return out;
 }
+/** Light-theme colours of image pixels (the wave's ramp, the phase hues, the mixture's grey, the hood's maps), 5 bits per channel:
+ *  RGB and an opacity factor (/256). A coloured pixel takes the turned-over lightness but never darker than OKLab L = 0.35, so the
+ *  crest cores are deep teal, not black; a grey pixel (the Orthodox mixture fog) becomes a light grey (L ≥ 0.62) at 60 % opacity. */
+let IMG_LUT = null;
+function imageLUT() {
+  if (IMG_LUT) return IMG_LUT;
+  const t = new Uint8Array(32768 * 4);
+  for (let q = 0; q < 32768; q++) {
+    const r = ((q >> 10) & 31) * 8 + 4, g = ((q >> 5) & 31) * 8 + 4, b = (q & 31) * 8 + 4;
+    const R = lin(r / 255), G = lin(g / 255), B = lin(b / 255);
+    const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B), m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B), s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+    const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, Bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+    const grey = Math.hypot(A, Bb) < 0.035, L2 = Math.min(0.985, Math.max(grey ? 0.62 : 0.35, 1.162 - 1.074 * L)), k = L2 > 0.9 ? 0.5 : 1;
+    const l2 = (L2 + 0.3963377774 * A * k + 0.2158037573 * Bb * k) ** 3, m2 = (L2 - 0.1055613458 * A * k - 0.0638541728 * Bb * k) ** 3, s2 = (L2 - 0.0894841775 * A * k - 1.2914855480 * Bb * k) ** 3;
+    const rgb = [4.0767416621 * l2 - 3.3077115913 * m2 + 0.2309699292 * s2, -1.2684380046 * l2 + 2.6097574011 * m2 - 0.3413193965 * s2, -0.0041960863 * l2 - 0.7034186147 * m2 + 1.7076147010 * s2];
+    for (let c = 0; c < 3; c++) t[4 * q + c] = Math.round(255 * gam(rgb[c]));
+    t[4 * q + 3] = grey ? 154 : 256 - 1;
+  }
+  return (IMG_LUT = t);
+}
 function descriptor(o, p) { for (; o; o = Object.getPrototypeOf(o)) { const d = Object.getOwnPropertyDescriptor(o, p); if (d) return d; } return null; }
 /** Make one 2D context follow the theme (idempotent). */
 export function themeContext(ctx) {
@@ -63,11 +83,18 @@ export function themeContext(ctx) {
     ctx[fn] = function (...args) { const gr = f.apply(this, args), add = gr.addColorStop; gr.addColorStop = (o, col) => add.call(gr, o, T(col)); return gr; };
   }
   const put = ctx.putImageData;
+  let buf = null;
   ctx.putImageData = function (img, ...rest) {
     if (!THEME.light) return put.call(this, img, ...rest);
-    const d = new Uint8ClampedArray(img.data);
-    for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { const q = lightRGB(d[i], d[i + 1], d[i + 2]); d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; }
-    return put.call(this, new ImageData(d, img.width, img.height), ...rest);
+    const src = img.data, n = src.length, lut = imageLUT();
+    if (!buf || buf.width !== img.width || buf.height !== img.height) buf = new ImageData(img.width, img.height);
+    const d = buf.data;
+    for (let i = 0; i < n; i += 4) {
+      const a = src[i + 3]; if (!a) { d[i + 3] = 0; continue; }
+      const q = ((src[i] >> 3) << 10 | (src[i + 1] >> 3) << 5 | (src[i + 2] >> 3)) * 4;
+      d[i] = lut[q]; d[i + 1] = lut[q + 1]; d[i + 2] = lut[q + 2]; d[i + 3] = (a * lut[q + 3]) >> 8;
+    }
+    return put.call(this, buf, ...rest);
   };
   Object.defineProperty(ctx, '__qTheme', { value: true });
   return ctx;
