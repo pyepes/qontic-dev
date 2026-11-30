@@ -390,16 +390,17 @@ function advanceStory(F, dtSim) {
     const off = (S.offView ?? []).splice(0); for (const e of off) S.record.land(e, S.time); if (off.length) noteCount();
     const more = off.length && !S.moreNoted++ ? `Meanwhile the oven sent ${off.length} more molecule${off.length > 1 ? 's' : ''} outside this window; ${off.length > 1 ? 'their clicks are' : 'its click is'} added, not drawn.` : '';   // said once
     const view = S.view, struck = mol.collisions.length > 0;
-    const hint = ++S.landings === 2 && S.detView !== 'sorted' ? [{ text: 'With gas the fringes are weaker than without (left screen).' }, { text: 'Sorting the clicks by gas record (button under the screen) brings them back.' }] : [];
+    const nLand = ++S.landings, first = nLand === 1 && !S.renderMode ? [{ text: 'Send 1,000 molecules to build the fringes (stripes).' }] : [];   // the student's first minute: one click is not a pattern
+    const hint = nLand === 2 && S.detView !== 'sorted' ? [{ text: 'With gas the fringes are weaker than without (the dashed curve).' }, { text: 'Sorting the clicks by gas record (Core) brings them back.' }] : [];
     if (hint && !S.renderMode) { const b = $('sortBtn'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
-    if (view === 'orthodox') { S.collapse = { t0: S.time }; captionSeq(['State update: the click is recorded, and the formalism replaces the wave by that one result.', more, ...hint], 'sec-orthodox'); }
-    else if (view === 'pilot') captionSeq([struck ? 'The particle lands where its path leads. The hollow ring: where it would have landed without the gas.' : 'No ' + G() + ' struck it: the particle lands on the fringes.', more, ...hint], 'sec-pilot');
+    if (view === 'orthodox') { S.collapse = { t0: S.time }; captionSeq(['State update: the click is recorded, and the formalism replaces the wave by that one result.', more, ...first, ...hint], 'sec-orthodox'); }
+    else if (view === 'pilot') captionSeq([struck ? 'The particle lands where its path leads. The hollow ring: where it would have landed without the gas.' : 'No ' + G() + ' struck it: the particle lands on the fringes.', more, ...first, ...hint], 'sec-pilot');
     else {
       const w = S.setup.visWindow(), K = 16, shift = mol.collisions.reduce((a, c) => a + c.shift, 0), hitBin = Math.min(K - 1, Math.max(0, Math.floor((F.e.hit + w) / (2 * w) * K)));
       S.events = S.events.filter(ev => ev.kind !== 'branches');
       S.events.push({ kind: 'branches', age: 0, p: Array.from(st.model.screenFor(shift)), hit: hitBin });
       st.hitBin = hitBin;
-      captionSeq(['Every screen position happens, each in its own branch, weighted by |ψ|². We follow one.', more, ...hint], 'sec-mw');
+      captionSeq(['Every screen position happens, each in its own branch, weighted by |ψ|². We follow one.', more, ...first, ...hint], 'sec-mw');
     }
   }
   return false;
@@ -872,6 +873,7 @@ function drawDetector(o, top, bottom) {
   if (S.detView === 'all' || S.detView === 'sorted') {
     const mode = S.detView === 'sorted' ? 'sorted' : S.view === 'pilot' && S.twinOn ? 'pair' : S.trio && !S.pfHidden ? 'trio' : 'single';
     const tn = $('twinNote'); if (tn && tn.hidden !== (mode !== 'pair')) tn.hidden = mode !== 'pair';   // review item 8: what a twin is, and why the counts differ
+    const sn = $('sortNote'); if (sn && sn.hidden !== (mode !== 'sorted')) sn.hidden = mode !== 'sorted';   // why group 0/4 holds most clicks
     const trio = mode === 'trio' ? S.trio.map(col => ({ ...col, pf: col.current ? S.prefill : col.pf, theory: bins => trioTheory(col, bins) })) : null;
     renderScreens(detector, { ...base, mode, trio, prefill: S.pfHidden ? null : S.prefill, d: S.setup.d, theory: screenTheory, V: S.pred.V, V0: S.pred.V0 }, top, bottom, detLabels);
     detHead(DET_HEAD[mode] ?? '', o);

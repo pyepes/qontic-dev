@@ -3,6 +3,7 @@
 // the Advanced and Display controls, "?" marks inside the Core labels (the Core tab keeps its seven controls, check P3-d-shell), and the
 // "?" overlays beside the stage's words. The equation is typeset by KaTeX (kept with the app) when it has loaded.
 export const HELP = {
+  twin: ['Each twin is the same molecule from the same start, quantile and G2 draw, without its collisions. Twins are drawn only for molecules that left a click, so there are fewer of them: without its kicks a molecule can reach G2 at a bar, or land outside the counted window, where its kicked self got through.', '', 'sec-pilot'],
   send: ['Send molecules: 1 is told as a story from the oven to the screen; 100 to 10,000 fly at once. Reset clears the clicks of this run.', '', 'sec-stage'],
   pressure: ['How much gas is in the chamber. More gas: more collisions per molecule, so fewer molecules keep their fringes.', String.raw`V = V_0\,e^{-p/p_0}`, 'sec-gas'],
   gas: ['Which gas fills the chamber. A gas whose particles pull harder on the C₇₀ (van der Waals) scatters it more often at the same pressure.', String.raw`p_0 = k_BT / (\sigma_{\text{eff}} L_{\text{flight}})`, 'sec-models'],
