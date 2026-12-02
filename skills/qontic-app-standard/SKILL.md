@@ -42,8 +42,9 @@ Details: `templates/qontic-app/README.md`, `shared/QONTIC_TEMPLATE.md`.
 - Shared media toolbar (`mountQonticMedia`) and shortcuts (`mountQonticShortcuts`).
 - Dark and light themes both work, canvas included.
 - Top tabs are Simulation / Physics / Rationale.
-- Levels (Basic / Standard / Expert) use `shared/qontic-levels.js`.
-- Prediction questions sit in a Quiz tab built on `shared/qontic-quiz.js`, never in Core.
+- Levels (Basic / Standard / Expert) are required where an app has more controls than a first-time visitor can take in; elsewhere optional (mark "not applicable" with the reason). Where present: `shared/qontic-levels.js`, and `level-titles` tooltips on the level buttons.
+- A quiz is required where the app has a result worth predicting before watching; elsewhere optional. Prediction questions sit in a Quiz tab built on `shared/qontic-quiz.js`, never in Core.
+- Required in every app, without exception: the Restore button, automated tests, a changelog.
 - `app.json` complete: title, category, module, topics, level, description, interpretations, status.
 - The title names the physics, not the technology.
 - The share link carries the parameters and the view.
