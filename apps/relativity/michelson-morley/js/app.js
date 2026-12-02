@@ -2,7 +2,8 @@ import '../../../../shared/qontic-controls.js?v=3.2';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { APP_RELEASE } from './release.js?v=0.2.3';
+import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
+import { APP_RELEASE } from './release.js?v=0.2.4';
 import { makeRun, pulseAt, delay, gammaOf, markerInApparatusFrame } from './optics.js?v=0.2.2';
 
 mountQonticShell({
@@ -540,6 +541,10 @@ mountQonticShortcuts({
   reset: () => resetRun(),
   screenshot: () => document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]')?.click(),
 });
+
+// Restore default settings: the app keeps nothing between visits, so the plain address is the
+// first-visit state (1887 view, 0.6 c, 0 degrees, prediction on).
+mountQonticDefaults({ host: document.querySelector('.controls') });
 
 rebuild();
 syncControls();

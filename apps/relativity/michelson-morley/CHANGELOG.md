@@ -1,5 +1,10 @@
 # Michelson–Morley: Two Accounts — changelog
 
+## 0.2.4 (2026-12-02)
+Brought up to the App Standard after the audit of 2 December. No change to the model, the numbers or the text.
+- "Restore default settings" button (shared) at the foot of the control panel: back to the 1887 view, 0.6 c, 0°, prediction on.
+- Levels and a quiz are not added: the app has two sliders and a view switch, and asks for a prediction before each run already.
+
 ## 0.2.3 (2026-11-07)
 - Rationale: "Interpretations of quantum mechanics" (was "formulations"); collapse models described as distinct theories with different predictions (philosopher's review of Bell's Spaceships 0.6.0). Home-page section text changed to match.
 
