@@ -11,7 +11,7 @@ const light = () => document.body.classList.contains('qontic-light');
 // slits: array of 'open' | 'closed' | 'detector'. Options: hitY (fraction of the
 // screen height, 0 = top) marks one detection; packet draws wavefronts past the
 // wall; shutter marks a slit being closed.
-function drawSetup(canvas, slits, { hitY = null, packet = false, shutter = null, arrow = false, reflected = false, label = null } = {}) {
+function drawSetup(canvas, slits, { hitY = null, packet = false, shutter = null, arrow = false, reflected = false, label = null, source = 'quantum' } = {}) {
   const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height, isLight = light();
   const ink = isLight ? '#16324a' : '#d8ecf5', dim = isLight ? '#6b8796' : '#7f9cab';
   g.fillStyle = isLight ? '#eef4f8' : '#16293a'; g.fillRect(0, 0, W, H);
@@ -22,10 +22,16 @@ function drawSetup(canvas, slits, { hitY = null, packet = false, shutter = null,
   grad.addColorStop(0, isLight ? 'rgba(8,116,135,.8)' : 'rgba(129,231,245,.9)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = grad; g.fillRect(0, H / 2 - 50, 80, 100);
   g.fillStyle = dim; g.font = '11px Inter, system-ui, sans-serif'; g.textAlign = 'center';
-  g.fillText('source', 34, H / 2 + 58);
-  // incoming wavefronts
-  g.strokeStyle = isLight ? 'rgba(8,116,135,.35)' : 'rgba(129,231,245,.35)'; g.lineWidth = 2;
-  for (let x = 70; x < wallX - 8; x += 16) { g.beginPath(); g.moveTo(x, H / 2 - 120); g.lineTo(x, H / 2 + 120); g.stroke(); }
+  g.fillText(source === 'marbles' ? 'marbles' : source === 'water' ? 'water wave' : 'source', 34, H / 2 + 58);
+  if (source === 'marbles') {
+    // marbles flying towards the wall (fixed positions, so the picture is the same each time)
+    g.fillStyle = isLight ? '#5d7686' : '#c9d3da';
+    for (const [x, yy] of [[64, -96], [88, -40], [112, 20], [76, 64], [124, -76], [98, 104], [134, 46], [58, 12], [118, -14], [84, -118]]) { g.beginPath(); g.arc(x, H / 2 + yy, 4.5, 0, 2 * Math.PI); g.fill(); }
+  } else {
+    // incoming wavefronts
+    g.strokeStyle = isLight ? 'rgba(8,116,135,.35)' : 'rgba(129,231,245,.35)'; g.lineWidth = 2;
+    for (let x = 70; x < wallX - 8; x += 16) { g.beginPath(); g.moveTo(x, H / 2 - 120); g.lineTo(x, H / 2 + 120); g.stroke(); }
+  }
   // wall with openings
   g.strokeStyle = ink; g.lineWidth = 6; g.beginPath(); let y = 14;
   const openings = slits.map((s, k) => [centre(k) - gap / 2, centre(k) + gap / 2, s, k]);
@@ -142,12 +148,130 @@ function restoreSaved(pe) {
   pe.setWhichPath?.(whichPathDetector);
 }
 
+// Marbles and water (Send selector). A question sets Send, the slits and the geometry,
+// paused; leaving the quiz (not through Watch it) puts back what the user had.
+let classicalSaved = null;
+const groupValue = (id) => document.getElementById(id + '-group')?.getValueInFirstUnit?.();
+function setClassical({ send, slits, sep = 300, wl = 50 }) {
+  const cl = window.qonticClassical;
+  if (!cl) return;
+  if (!classicalSaved) classicalSaved = { mode: cl.mode, numSlits, open: slitOpen.slice(), det: slitDetector.slice(), sep: groupValue('slit-separation'), wl: groupValue('wavelength') };
+  cl.setMode(send, { save: false });
+  cl.setRunning(false);
+  document.getElementById('slit-separation-group')?.setValueInFirstUnit(sep);
+  document.getElementById('wavelength-group')?.setValueInFirstUnit(wl);
+  numSlits = slits.length;
+  for (let k = 0; k < MAX_SLITS; k++) { slitOpen[k] = slits[k] !== undefined && slits[k] !== 'closed'; slitDetector[k] = false; }
+  slitConfigurationChanged();
+  setupGeo(false);
+  window.qonticPacketEngine?.reset?.(); window.qonticPacketEngine?.redraw?.();
+  cl.reset();
+}
+function restoreClassical() {
+  const q = classicalSaved, cl = window.qonticClassical;
+  classicalSaved = null;
+  if (!q || !cl) return;
+  cl.setRunning(false);
+  if (q.sep !== undefined) document.getElementById('slit-separation-group')?.setValueInFirstUnit(q.sep);
+  if (q.wl !== undefined) document.getElementById('wavelength-group')?.setValueInFirstUnit(q.wl);
+  numSlits = q.numSlits;
+  for (let k = 0; k < MAX_SLITS; k++) { slitOpen[k] = q.open[k]; slitDetector[k] = q.det[k]; }
+  slitConfigurationChanged();
+  cl.setMode(q.mode, { save: false });
+  cl.reset();
+}
+
+// Questions shown while Send is Marbles or Water wave (all levels).
+const classicalQuestions = [
+  {
+    question: 'Marbles, two slits open. What builds up on the screen after many marbles?',
+    caption: 'Marbles; both slits open.',
+    plain: 'Two piles, one behind each slit.',
+    answers: [{ id: 'two', label: 'Two piles, one behind each slit' }, { id: 'stripes', label: 'Several stripes, with gaps between them' }, { id: 'middle', label: 'One pile in the middle' }],
+    answer: 'two',
+    explain: 'Each marble flies in a straight line and goes through one slit or is stopped by the wall. The marbles that get through slit 1 make a pile behind slit 1, and those through slit 2 a pile behind slit 2. With slits close together the two piles can overlap, but they never make stripes with empty gaps.',
+    prepare: () => setClassical({ send: 'marbles', slits: ['open', 'open'] }),
+    draw: c => drawSetup(c, ['open', 'open'], { source: 'marbles' }),
+  },
+  {
+    question: 'Marbles, two slits open, with piles on the screen. You close slit 2. What happens to the pile behind slit 1?',
+    caption: 'Marbles; slit 2 closed.',
+    plain: 'Nothing: it keeps growing just as before.',
+    answers: [{ id: 'same', label: 'Nothing: it keeps growing as before' }, { id: 'more', label: 'It grows faster' }, { id: 'move', label: 'It moves towards the middle' }],
+    answer: 'same',
+    explain: 'A marble going through slit 1 does not know whether slit 2 is open. Closing slit 2 only stops the marbles that would have gone through it. So the two-slit pile is exactly the slit-1 pile plus the slit-2 pile. (Watch it, then tick Colour by slit to see the two piles in two colours.)',
+    prepare: () => setClassical({ send: 'marbles', slits: ['open', 'closed'] }),
+    draw: c => drawSetup(c, ['open', 'closed'], { source: 'marbles' }),
+  },
+  {
+    question: 'A water wave reaches two open slits. Along the screen line, where do the floats bob hardest?',
+    caption: 'Water wave; both slits open.',
+    plain: 'In several bright bands, with almost still bands between them.',
+    answers: [{ id: 'bands', label: 'In several bright bands, with still bands between' }, { id: 'behind', label: 'Only right behind each slit' }, { id: 'even', label: 'Evenly all along the screen' }],
+    answer: 'bands',
+    explain: 'Each slit sends out circular waves. Where a crest from one slit meets a crest from the other, the water goes up twice as high: the floats bob hard. Where a crest meets a trough, they cancel and the floats hardly move. Moving along the screen these places alternate, so the screen shows bright and still bands.',
+    prepare: () => setClassical({ send: 'water', slits: ['open', 'open'] }),
+    draw: c => drawSetup(c, ['open', 'open'], { source: 'water' }),
+  },
+  {
+    question: 'Water wave, one slit open. A float on the screen bobs up and down. You open the second slit too, letting more water through. Can that float stop moving?',
+    caption: 'Water wave; slit 2 about to open.',
+    plain: 'Yes: where a crest from one slit meets a trough from the other, the water stays almost still.',
+    answers: [{ id: 'yes', label: 'Yes, at some places it stops almost completely' }, { id: 'no', label: 'No: more water always means more motion' }],
+    answer: 'yes',
+    explain: 'Waves add with signs: up plus down gives almost nothing. At a dark band the wave from slit 2 arrives half a wavelength behind (or ahead of) the wave from slit 1, and they cancel. Opening a second slit can make the water still where it moved before. Marbles cannot do this: adding marbles never takes marbles away. Watch it starts with one slit: open slit 2 and look at the floats.',
+    prepare: () => setClassical({ send: 'water', slits: ['open', 'closed'] }),
+    draw: c => drawSetup(c, ['open', 'closed'], { source: 'water', packet: true }),
+  },
+  {
+    question: 'Water wave, two slits open, bright and still bands on the screen. You close one slit. What happens to the bands?',
+    caption: 'Water wave; slit 2 closed.',
+    plain: 'They go: one broad bright band is left.',
+    answers: [{ id: 'gone', label: 'They go: one broad bright band is left' }, { id: 'half', label: 'The same bands, half as strong' }, { id: 'shift', label: 'The bands move towards the open slit' }],
+    answer: 'gone',
+    explain: 'The bands come from the waves of the two slits meeting. With one slit there is nothing to meet: the wave just spreads out from that slit, strongest straight ahead and weaker to the sides.',
+    prepare: () => setClassical({ send: 'water', slits: ['open', 'closed'] }),
+    draw: c => drawSetup(c, ['open', 'closed'], { source: 'water' }),
+  },
+  {
+    question: 'Water wave, two slits open. You make the wavelength longer. What happens to the bright bands on the screen?',
+    caption: 'Water wave; longer wavelength.',
+    plain: 'They get farther apart.',
+    answers: [{ id: 'apart', label: 'They get farther apart' }, { id: 'closer', label: 'They get closer together' }, { id: 'same', label: 'Nothing changes' }],
+    answer: 'apart',
+    explain: 'A bright band is where the paths from the two slits differ by a whole number of wavelengths. With longer waves you have to go farther to the side before the difference reaches one wavelength, so the bands spread out. Watch it starts with short waves: drag the Wavelength slider up.',
+    prepare: () => setClassical({ send: 'water', slits: ['open', 'open'], wl: 30 }),
+    draw: c => drawSetup(c, ['open', 'open'], { source: 'water', packet: true }),
+  },
+  {
+    question: 'Water wave, two slits open. You move the slits closer together. What happens to the bright bands?',
+    caption: 'Water wave; slits moved closer.',
+    plain: 'They get farther apart.',
+    answers: [{ id: 'apart', label: 'They get farther apart' }, { id: 'closer', label: 'They get closer together' }, { id: 'same', label: 'Nothing changes' }],
+    answer: 'apart',
+    explain: 'With the slits close together, the paths from the two slits to a point on the screen stay nearly equal over a wide stretch, so you go farther to the side before they differ by a wavelength. Closer slits, wider bands. Watch it starts with the slits far apart: drag Slit separation down.',
+    prepare: () => setClassical({ send: 'water', slits: ['open', 'open'], sep: 500 }),
+    draw: c => drawSetup(c, ['open', 'open'], { source: 'water', packet: true }),
+  },
+  {
+    question: 'Which one gives, at every place on the screen, "two slits = slit 1 alone + slit 2 alone"?',
+    caption: 'Marbles or water?',
+    plain: 'Marbles. Water does not: at some places two slits give less than one.',
+    answers: [{ id: 'marbles', label: 'Marbles' }, { id: 'water', label: 'Water' }, { id: 'both', label: 'Both' }],
+    answer: 'marbles',
+    explain: 'Marbles simply add: every marble on the screen came through one slit. Waves add with signs, so the two-slit pattern has bright bands stronger than the sum and still bands weaker than either slit alone. Keep this in mind for electrons: each one lands as a single dot, like a marble, but together they make bands, like water.',
+    prepare: () => setClassical({ send: 'marbles', slits: ['open', 'open'] }),
+    draw: c => drawSetup(c, ['open', 'open'], { source: 'marbles' }),
+  },
+];
+
 export function mountNSlitQuiz({ panel, tab, simulationTab }) {
   panel?.addEventListener('click', e => { if (e.target.closest('[data-quiz="watch"]')) quizWatching = true; }, true);
   simulationTab?.addEventListener('click', () => {
     const pe = window.qonticPacketEngine;
     if (quizSaved && !quizWatching && pe) restoreSaved(pe);
-    if (!quizWatching) quizSaved = null;
+    if (classicalSaved && !quizWatching) restoreClassical();
+    if (!quizWatching) { quizSaved = null; classicalSaved = null; }
     quizWatching = false;
   });
   const questions = [
@@ -351,14 +475,24 @@ export function mountNSlitQuiz({ panel, tab, simulationTab }) {
     panel, tab, simulationTab, questions, shuffle: true, score: true, shareLink: true,
     linkParams: () => ({ level: document.body.dataset.qonticLevel || 'basic' }),
     title: 'Quiz · predict before you watch',
-    onWatch: q => { if (!isRunning()) $('#startButton').trigger('click'); q?.afterWatch?.(); },
+    onWatch: q => { const cl = window.qonticClassical; if (cl && cl.mode !== 'quantum') cl.setRunning(true); else if (!isRunning()) $('#startButton').trigger('click'); q?.afterWatch?.(); },
   });
+  let kind = 'quantum';
   return {
     quiz,
+    // Marbles / water get their own questions; electrons the level-filtered quantum set.
+    setKind(next) {
+      next = next === 'classical' ? 'classical' : 'quantum';
+      if (next === kind) return;
+      kind = next;
+      questions.splice(0, questions.length, ...(kind === 'classical' ? classicalQuestions : all.filter(q => rank[q.level] <= rank[current || 'basic'])));
+      quiz.reset(false);
+    },
     setLevel(level) {
       if (level === current || !(level in rank)) return;
       const first = current === null;
       current = level;
+      if (kind === 'classical') return;
       questions.splice(0, questions.length, ...all.filter(q => rank[q.level] <= rank[level]));
       // A link to a question (?quiz=N&level=…): N counts the questions of that level.
       const start = first ? parseInt(new URLSearchParams(location.search).get('quiz'), 10) : NaN;

@@ -3,6 +3,11 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.7.0 — 2026-12-02
+- Quiz for marbles and water (Pablo). With Send on Marbles or Water wave the Quiz tab shows eight predict-before-you-watch questions instead of the electron quiz, at every level: two-slit marbles (two piles); closing a slit leaves the other pile unchanged; water bands; opening a second slit can make the water still; one slit gives one broad band; longer wavelength and closer slits spread the bands; which one adds like "slit 1 + slit 2" (marbles). Each question sets Send, the slits and the geometry; Watch it runs the marbles or the water; leaving the quiz puts back the user's Send, slits, separation and wavelength. Switching Send back to Electrons brings back the electron quiz.
+- Quiz pictures: marbles drawn as balls in front of the wall, water as straight wavefronts.
+- Checked: headless Chrome, all eight questions (Send, slits, separation and wavelength as intended), Watch it (classical run starts, electrons stay off), leaving restores; electron quiz back on Electrons; no console errors.
+
 ## 4.6.2 — 2026-12-02
 - Audit of every control at Basic, Standard and Expert with Marbles or Water wave chosen (Pablo: the quiz only makes sense for electrons). Hidden while marbles or water are shown, restored on Electrons:
   - Quiz and Views tabs (electron quiz; the three views).

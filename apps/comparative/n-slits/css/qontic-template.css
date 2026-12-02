@@ -558,4 +558,4 @@ html body.classical-on .analytical-layer.analytical-layer:has(#plot_screen-opaci
 html body.classical-on .analytical-layer.analytical-layer:has(#plot_scales-opacity),
 html body.classical-on .flow-control-row.flow-control-row,html body.classical-on .flow-spacing.flow-spacing,html body.classical-on .te-pk-panel.te-pk-panel,
 html body.classical-on .qontic-media-toolbar button[aria-label="Grid"],html body.classical-on .qontic-media-toolbar button[aria-label="Coordinates and measure"],
-html body.classical-on nav.tabs button[data-view="quiz"],html body.classical-on nav.tabs button[data-page="3"]{display:none!important}
+html body.classical-on nav.tabs button[data-page="3"]{display:none!important}

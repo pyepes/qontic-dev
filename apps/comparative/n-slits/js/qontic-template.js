@@ -1,12 +1,12 @@
 import { mountExpandedResize } from '../../../../shared/qontic-expanded-resize.js?v=1';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { mountPacketEngine } from './packet-engine.js?cache=te462';
-import { mountMWBranching } from './mw-branching.js?cache=te462';
-import { APP_RELEASE } from './release.js?cache=te462';
-import { mountNSlitQuiz } from './quiz.js?cache=te462';
-import { mountClassicalMode } from './classical-mode.js?cache=te462';
+import { mountPacketEngine } from './packet-engine.js?cache=te464';
+import { mountMWBranching } from './mw-branching.js?cache=te464';
+import { APP_RELEASE } from './release.js?cache=te464';
+import { mountNSlitQuiz } from './quiz.js?cache=te464';
+import { mountClassicalMode } from './classical-mode.js?cache=te464';
 import { mountCoordinateTools, mountDistanceScale, mountValueRange } from '../../../../shared/qontic-overlays.js?v=5';
-import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te462';
+import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te464';
 import { enableResizableSidebar } from '../../../../shared/qontic-resize.js?v=1';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import '../../../../shared/qontic-controls.js?v=3.6';
@@ -536,6 +536,9 @@ $(function () {
   window.qonticClassical=mountClassicalMode({engine:window.qonticPacketEngine});
   // Quiz after the engine exists: with ?quiz=1 the first question is prepared at once.
   const quizApi = mountNSlitQuiz({ panel: quizPanel, tab: shell.querySelector('[data-view="quiz"]'), simulationTab: shell.querySelector('[data-view="simulation"]') });
+  // Marbles and water have their own quiz questions.
+  window.addEventListener('qontic:classical-mode', (e) => quizApi?.setKind?.(e.detail?.mode === 'quantum' ? 'quantum' : 'classical'));
+  if (window.qonticClassical && window.qonticClassical.mode !== 'quantum') quizApi?.setKind?.('classical');
   // Level of detail: Basic (first visit) · Standard · Expert. ?level= sets it; the choice is
   // remembered. Changing level only shows or hides controls (hidden expert options of the
   // numerical engine take their defaults; Basic uses the analytical engine).

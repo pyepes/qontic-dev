@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te462';
+} from './classical-engine.js?cache=te464';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 const BINS = 60;
@@ -425,6 +425,7 @@ export function mountClassicalMode({ engine }) {
       if (startBtn) startBtn.textContent = window.isAnimating ? 'Stop' : 'Start';
       try { engine.redraw(); } catch (_) {}
     }
+    window.dispatchEvent(new CustomEvent('qontic:classical-mode', { detail: { mode } }));
     if (save) {
       const u = new URL(location.href);
       if (mode === 'quantum') u.searchParams.delete('send'); else u.searchParams.set('send', mode);
