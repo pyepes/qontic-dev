@@ -3,6 +3,16 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.6.2 — 2026-12-02
+- Audit of every control at Basic, Standard and Expert with Marbles or Water wave chosen (Pablo: the quiz only makes sense for electrons). Hidden while marbles or water are shown, restored on Electrons:
+  - Quiz and Views tabs (electron quiz; the three views).
+  - Engine and Expert tabs of the control panel (analytical/numerical engine, Many-Worlds and flow options).
+  - Advanced: Particle (electron/neutron), Slit extent, Slit balance, Tail length, Packet interval, Source to wall, Screen pixels.
+  - Display: Wave, Probability curve, Screen hits, Sensor band, Slit wall, Screen and Distance-scale opacities; Arrows and Streamlines; the floating phase key.
+  - Toolbar: Grid, Coordinates and measure (in addition to 4.6.1's 3D, Edit geometry, Pilot-Wave field, Arrows, Distance scale). Keys V (view) and W (wave display) do nothing.
+- Kept: Send, Number of slits, open/close slits, Wavelength (water), Slit separation, Screen distance, Screen length, Slit width (shown as the opening in cm), Speed, Start/Stop/Reset, Background, Light theme, Physics tab (classical section first), Screenshot, Record video, Share link (keeps ?send=), Expand.
+- Checked: headless Chrome at each level in water mode, then back to Electrons (tabs, toolbar and controls as before); Expand works; no console errors.
+
 ## 4.6.1 — 2026-12-02
 - Marbles and water in real units (Pablo: nm make no sense for them). The picture stands for a 64 cm ripple tank; slit separation, screen distance, screen length and wavelength show cm instead of nm while Marbles or Water wave is chosen; a 10 cm bar and the main lengths are drawn on the canvas. Source to wall, packet length and source width are hidden (marbles start at the left edge; the water wave arrives straight).
 - Marbles are 1 cm across, drawn to scale, and pass a slit only if they fit (a marble touching an edge is stopped). Fewer in flight, so they can be told apart.

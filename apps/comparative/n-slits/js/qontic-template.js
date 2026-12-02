@@ -1,12 +1,12 @@
 import { mountExpandedResize } from '../../../../shared/qontic-expanded-resize.js?v=1';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { mountPacketEngine } from './packet-engine.js?cache=te461';
-import { mountMWBranching } from './mw-branching.js?cache=te461';
-import { APP_RELEASE } from './release.js?cache=te461';
-import { mountNSlitQuiz } from './quiz.js?cache=te461';
-import { mountClassicalMode } from './classical-mode.js?cache=te461';
+import { mountPacketEngine } from './packet-engine.js?cache=te462';
+import { mountMWBranching } from './mw-branching.js?cache=te462';
+import { APP_RELEASE } from './release.js?cache=te462';
+import { mountNSlitQuiz } from './quiz.js?cache=te462';
+import { mountClassicalMode } from './classical-mode.js?cache=te462';
 import { mountCoordinateTools, mountDistanceScale, mountValueRange } from '../../../../shared/qontic-overlays.js?v=5';
-import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te461';
+import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te462';
 import { enableResizableSidebar } from '../../../../shared/qontic-resize.js?v=1';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import '../../../../shared/qontic-controls.js?v=3.6';
@@ -690,7 +690,7 @@ $(function () {
     screenshot:()=>document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]')?.click(),
     additional:{
       KeyV:()=>{if(!viewLocked&&window.qonticClassical?.mode==='quantum')document.getElementById('toggleView').click();},
-      KeyW:()=>{if(document.body.dataset.qonticLevel==='basic')return;const select=document.getElementById('waveFunctionOption');select.selectedIndex=(select.selectedIndex+1)%select.options.length;$(select).trigger('change');},
+      KeyW:()=>{if(document.body.dataset.qonticLevel==='basic'||window.qonticClassical?.mode!=='quantum')return;const select=document.getElementById('waveFunctionOption');select.selectedIndex=(select.selectedIndex+1)%select.options.length;$(select).trigger('change');},
     },
   });
 });

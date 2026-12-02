@@ -548,3 +548,14 @@ body.classical-on #toggleView,body.classical-on #toggleWhichPath,body.classical-
 body.classical-on .qontic-media-toolbar button[aria-label="3D wave surface"],body.classical-on .qontic-media-toolbar button[aria-label="Edit geometry"],body.classical-on .qontic-media-toolbar button[aria-label="Pilot-Wave field"],body.classical-on .qontic-media-toolbar button[aria-label="Arrows at a point P"],body.classical-on button[aria-label="3D wave surface"],body.classical-on button[aria-label="Edit geometry"],body.classical-on button[aria-label="Pilot-Wave field"],body.classical-on button[aria-label="Arrows at a point P"],body.classical-on .qontic-media-toolbar button[aria-label="Distance scale"]{display:none!important}
 .cl-cm{font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:6px;justify-self:end}
 .cl-cm[hidden]{display:none!important}
+/* 4.6.2: controls that only apply to quantum particles, hidden for marbles and water */
+html body.classical-on .packet-particle.packet-particle,html body.classical-on .packet-expert.packet-expert,html body.classical-on .packet-balance.packet-balance,
+html body.classical-on .packet-inline.packet-inline:has(#packet-tail-length),html body.classical-on .packet-inline.packet-inline:has(#packet-interval),
+html body.classical-on #det-pixels-group#det-pixels-group,html body.classical-on #source-position-group#source-position-group,
+html body.classical-on .analytical-layer.analytical-layer:has(#plot_wave-opacity),html body.classical-on .analytical-layer.analytical-layer:has(#hit_prob-opacity),
+html body.classical-on .analytical-layer.analytical-layer:has(#plot_hits-opacity),html body.classical-on .analytical-layer.analytical-layer:has(#plot_sensor-opacity),
+html body.classical-on .analytical-layer.analytical-layer:has(#plot_screen-opacity),html body.classical-on .analytical-layer.analytical-layer:has(#plot_detector-opacity),
+html body.classical-on .analytical-layer.analytical-layer:has(#plot_scales-opacity),
+html body.classical-on .flow-control-row.flow-control-row,html body.classical-on .flow-spacing.flow-spacing,html body.classical-on .te-pk-panel.te-pk-panel,
+html body.classical-on .qontic-media-toolbar button[aria-label="Grid"],html body.classical-on .qontic-media-toolbar button[aria-label="Coordinates and measure"],
+html body.classical-on nav.tabs button[data-view="quiz"],html body.classical-on nav.tabs button[data-page="3"]{display:none!important}

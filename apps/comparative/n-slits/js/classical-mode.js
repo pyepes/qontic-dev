@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te461';
+} from './classical-engine.js?cache=te462';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 const BINS = 60;
@@ -408,6 +408,12 @@ export function mountClassicalMode({ engine }) {
     // Its [hidden] attribute is overridden by display:grid in the shared controls CSS, so set display here.
     const seg = document.querySelector('qontic-controls')?.shadowRoot?.querySelector('.qontic-interp-seg');
     if (seg) seg.style.display = on ? 'none' : '';
+    // Engine and Expert tabs (analytical / numerical engine, Many-Worlds and flow options) are quantum only.
+    const sr = document.querySelector('qontic-controls')?.shadowRoot;
+    sr?.querySelectorAll('button[data-tab="engine"], button[data-tab="expert"]').forEach((b) => {
+      b.style.display = on ? 'none' : '';
+      if (on && b.classList.contains('active')) sr.querySelector('button[data-tab="core"]')?.click();
+    });
     running = false; resetRun();
     if (on) {
       layoutKey = ''; readLayout();
