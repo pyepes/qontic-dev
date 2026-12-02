@@ -26,3 +26,9 @@ A notebook whose `app.json` has `"companionOf": "<app id>"` is shown under that 
 ## Drafts
 A resource with `"status": "draft"` is listed in place, marked Draft. Drafts exist only on the
 dev site; production receives published resources only.
+
+## How an arrangement is shown
+- Cards (default): one card per section with the titles only; the description is the tooltip of each title.
+- List: one line per resource with kind, views and level. The visitor's choice of Cards or List is remembered.
+- View is always one table: topics as groups, one column per view, plus the level.
+Full descriptions are on the Apps and Notebooks tabs.
