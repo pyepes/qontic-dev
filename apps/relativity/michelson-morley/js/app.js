@@ -3,7 +3,7 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=0.2.4';
+import { APP_RELEASE } from './release.js?v=0.2.5';
 import { makeRun, pulseAt, delay, gammaOf, markerInApparatusFrame } from './optics.js?v=0.2.2';
 
 mountQonticShell({
@@ -439,7 +439,7 @@ function updateResults() {
   const G = g();
   setResult('len', {
     classical: 'unchanged',
-    moving: `${fmt(1 / G)} of its rest length`,
+    moving: `${fmt(1 / G)} of rest length`,
     rest: 'rest length (at rest)',
     both: `${fmt(1 / G)} of rest / rest length`,
   }[state.view]);
@@ -478,13 +478,13 @@ function finish() {
       const why = {
         c2: '',
         c2g: `${fmt(2 * G)} L/c is the time in the frame where the apparatus moves; the clock riding with it runs slow by 1/γ, so it reads ${fmt(2 * G)} × ${fmt(1 / G)} = 2.00. `,
-        c2g2: `${fmt(2 * G * G)} L/c is the 1887 expectation for arm 1, with no shortening and no slow clock. `,
+        c2g2: `${fmt(2 * G * G)} L/c is the 1887 expectation for an arm that lies along the motion, with no shortening and no slow clock. `,
       }[choice.key];
       chose = `You chose: ${fmt(choice.value)} L/c. ${why}`;
     }
     const angle = state.thetaDeg % 90 ? ' With the apparatus moving the arms look tilted, because only lengths along the motion shorten.' : '';
     if (state.view === 'moving') {
-      text = `Together. Time in this frame ${fmt(2 * G)}; apparatus clock ${fmt(T1)} L/c. The arm along the motion is ${fmt(1 / G)} of its rest length, which exactly makes up for its slower round trip.${angle} If this is the true rest frame, Lorentz reads ${fmt(2 * G)} as the true time and the apparatus clock as slow. Einstein reads ${fmt(2 * G)} as the time in one frame among many.`;
+      text = `Together. Time in this frame ${fmt(2 * G)}; apparatus clock ${fmt(T1)} L/c. ${state.thetaDeg % 90 ? `Lengths along the motion are ${fmt(1 / G)} of their rest value, which exactly makes up for the slower round trips.` : `The arm along the motion is ${fmt(1 / G)} of its rest length, which exactly makes up for its slower round trip.`}${angle} If this is the true rest frame, Lorentz reads ${fmt(2 * G)} as the true time and the apparatus clock as slow. Einstein reads ${fmt(2 * G)} as the time in one frame among many.`;
     } else if (state.view === 'rest') {
       text = `Together at ${fmt(T1)} L/c on the apparatus clock. Einstein: the apparatus is at rest, both arms are L, and light goes at c out and back. Lorentz: the same numbers, read off shortened rulers and a slow clock whose motion through the true rest frame cannot be detected.`;
     } else {

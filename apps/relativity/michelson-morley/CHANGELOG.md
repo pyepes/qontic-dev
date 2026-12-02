@@ -1,5 +1,12 @@
 # Michelson–Morley: Two Accounts — changelog
 
+## 0.2.5 (2026-12-02)
+Three wording errors found in the physics review of 0.2.4, all at rotation angles other than 0° and 90°. No change to the model or the numbers.
+- Verdict, Apparatus moving: "The arm along the motion is … of its rest length" was said at every angle; when the apparatus is turned no arm lies along the motion. It now says "Lengths along the motion are … of their rest value" at those angles.
+- Results row "Arm along the motion" renamed "Lengths along the motion" for the same reason.
+- Clock question, feedback for the 2γ² choice: "the 1887 expectation for arm 1" is true only at 0°; now "for an arm that lies along the motion".
+- Reference 2 (FitzGerald 1889): issue number and DOI added (checked against Crossref).
+
 ## 0.2.4 (2026-12-02)
 Brought up to the App Standard after the audit of 2 December. No change to the model, the numbers or the text.
 - "Restore default settings" button (shared) at the foot of the control panel: back to the 1887 view, 0.6 c, 0°, prediction on.
