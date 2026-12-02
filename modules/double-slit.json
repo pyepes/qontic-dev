@@ -27,8 +27,8 @@
   "recommendedResources": [
     "n-slits",
     "double-slit-notebook",
-    "double-slit-analytical-simulation",
-    "weak-velocity-double-slit"
+    "weak-velocity-double-slit",
+    "double-slit-analytical-simulation"
   ],
   "resourceNotes": {
     "n-slits": "Start here: the main double-slit app. Begin at the Basic level with two slits.",

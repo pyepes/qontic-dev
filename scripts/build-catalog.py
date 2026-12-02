@@ -168,6 +168,9 @@ def validate_references(resources, modules, collections, errors):
         for module_id in resource_module_ids(item):
             if module_id and module_id not in module_ids:
                 errors.append(f"Resource '{item['id']}' references unknown module '{module_id}'")
+        # companionOf: a guided notebook listed under its app as one entry on the home page.
+        if item.get("companionOf") and item["companionOf"] not in resource_ids:
+            errors.append(f"Resource '{item['id']}' is companionOf unknown resource '{item['companionOf']}'")
     for module in modules:
         attached = {resource["id"] for resource in resources if module["id"] in resource_module_ids(resource)}
         for resource_id in [*module.get("recommendedResources", []), *module.get("resourceNotes", {})]:

@@ -4,8 +4,14 @@
   "type": "notebook",
   "category": "pilot-wave",
   "module": "free-particle",
-  "topics": ["free-particle", "wave-packets", "pilot-wave"],
-  "interpretations": ["pilot-wave"],
+  "topics": [
+    "free-particle",
+    "wave-packets",
+    "pilot-wave"
+  ],
+  "interpretations": [
+    "pilot-wave"
+  ],
   "level": "introductory",
   "description": "A free wave packet in two dimensions, with the trajectories of pilot-wave theory.",
   "tags": [
@@ -17,5 +23,6 @@
     "Free particle"
   ],
   "entry": "index.html",
-  "status": "published"
+  "status": "published",
+  "companionOf": "free-particle-gaussian-comparative-simulation"
 }

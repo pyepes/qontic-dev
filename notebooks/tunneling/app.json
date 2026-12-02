@@ -22,5 +22,6 @@
     "Tunneling"
   ],
   "entry": "index.html",
-  "status": "published"
+  "status": "published",
+  "companionOf": "tunneling-pilot-wave-webgl2-simulation"
 }
