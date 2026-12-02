@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {
   makeRng, drawMarble, flyMarble, marbleShadow, binHits,
-  huygensPoints, fieldAt, waveGrid, screenIntensity, waterLambdaPx, MARBLE_SPREAD,
+  huygensPoints, fieldAt, waveGrid, screenIntensity, waterLambdaPx, MARBLE_SPREAD, TANK_CM, cmPerPx,
 } from '../js/classical-engine.js';
 
 let checks = 0;
@@ -107,6 +107,26 @@ const bisect = (g, lo, hi) => { for (let i = 0; i < 80; i++) { const m = (lo + h
   const frac = through / marbles.length, expect = 60 / 600;
   ok(near(frac, expect, 0.01), `marbles: fraction through = open fraction of the wall (${frac.toFixed(3)} vs ${expect})`);
   ok(Math.abs(MARBLE_SPREAD - Math.PI / 18) < 1e-12, 'marbles: angular spread is +-10 degrees');
+}
+
+// 5b. Marbles with a size: only those that fit pass, and they land inside the shrunk shadow.
+{
+  const L = { width: 800, height: 600, sourceX: 0, wallX: 300, screenX: 700, openings: [[200, 230], [370, 400]] };
+  const r = 8, rng = makeRng(11);
+  let through = 0, inside = true, fits = true;
+  for (let n = 0; n < 40000; n++) {
+    const m = drawMarble(rng, L), f = flyMarble(m, L, r);
+    if (f.slit < 0) continue;
+    through++;
+    const [a, b] = L.openings[f.slit];
+    if (f.yWall < a + r - 1e-9 || f.yWall > b - r + 1e-9) fits = false;
+    const [lo, hi] = marbleShadow(L, f.slit, MARBLE_SPREAD, r);
+    if (f.yScreen < lo - 1e-9 || f.yScreen > hi + 1e-9) inside = false;
+  }
+  const frac = through / 40000, expect = 2 * (30 - 2 * r) / 600;
+  ok(fits && inside, `marbles of radius ${r}px: every one that passes clears both edges and lands in its shadow`);
+  ok(near(frac, expect, 0.006), `marbles of radius ${r}px: fraction through = (opening - diameter)/wall (${frac.toFixed(4)} vs ${expect.toFixed(4)})`);
+  ok(TANK_CM === 64 && near(cmPerPx(1040) * 1040, 64, 1e-12), 'canvas width stands for a 64 cm tank');
 }
 
 // 6. Wavelength matching: water fringes at the same canvas spacing as the quantum engine.

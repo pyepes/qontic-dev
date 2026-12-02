@@ -37,14 +37,16 @@ export function drawMarble(rng, L, spread = MARBLE_SPREAD) {
   return { y0: rng() * L.height, angle: (2 * rng() - 1) * spread };
 }
 
-// Where a marble goes for a given layout.
-export function flyMarble(m, L) {
+// Where a marble goes for a given layout. A marble of radius r gets through only if it
+// fits: its centre must pass at least r from both edges of the opening. A marble that
+// touches an edge is stopped there (bouncing off the edge is not modelled).
+export function flyMarble(m, L, r = 0) {
   const t = Math.tan(m.angle);
   const yWall = m.y0 + (L.wallX - L.sourceX) * t;
   let slit = -1;
   for (let i = 0; i < L.openings.length; i++) {
     const [a, b] = L.openings[i];
-    if (yWall >= Math.min(a, b) && yWall <= Math.max(a, b)) { slit = i; break; }
+    if (yWall >= Math.min(a, b) + r && yWall <= Math.max(a, b) - r) { slit = i; break; }
   }
   if (slit < 0) return { yWall, slit: -1, yScreen: null };
   const yScreen = yWall + (L.screenX - L.wallX) * t;
@@ -52,11 +54,17 @@ export function flyMarble(m, L) {
 }
 
 // Geometric shadow on the screen of opening i: every marble through it lands inside.
-export function marbleShadow(L, i, spread = MARBLE_SPREAD) {
+export function marbleShadow(L, i, spread = MARBLE_SPREAD, r = 0) {
   const [a, b] = L.openings[i];
   const reach = (L.screenX - L.wallX) * Math.tan(spread);
-  return [Math.min(a, b) - reach, Math.max(a, b) + reach];
+  return [Math.min(a, b) + r - reach, Math.max(a, b) - r + reach];
 }
+
+// Real-world scale for the classical pictures: the canvas width stands for a 64 cm tank
+// (a typical school ripple tank). Marbles are 1 cm across.
+export const TANK_CM = 64;
+export const MARBLE_CM = 1;
+export const cmPerPx = (canvasWidth) => TANK_CM / canvasWidth;
 
 // Counts per screen bin from a list of screen positions.
 export function binHits(ys, height, bins) {

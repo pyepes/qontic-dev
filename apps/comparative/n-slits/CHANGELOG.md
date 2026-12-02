@@ -3,6 +3,13 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.6.1 — 2026-12-02
+- Marbles and water in real units (Pablo: nm make no sense for them). The picture stands for a 64 cm ripple tank; slit separation, screen distance, screen length and wavelength show cm instead of nm while Marbles or Water wave is chosen; a 10 cm bar and the main lengths are drawn on the canvas. Source to wall, packet length and source width are hidden (marbles start at the left edge; the water wave arrives straight).
+- Marbles are 1 cm across, drawn to scale, and pass a slit only if they fit (a marble touching an edge is stopped). Fewer in flight, so they can be told apart.
+- 3D, Edit geometry, Pilot-Wave field and Arrows buttons hidden while Marbles or Water wave is shown. Clicking 3D there switched the hidden electron picture to 3D, which then appeared on returning to Electrons (the likely cause of the 3D view Pablo saw; not reproduced by selecting Electrons alone).
+- Physics text corrected: the water and electron bands coincide in the centre (first band within ~1%, second ~4% at the default settings) but part farther out; the water picture uses exact path lengths (bands spread with angle on a flat screen, near field), the electron engine the small-angle approximation. 4.6.0 said they sit at the same places.
+- tests/classical.mjs: 20 checks (added: marbles of finite size clear both edges and land in the shrunk shadow; fraction through = (opening − diameter)/wall; tank scale).
+
 ## 4.6.0 — 2026-12-02
 - New **Send** selector above the picture: Electrons (unchanged), **Marbles** or **Water wave** through the same slits, as a classical baseline before the quantum experiment (PHYS 100, first class). Built into N-Slits rather than as a new app, per the App Standard (overlap rule, freeze).
 - Marbles: straight lines from the left edge, random height, ±10° spread; each open slit casts its own pile and the pile on the screen is the exact sum of the single-slit piles. Colour by slit (option).

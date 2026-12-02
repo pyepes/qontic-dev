@@ -9,8 +9,8 @@
 // on marbles and water too.
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
-  waterLambdaPx,
-} from './classical-engine.js?cache=te460';
+  waterLambdaPx, MARBLE_CM, cmPerPx,
+} from './classical-engine.js?cache=te461';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 const BINS = 60;
@@ -81,6 +81,10 @@ export function mountClassicalMode({ engine }) {
     L = { width: g.width, height: g.height, sourceX: 0, wallX: g.wallX, screenX: g.detectorX, openings: openings.map(({ o }) => o) };
     slitIds = openings.map(({ id }) => id);
     L.lambda = waterLambdaPx(lamNm, g.toCanvasX, g.toCanvasY);
+    L.sx = g.toCanvasX; L.sy = g.toCanvasY;
+    L.cm = cmPerPx(g.width);                 // cm per canvas pixel
+    L.r = MARBLE_CM / 2 / L.cm;              // marble radius in pixels
+    updateUnits(true);
     if (cv.width !== g.width || cv.height !== g.height) { cv.width = g.width; cv.height = g.height; }
     return true;
   }
@@ -175,7 +179,7 @@ export function mountClassicalMode({ engine }) {
     for (const m of flying) {
       ctx.globalAlpha = m.fade ?? 1;
       ctx.fillStyle = bySlit.checked && m.slit >= 0 ? SLIT_COLORS[slitIds[m.slit] % 8] : '#c9d3da';
-      ctx.beginPath(); ctx.arc(m.x, m.y, 3.2, 0, 2 * Math.PI); ctx.fill();
+      ctx.beginPath(); ctx.arc(m.x, m.y, Math.max(1.5, L.r), 0, 2 * Math.PI); ctx.fill();
     }
     ctx.globalAlpha = 1;
     label('marbles', 10, 10);
@@ -261,13 +265,67 @@ export function mountClassicalMode({ engine }) {
     ctx.fillRect(0, 0, cv.width, cv.height);
     if (mode === 'marbles') drawMarbles(); else drawWater();
     drawWall();
+    drawScale();
     updateCaption();
+  }
+
+  // Real-world scale: a 10 cm bar and the main lengths in cm, bottom left.
+  function drawScale() {
+    const bar = 10 / L.cm, x = 14, y = L.height - 16;
+    ctx.save();
+    ctx.strokeStyle = '#eef6fb'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x, y); ctx.lineTo(x + bar, y); ctx.lineTo(x + bar, y - 5); ctx.stroke();
+    ctx.restore();
+    const f = (v) => (v < 10 ? v.toFixed(1) : v.toFixed(0)) + ' cm';
+    const w = L.openings.length ? (L.openings[0][1] - L.openings[0][0]) * L.cm : 0;
+    const parts = mode === 'water' ? ['wavelength ' + f(L.lambda * L.cm)] : ['marbles ' + f(MARBLE_CM)];
+    if (L.openings.length) parts.push('slits ' + f(w) + ' wide');
+    if (L.openings.length > 1) parts.push(f(sepCm()) + ' apart');
+    parts.push('screen ' + f((L.screenX - L.wallX) * L.cm) + ' away');
+    label('10 cm', x + bar + 8, y - 12);
+    label(parts.join(' · '), x, y - 40);
+  }
+  const sepCm = () => +valueNm('slit-separation') * L.sy * L.cm;
+  const valueNm = (id) => { const g = document.getElementById(id + '-group'); const v = g?.getValueInFirstUnit?.(); return isFinite(+v) ? +v : +document.getElementById(id)?.value; };
+
+  // Units: the quantum sliders are in nm. With marbles or water their numbers are shown
+  // in cm of the 64 cm tank instead (the slider itself is unchanged).
+  const CM_ROWS = {
+    'slit-separation': () => sepCm(),
+    'detector-distance': () => +valueNm('detector-distance') * L.sx * L.cm,
+    'screen-height': () => +valueNm('screen-height') * L.sy * L.cm,
+    'wavelength': () => L.lambda * L.cm,
+  };
+  const HIDE_ROWS = ['source-position-group'];
+  function updateUnits(on) {
+    for (const [id, cm] of Object.entries(CM_ROWS)) {
+      const group = document.getElementById(id + '-group'); if (!group) continue;
+      const hideEls = [document.getElementById(id + '-input'), document.getElementById(id + '-units'), ...group.querySelectorAll('.analytical-unit')];
+      let span = group.querySelector('.cl-cm');
+      if (!span) { span = document.createElement('span'); span.className = 'cl-cm'; group.append(span); }
+      hideEls.forEach((el) => { if (el) el.style.display = on ? 'none' : ''; });
+      span.hidden = !on;
+      if (on && L) { const v = cm(); span.textContent = (v < 10 ? v.toFixed(1) : v.toFixed(0)) + ' cm'; }
+    }
+    // Slit width (Standard): show the drawn opening in cm.
+    const sw = document.getElementById('packet-slit-width')?.parentElement;
+    if (sw) {
+      const num = sw.querySelector('input[type=number]'), out = sw.querySelector('output');
+      let span = sw.querySelector('.cl-cm');
+      if (!span) { span = document.createElement('span'); span.className = 'cl-cm'; sw.append(span); }
+      [num, out].forEach((el) => { if (el) el.style.display = on ? 'none' : ''; });
+      span.hidden = !on;
+      if (on && L?.openings.length) { const v = (L.openings[0][1] - L.openings[0][0]) * L.cm; span.textContent = v.toFixed(1) + ' cm (opening)'; }
+    }
+    // Rows with no meaning for marbles or water (the source is the left edge).
+    for (const id of HIDE_ROWS) { const el = document.getElementById(id); if (el) el.style.display = on ? 'none' : ''; }
+    for (const id of ['packet-length', 'packet-source-width']) { const row = document.getElementById(id)?.parentElement; if (row) row.style.display = on ? 'none' : ''; }
   }
 
   function updateCaption() {
     if (mode === 'marbles') {
       const n = hits.length;
-      caption.textContent = `Marbles fly in straight lines. Each open slit lets through its own pile; with two slits open the screen shows the two piles added together. ${n ? n + ' marble' + (n === 1 ? '' : 's') + ' on the screen.' : 'Press Start.'}`;
+      caption.textContent = `Marbles (1 cm) fly in straight lines; those that fit through a slit go on to the screen. Each open slit makes its own pile; with two slits open the screen shows the two piles added together. ${n ? n + ' marble' + (n === 1 ? '' : 's') + ' on the screen.' : 'Press Start.'}`;
     } else {
       caption.textContent = 'A water wave goes through each slit and spreads out in circles. Where crest meets crest the floats bob hard (bright bands on the right); where crest meets trough they stay still (dark bands). Change the wavelength or the slit separation and watch the bands move.';
     }
@@ -278,11 +336,11 @@ export function mountClassicalMode({ engine }) {
     t += dt;
     if (mode !== 'marbles') return;
     const v = marbleSpeed();
-    spawnDebt += dt * 450 * speed();
-    while (spawnDebt >= 1 && flying.length < 2500) {
+    spawnDebt += dt * 160 * speed();
+    while (spawnDebt >= 1 && flying.length < 900) {
       spawnDebt -= 1;
       const m = drawMarble(rng, L);
-      const f = flyMarble(m, L);
+      const f = flyMarble(m, L, L.r);
       flying.push({ x: L.sourceX, y: m.y0, vx: v * Math.cos(m.angle), vy: v * Math.sin(m.angle), slit: f.slit, yScreen: f.yScreen });
     }
     if (spawnDebt > 1) spawnDebt = 1;
@@ -290,7 +348,7 @@ export function mountClassicalMode({ engine }) {
     for (const m of flying) {
       if (m.fade !== undefined) { m.fade -= dt * 3; if (m.fade > 0) keep.push(m); continue; }
       m.x += m.vx * dt; m.y += m.vy * dt;
-      if (m.slit < 0 && m.x >= L.wallX - 3) { m.x = L.wallX - 3; m.fade = 1; keep.push(m); continue; }
+      if (m.slit < 0 && m.x >= L.wallX - 3 - L.r) { m.x = L.wallX - 3 - L.r; m.fade = 1; keep.push(m); continue; }
       if (m.slit >= 0 && m.x >= L.screenX) {
         if (m.yScreen >= 0 && m.yScreen < L.height) hits.push({ y: m.yScreen, slit: m.slit, jx: Math.random() * 8 });
         continue;
@@ -357,6 +415,7 @@ export function mountClassicalMode({ engine }) {
       if (!raf) raf = requestAnimationFrame(loop);
     } else {
       if (raf) cancelAnimationFrame(raf); raf = null;
+      updateUnits(false);
       if (startBtn) startBtn.textContent = window.isAnimating ? 'Stop' : 'Start';
       try { engine.redraw(); } catch (_) {}
     }
