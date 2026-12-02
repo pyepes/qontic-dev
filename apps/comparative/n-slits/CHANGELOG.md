@@ -3,6 +3,10 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.7.1 — 2026-12-02
+- Marbles bounce (Pablo: being absorbed by the wall did not look real). Each marble is a hard 1 cm ball that bounces elastically off the wall face (x velocity reversed) and off the slit edges (velocity reflected about the line from the edge to the ball's centre). Marbles that hit the wall come back out of the picture; marbles that clip an edge are deflected, some through the slit, some back. No marble–marble collisions, no friction, spin or gravity. The whole path is computed at launch (js/classical-engine.js marblePath) and animated at constant speed.
+- tests/classical.mjs: 26 checks (added: head-on face bounce, angle in = angle out at the face, every edge bounce touches the edge at distance r and obeys v′ = v − 2(v·n)n, no path crosses the wall outside a slit, all that pass clear both edges by r, two-slit pile still = slit 1 + slit 2 bin by bin).
+
 ## 4.7.0 — 2026-12-02
 - Quiz for marbles and water (Pablo). With Send on Marbles or Water wave the Quiz tab shows eight predict-before-you-watch questions instead of the electron quiz, at every level: two-slit marbles (two piles); closing a slit leaves the other pile unchanged; water bands; opening a second slit can make the water still; one slit gives one broad band; longer wavelength and closer slits spread the bands; which one adds like "slit 1 + slit 2" (marbles). Each question sets Send, the slits and the geometry; Watch it runs the marbles or the water; leaving the quiz puts back the user's Send, slits, separation and wavelength. Switching Send back to Electrons brings back the electron quiz.
 - Quiz pictures: marbles drawn as balls in front of the wall, water as straight wavefronts.

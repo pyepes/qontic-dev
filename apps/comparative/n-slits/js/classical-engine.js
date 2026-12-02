@@ -53,6 +53,76 @@ export function flyMarble(m, L, r = 0) {
   return { yWall, slit, yScreen };
 }
 
+// Bouncing marbles. A marble is a hard ball of radius r moving in a straight line at
+// constant speed. The wall is a thin plane at x = wallX with openings; its face and the
+// slit edges (the corners of the openings) are rigid. Collisions are elastic and
+// frictionless, so the speed is unchanged:
+//   face:   the x velocity reverses;
+//   corner: the velocity is reflected about the line from the corner to the ball's
+//           centre at contact, v' = v - 2 (v.n) n.
+// Marbles do not collide with each other. After passing the wall plane a marble flies
+// straight to the screen. Returns the path as a polyline of points (source to the end)
+// and where it ended: 'screen' (with yScreen and the slit it went through), or 'out'
+// (bounced back out of the picture, or left it at the top or bottom).
+export function marblePath(m, L, r = 0) {
+  let x = L.sourceX, y = m.y0, vx = Math.cos(m.angle), vy = Math.sin(m.angle);
+  const pts = [{ x, y }];
+  const corners = [];
+  L.openings.forEach(([a, b], i) => { corners.push({ x: L.wallX, y: Math.min(a, b), slit: i }, { x: L.wallX, y: Math.max(a, b), slit: i }); });
+  const inOpening = (yy) => L.openings.findIndex(([a, b]) => yy > Math.min(a, b) && yy < Math.max(a, b));
+  for (let bounce = 0; bounce < 8; bounce++) {
+    // time to leave the picture through the top or bottom edge
+    const tEdge = vy < 0 ? (y > 0 ? -y / vy : 0) : vy > 0 ? (y < L.height ? (L.height - y) / vy : 0) : Infinity;
+    if (vx <= 0) {
+      // moving left: leaves the picture on the left (or through the top or bottom)
+      const t = vx < 0 ? (x - L.sourceX) / -vx : Infinity;
+      const tt = Math.min(t, tEdge, 4 * L.width);
+      pts.push({ x: x + vx * tt, y: y + vy * tt });
+      return { pts, end: 'out', slit: -1, yScreen: null, bounces: bounce };
+    }
+    // candidate events, earliest first
+    let best = { t: Infinity, kind: null };
+    // face: centre reaches wallX - r with y outside every opening
+    if (x < L.wallX - r) {
+      const t = (L.wallX - r - x) / vx, yy = y + vy * t;
+      if (inOpening(yy) < 0) best = { t, kind: 'face' };
+    }
+    // corners: |p + v t - c| = r, approaching
+    if (r > 0 && x < L.wallX) {
+      for (const c of corners) {
+        const dx = x - c.x, dy = y - c.y;
+        const bq = dx * vx + dy * vy, cq = dx * dx + dy * dy - r * r;
+        if (bq >= 0 || cq < 0) continue;
+        const disc = bq * bq - cq;
+        if (disc < 0) continue;
+        const t = -bq - Math.sqrt(disc);
+        if (t > 1e-9 && t < best.t) best = { t, kind: 'corner', c };
+      }
+    }
+    // leaves the picture through the top or bottom before reaching the wall
+    if (x < L.wallX && tEdge < Math.min(best.t, (L.wallX - x) / vx)) {
+      pts.push({ x: x + vx * tEdge, y: y + vy * tEdge });
+      return { pts, end: 'out', slit: -1, yScreen: null, bounces: bounce };
+    }
+    if (best.kind === null) {
+      // clear path: through an opening (or already past the wall) to the screen
+      const tw = Math.max(0, (L.wallX - x) / vx), yw = y + vy * tw;
+      const slit = x >= L.wallX ? -2 : inOpening(yw);
+      const ts = (L.screenX - x) / vx, ys = y + vy * ts;
+      pts.push({ x: L.screenX, y: ys });
+      return { pts, end: 'screen', slit, yScreen: ys, yWall: yw, bounces: bounce };
+    }
+    x += vx * best.t; y += vy * best.t;
+    pts.push({ x, y });
+    if (best.kind === 'face') vx = -vx;
+    else {
+      const nx = (x - best.c.x) / r, ny = (y - best.c.y) / r, dot = vx * nx + vy * ny;
+      vx -= 2 * dot * nx; vy -= 2 * dot * ny;
+    }
+  }
+  return { pts, end: 'out', slit: -1, yScreen: null, bounces: 8 };
+}
+
 // Geometric shadow on the screen of opening i: every marble through it lands inside.
 export function marbleShadow(L, i, spread = MARBLE_SPREAD, r = 0) {
   const [a, b] = L.openings[i];
