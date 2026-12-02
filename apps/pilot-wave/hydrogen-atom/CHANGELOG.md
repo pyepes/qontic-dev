@@ -1,5 +1,8 @@
 # Hydrogen Atom — changelog
 
+## 1.3.7 · 2026-12-02
+- Quiz, question 2 (2p₊₁): the choices no longer ask for the direction of rotation. Pablo knew the electrons circle z but not which way; |ψ|² is the same for m = +1 and −1, so the old question tested the sign convention. Choices now: still, circle the z axis, back and forth along z, in and out. The direction (anticlockwise seen from +z for m = +1) is in the explanation.
+
 ## 1.3.6 · 2026-11-30
 Compact control panel, so that it needs no scrollbar (asked for by Pablo).
 - The level explanation above the Level switch is now a tooltip on each level button (shared controls: new `level-titles` attribute).

@@ -297,8 +297,6 @@ const superposition = key => () => {
 const A = {
   still: { id: 'still', label: 'They stay still' },
   circleZ: { id: 'circleZ', label: 'They circle the z axis' },
-  anti: { id: 'anti', label: 'They circle the z axis anticlockwise (seen from +z)' },
-  clock: { id: 'clock', label: 'They circle the z axis clockwise (seen from +z)' },
   upDown: { id: 'upDown', label: 'They move back and forth, mostly along z, without circling' },
   radial: { id: 'radial', label: 'Each moves in and out along its own radius' },
 };
@@ -319,10 +317,10 @@ mountQonticQuiz({
       plain: 'Nothing moves them: ψ is real here, apart from an overall phase that is the same everywhere, and the guidance law needs a phase that changes from place to place.',
       explain: 'v = Im(∇ψ/ψ) = 0 for a real ψ, so each electron stays where it started. With the spin term of Physics § 4 they would move; the statistics are the same either way.' },
     { question: `${PW} The 2p₊₁ state (m = +1). How do the electrons move?`,
-      answer: 'anti', caption: '2p₊₁: |ψ|² in the xy plane; the z axis points out of the page.',
-      answers: [A.still, A.anti, A.clock, A.upDown],
+      answer: 'circleZ', caption: '2p₊₁: |ψ|² in the xy plane; the z axis points out of the page.',
+      answers: [A.still, A.circleZ, A.upDown, A.radial],
       prepare: prepare(orbital('2p₊₁')), draw: c => drawDensity(c, 'xy'),
-      plain: 'The phase of ψ winds once around the z axis, and the electrons go round the way it winds: anticlockwise seen from +z.',
+      plain: 'The phase of ψ winds once around the z axis, and the electrons go round the way it winds. For m = +1 that is anticlockwise seen from +z; the picture of |ψ|² alone does not show the direction.',
       explain: 'ψ ∝ exp(iφ), so v points along increasing φ with vᵩ = 1/(r sinθ) in atomic units: each electron circles z at fixed height and radius, faster near the axis. In 2p₋₁ they go the other way.' },
     { question: `${PW} The orbital 2p_x, the dumbbell along x from chemistry. How do the electrons move?`,
       answer: 'still', caption: '2p_x: |ψ|² in the xy plane.',
