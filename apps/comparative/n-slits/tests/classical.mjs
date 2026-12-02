@@ -1,7 +1,7 @@
 // Checks for the classical baseline (marbles and water). Run: node tests/classical.mjs
 import assert from 'node:assert/strict';
 import {
-  makeRng, drawMarble, flyMarble, marblePath, marbleShadow, binHits,
+  makeRng, drawMarble, flyMarble, marbleShadow, binHits,
   huygensPoints, fieldAt, waveGrid, screenIntensity, waterLambdaPx, MARBLE_SPREAD, TANK_CM, cmPerPx,
 } from '../js/classical-engine.js';
 
@@ -127,58 +127,6 @@ const bisect = (g, lo, hi) => { for (let i = 0; i < 80; i++) { const m = (lo + h
   ok(fits && inside, `marbles of radius ${r}px: every one that passes clears both edges and lands in its shadow`);
   ok(near(frac, expect, 0.006), `marbles of radius ${r}px: fraction through = (opening - diameter)/wall (${frac.toFixed(4)} vs ${expect.toFixed(4)})`);
   ok(TANK_CM === 64 && near(cmPerPx(1040) * 1040, 64, 1e-12), 'canvas width stands for a 64 cm tank');
-}
-
-// 5c. Bouncing marbles: elastic bounces off the wall face and the slit edges.
-{
-  const L = { width: 800, height: 600, sourceX: 0, wallX: 300, screenX: 700, openings: [[200, 240], [360, 400]] };
-  const r = 8;
-  // Face: straight at the wall below the slits, comes straight back.
-  const f = marblePath({ y0: 500, angle: 0 }, L, r);
-  ok(f.end === 'out' && f.bounces === 1 && near(f.pts[1].x, L.wallX - r, 1e-9) && near(f.pts[2].y, 500, 1e-9), 'bouncing marble: head-on at the wall face comes straight back');
-  const g = marblePath({ y0: 520, angle: 0.2 }, L, r);
-  const v1 = [g.pts[1].x - g.pts[0].x, g.pts[1].y - g.pts[0].y], v2 = [g.pts[2].x - g.pts[1].x, g.pts[2].y - g.pts[1].y];
-  const n1 = Math.hypot(...v1), n2 = Math.hypot(...v2);
-  ok(near(v2[0] / n2, -v1[0] / n1, 1e-9) && near(v2[1] / n2, v1[1] / n1, 1e-9), 'bouncing marble: at the face the x velocity reverses, the y velocity is kept (angle in = angle out)');
-  // Many marbles: speed unchanged at every bounce, never through the wall, and every
-  // marble that reaches the screen crossed the wall plane at least r from both edges.
-  const rng = makeRng(5);
-  let speedOK = true, wallOK = true, gapOK = true, corner = 0, through = 0;
-  const marbles = Array.from({ length: 20000 }, () => drawMarble(rng, L));
-  for (const m of marbles) {
-    const p = marblePath(m, L, r);
-    for (let k = 1; k < p.pts.length - 1; k++) {
-      const a = p.pts[k - 1], b = p.pts[k], c = p.pts[k + 1];
-      if (!(b.x > L.wallX - r + 1e-6 && b.x < L.wallX)) continue;   // face bounces sit at wallX - r
-      corner++;
-      // the contact is r from a corner, and the bounce obeys v' = v - 2 (v.n) n
-      const cy = L.openings.flat().reduce((best, y) => Math.abs(y - b.y) < Math.abs(best - b.y) ? y : best);
-      const nx = (b.x - L.wallX) / r, ny = (b.y - cy) / r;
-      if (Math.abs(Math.hypot(nx, ny) - 1) > 1e-6) speedOK = false;
-      const s1 = Math.hypot(b.x - a.x, b.y - a.y), s2 = Math.hypot(c.x - b.x, c.y - b.y);
-      const u1 = [(b.x - a.x) / s1, (b.y - a.y) / s1], u2 = [(c.x - b.x) / s2, (c.y - b.y) / s2];
-      const d = u1[0] * nx + u1[1] * ny, w = [u1[0] - 2 * d * nx, u1[1] - 2 * d * ny];
-      if (Math.abs(w[0] - u2[0]) > 1e-6 || Math.abs(w[1] - u2[1]) > 1e-6) speedOK = false;
-    }
-    // no segment crosses the wall plane outside an opening
-    for (let k = 1; k < p.pts.length; k++) {
-      const a = p.pts[k - 1], b = p.pts[k];
-      if ((a.x - L.wallX) * (b.x - L.wallX) < 0) {
-        const yy = a.y + (b.y - a.y) * (L.wallX - a.x) / (b.x - a.x);
-        if (!L.openings.some(([lo, hi]) => yy > lo && yy < hi)) wallOK = false;
-        if (!L.openings.some(([lo, hi]) => yy >= lo + r - 1e-6 && yy <= hi - r + 1e-6)) gapOK = false;
-      }
-    }
-    if (p.end === 'screen') through++;
-  }
-  ok(speedOK, 'bouncing marbles: every edge bounce touches the edge at distance r and reflects as v\' = v - 2(v.n)n (elastic: speed kept)');
-  ok(wallOK && gapOK, `bouncing marbles: none crosses the wall outside a slit; all ${through} that pass clear both edges by r`);
-  ok(corner > 50, `bouncing marbles: some hit a slit edge (${corner} edge bounces in 20000)`);
-  // Still no interference: two-slit pile = slit-1 pile + slit-2 pile, bin by bin.
-  const La = { ...L, openings: [L.openings[0]] }, Lb = { ...L, openings: [L.openings[1]] };
-  const hit = (LL) => marbles.map((m) => { const p = marblePath(m, LL, r); return p.end === 'screen' ? p.yScreen : null; });
-  const h2 = binHits(hit(L), 600, 60), ha = binHits(hit(La), 600, 60), hb = binHits(hit(Lb), 600, 60);
-  ok(h2.every((v, i) => v === ha[i] + hb[i]), 'bouncing marbles: two-slit pile = slit-1 pile + slit-2 pile, bin by bin');
 }
 
 // 6. Wavelength matching: water fringes at the same canvas spacing as the quantum engine.

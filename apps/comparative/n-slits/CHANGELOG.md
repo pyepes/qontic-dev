@@ -3,6 +3,10 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.7.2 — 2026-12-02
+- Marbles no longer bounce (Pablo: marbles bouncing back make a mess). A 1.5 cm trench runs along the front of the wall, with gaps where a marble fits through a slit; a marble that would hit the wall or clip a slit edge drops into it (drawn shrinking and fading). Which marbles get through is the same rule as 4.6.1 (centre at least one radius from both edges). The bounce engine of 4.7.1 (marblePath) and its tests are removed.
+- tests/classical.mjs back to 20 checks.
+
 ## 4.7.1 — 2026-12-02
 - Marbles bounce (Pablo: being absorbed by the wall did not look real). Each marble is a hard 1 cm ball that bounces elastically off the wall face (x velocity reversed) and off the slit edges (velocity reflected about the line from the edge to the ball's centre). Marbles that hit the wall come back out of the picture; marbles that clip an edge are deflected, some through the slit, some back. No marble–marble collisions, no friction, spin or gravity. The whole path is computed at launch (js/classical-engine.js marblePath) and animated at constant speed.
 - tests/classical.mjs: 26 checks (added: head-on face bounce, angle in = angle out at the face, every edge bounce touches the edge at distance r and obeys v′ = v − 2(v·n)n, no path crosses the wall outside a slit, all that pass clear both edges by r, two-slit pile still = slit 1 + slit 2 bin by bin).

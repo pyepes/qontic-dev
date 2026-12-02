@@ -8,9 +8,9 @@
 // slit count, open slits, width, separation, screen distance and wavelength sliders act
 // on marbles and water too.
 import {
-  makeRng, drawMarble, marblePath, binHits, huygensPoints, waveGrid, screenIntensity,
+  makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te465';
+} from './classical-engine.js?cache=te466';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 const BINS = 60;
@@ -151,8 +151,30 @@ export function mountClassicalMode({ engine }) {
     ctx.restore();
   }
 
+  // The trench in front of the wall: 1.5 cm wide, with gaps where a marble fits through
+  // a slit (the opening less one marble radius on each side).
+  const trenchX = () => L.wallX - 3 - 1.5 / L.cm;
+  function drawTrench() {
+    const x0 = trenchX(), w = L.wallX - 3 - x0;
+    const gaps = L.openings.map(([a, b]) => [a + L.r, b - L.r]).filter(([a, b]) => b > a);
+    ctx.save();
+    let y = 0;
+    const seg = (y0, y1) => {
+      if (y1 <= y0) return;
+      const g = ctx.createLinearGradient(x0, 0, x0 + w, 0);
+      g.addColorStop(0, '#0f1820'); g.addColorStop(0.5, '#05090d'); g.addColorStop(1, '#0f1820');
+      ctx.fillStyle = g; ctx.fillRect(x0, y0, w, y1 - y0);
+      ctx.strokeStyle = 'rgba(160,190,210,.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.stroke();
+    };
+    for (const [a, b] of gaps) { seg(y, a); y = b; }
+    seg(y, L.height);
+    ctx.restore();
+  }
+
   function drawMarbles() {
     const { screenX, width, height } = L;
+    drawTrench();
     // hits on the screen: dots in a thin band just past the screen line
     for (const h of hits) {
       ctx.fillStyle = bySlit.checked ? SLIT_COLORS[slitIds[h.slit] % 8] : '#dfe8ee';
@@ -177,9 +199,12 @@ export function mountClassicalMode({ engine }) {
     }
     // marbles in the air
     for (const m of flying) {
+      const k = m.fall === undefined ? 1 : Math.max(0, m.fall);
+      ctx.globalAlpha = 0.25 + 0.75 * k;
       ctx.fillStyle = bySlit.checked && m.slit >= 0 ? SLIT_COLORS[slitIds[m.slit] % 8] : '#c9d3da';
-      ctx.beginPath(); ctx.arc(m.x, m.y, Math.max(1.5, L.r), 0, 2 * Math.PI); ctx.fill();
+      ctx.beginPath(); ctx.arc(m.x, m.y, Math.max(1.5, L.r) * (0.35 + 0.65 * k), 0, 2 * Math.PI); ctx.fill();
     }
+    ctx.globalAlpha = 1;
     ctx.globalAlpha = 1;
     label('marbles', 10, 10);
     label('pile on the screen', width - 8, 10, 'right');
@@ -324,7 +349,7 @@ export function mountClassicalMode({ engine }) {
   function updateCaption() {
     if (mode === 'marbles') {
       const n = hits.length;
-      caption.textContent = `Marbles (1 cm) fly in straight lines and bounce off the wall and the slit edges; those that get through a slit go on to the screen. Each open slit makes its own pile; with two slits open the screen shows the two piles added together. ${n ? n + ' marble' + (n === 1 ? '' : 's') + ' on the screen.' : 'Press Start.'}`;
+      caption.textContent = `Marbles (1 cm) fly in straight lines. Those that do not fit through a slit fall into the trench in front of the wall; the others go on to the screen. Each open slit makes its own pile; with two slits open the screen shows the two piles added together. ${n ? n + ' marble' + (n === 1 ? '' : 's') + ' on the screen.' : 'Press Start.'}`;
     } else {
       caption.textContent = 'A water wave goes through each slit and spreads out in circles. Where crest meets crest the floats bob hard (bright bands on the right); where crest meets trough they stay still (dark bands). Change the wavelength or the slit separation and watch the bands move.';
     }
@@ -338,24 +363,26 @@ export function mountClassicalMode({ engine }) {
     spawnDebt += dt * 160 * speed();
     while (spawnDebt >= 1 && flying.length < 900) {
       spawnDebt -= 1;
-      // The whole path, bounces included, is worked out at launch (classical-engine.js).
-      const path = marblePath(drawMarble(rng, L), L, L.r);
-      const cum = [0];
-      for (let k = 1; k < path.pts.length; k++) cum.push(cum[k - 1] + Math.hypot(path.pts[k].x - path.pts[k - 1].x, path.pts[k].y - path.pts[k - 1].y));
-      flying.push({ pts: path.pts, cum, s: 0, x: path.pts[0].x, y: path.pts[0].y, slit: path.end === 'screen' ? path.slit : -1, end: path.end, yScreen: path.yScreen });
+      const m = drawMarble(rng, L), f = flyMarble(m, L, L.r);
+      flying.push({ x: L.sourceX, y: m.y0, vx: v * Math.cos(m.angle), vy: v * Math.sin(m.angle), slit: f.slit, yScreen: f.yScreen });
     }
     if (spawnDebt > 1) spawnDebt = 1;
     const keep = [];
+    const tx = trenchX();
     for (const m of flying) {
-      m.s += v * dt;
-      const total = m.cum[m.cum.length - 1];
-      if (m.s >= total) {
-        if (m.end === 'screen' && m.yScreen >= 0 && m.yScreen < L.height && m.slit >= 0) hits.push({ y: m.yScreen, slit: m.slit, jx: Math.random() * 8 });
+      if (m.fall !== undefined) {           // dropping into the trench: shrink and fade
+        m.fall -= dt / 0.35;
+        m.x += m.vx * dt * 0.25; m.y += m.vy * dt * 0.25;
+        if (m.fall > 0) keep.push(m);
         continue;
       }
-      let k = 1; while (m.cum[k] < m.s) k++;
-      const a = m.pts[k - 1], b = m.pts[k], f = (m.s - m.cum[k - 1]) / Math.max(1e-9, m.cum[k] - m.cum[k - 1]);
-      m.x = a.x + (b.x - a.x) * f; m.y = a.y + (b.y - a.y) * f;
+      m.x += m.vx * dt; m.y += m.vy * dt;
+      if (m.slit < 0 && m.x >= tx) { m.fall = 1; keep.push(m); continue; }
+      if (m.slit >= 0 && m.x >= L.screenX) {
+        if (m.yScreen >= 0 && m.yScreen < L.height) hits.push({ y: m.yScreen, slit: m.slit, jx: Math.random() * 8 });
+        continue;
+      }
+      if (m.y < -10 || m.y > L.height + 10) continue;
       keep.push(m);
     }
     flying = keep;
