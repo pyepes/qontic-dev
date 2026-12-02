@@ -1,11 +1,12 @@
 import { mountExpandedResize } from '../../../../shared/qontic-expanded-resize.js?v=1';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { mountPacketEngine } from './packet-engine.js?cache=te459';
-import { mountMWBranching } from './mw-branching.js?cache=te459';
-import { APP_RELEASE } from './release.js?cache=te459';
-import { mountNSlitQuiz } from './quiz.js?cache=te459';
+import { mountPacketEngine } from './packet-engine.js?cache=te460';
+import { mountMWBranching } from './mw-branching.js?cache=te460';
+import { APP_RELEASE } from './release.js?cache=te460';
+import { mountNSlitQuiz } from './quiz.js?cache=te460';
+import { mountClassicalMode } from './classical-mode.js?cache=te460';
 import { mountCoordinateTools, mountDistanceScale, mountValueRange } from '../../../../shared/qontic-overlays.js?v=5';
-import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te459';
+import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te460';
 import { enableResizableSidebar } from '../../../../shared/qontic-resize.js?v=1';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import '../../../../shared/qontic-controls.js?v=3.6';
@@ -276,11 +277,11 @@ $(function () {
   };
   const sync = () => {
     setAttribute('interpretation', reverseModes[interpretation]);
-    setAttribute('running', isAnimating);
+    setAttribute('running', isAnimating || !!window.qonticClassical?.running);
     setAttribute('speed', $('#animationStep-group')[0].getValueInFirstUnit());
     setAttribute('theme', document.documentElement.getAttribute('data-theme') || 'dark');
     setAttribute('accent', document.documentElement.getAttribute('data-theme') === 'light' ? '#087487' : '#55d8e6');
-    setAttribute('show-interpretation', !viewLocked && !controls.closest('.qontic-expanded-dialog'));
+    setAttribute('show-interpretation', !viewLocked && !controls.closest('.qontic-expanded-dialog') && !document.body.classList.contains('classical-on'));
     const slider = controls.shadowRoot.querySelector('.qontic-speed input');
     slider.min = document.getElementById('animationStep').min;
     slider.max = document.getElementById('animationStep').max;
@@ -290,6 +291,8 @@ $(function () {
   };
   controls.addEventListener('qontic:interpretation', event => { changeInterpretation(modeMap[event.detail.interpretation]); sync(); });
   for (const action of ['start', 'stop']) controls.addEventListener('qontic:' + action, () => {
+    const classical = window.qonticClassical;
+    if (classical && classical.mode !== 'quantum') { classical.setRunning(action === 'start'); sync(); return; }
     if ((action === 'start') !== isAnimating) $('#startButton').trigger('click');
     sync();
   });
@@ -297,7 +300,7 @@ $(function () {
     $('#nhits, #shownParticles, #systemTime').text('0');
     sync();
   });
-  controls.addEventListener('qontic:reset', () => { $('#resetButton').trigger('click'); });
+  controls.addEventListener('qontic:reset', () => { const classical = window.qonticClassical; if (classical && classical.mode !== 'quantum') { classical.reset(); sync(); return; } $('#resetButton').trigger('click'); });
   controls.addEventListener('qontic:speed', event => {
     $('#animationStep').val(event.detail.speed).trigger('input').trigger('change');
     sync();
@@ -529,6 +532,8 @@ $(function () {
   mountExpandedResize({container,storageKey:'qontic-double-slit-expanded-size'});
   renderSetupFlag=1;window.qonticScaleOverlay.update();if(!isAnimating)drawSystem(currentCycleIndex);
   window.qonticPacketEngine=mountPacketEngine({core,advanced,engine:enginePanel});
+  // Classical baseline: marbles and a water wave through the same slits (Send selector).
+  window.qonticClassical=mountClassicalMode({engine:window.qonticPacketEngine});
   // Quiz after the engine exists: with ?quiz=1 the first question is prepared at once.
   const quizApi = mountNSlitQuiz({ panel: quizPanel, tab: shell.querySelector('[data-view="quiz"]'), simulationTab: shell.querySelector('[data-view="simulation"]') });
   // Level of detail: Basic (first visit) · Standard · Expert. ?level= sets it; the choice is
@@ -684,7 +689,7 @@ $(function () {
     reset:()=>document.getElementById('resetButton').click(),
     screenshot:()=>document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]')?.click(),
     additional:{
-      KeyV:()=>{if(!viewLocked)document.getElementById('toggleView').click();},
+      KeyV:()=>{if(!viewLocked&&window.qonticClassical?.mode==='quantum')document.getElementById('toggleView').click();},
       KeyW:()=>{if(document.body.dataset.qonticLevel==='basic')return;const select=document.getElementById('waveFunctionOption');select.selectedIndex=(select.selectedIndex+1)%select.options.length;$(select).trigger('change');},
     },
   });

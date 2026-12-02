@@ -1,0 +1,381 @@
+// Classical baseline in N-Slits: send marbles or a water wave through the same slits
+// before sending electrons. Physics in classical-engine.js; this file draws it.
+//
+// The quantum engine is left untouched. While Marbles or Water wave is chosen, this
+// module covers the canvas with its own picture, takes over Start / Stop / Reset, and
+// hides the controls that only make sense for quantum particles (views, which-slit
+// detectors, Nice fringes). The slit geometry comes from the quantum engine, so the
+// slit count, open slits, width, separation, screen distance and wavelength sliders act
+// on marbles and water too.
+import {
+  makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
+  waterLambdaPx,
+} from './classical-engine.js?cache=te460';
+
+const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
+const BINS = 60;
+
+export function mountClassicalMode({ engine }) {
+  const host = document.getElementById('canvas-container');
+  const bar = document.getElementById('experiment-bar');
+  if (!host || !bar || !engine?.layout) return null;
+
+  // ---- controls ------------------------------------------------------------------------
+  const pick = document.createElement('label');
+  pick.className = 'classical-pick';
+  pick.title = 'What goes through the slits. Marbles and Water wave show what ordinary particles and ordinary waves do with the same slits; Electrons is the quantum experiment.';
+  pick.innerHTML = '<span>Send</span><select id="classical-source" aria-label="What is sent through the slits">'
+    + '<option value="quantum">Electrons</option><option value="marbles">Marbles</option><option value="water">Water wave</option></select>';
+  bar.prepend(pick);
+  const select = pick.querySelector('select');
+  const ptype = document.getElementById('particleType');
+  const syncQuantumLabel = () => { select.options[0].textContent = ptype?.value === 'neutron' ? 'Neutrons' : 'Electrons'; };
+  ptype?.addEventListener('change', syncQuantumLabel);
+  syncQuantumLabel();
+
+  const panel = document.createElement('div');
+  panel.id = 'classical-panel';
+  panel.hidden = true;
+  panel.innerHTML = '<label class="cl-only-marbles" title="Colour each marble, and its part of the pile, by the slit it went through."><input type="checkbox" id="cl-by-slit"> Colour by slit</label>'
+    + '<label class="cl-only-water" title="Draw the crest lines: straight before the wall, circles from each slit after it. Bright bands are where crests from different slits cross."><input type="checkbox" id="cl-crests"> Show crests</label>'
+    + '<span class="cl-only-water cl-hint">Wavelength: the Wavelength λ slider.</span>';
+  (document.getElementById('slit-count-bar') || bar).after(panel);
+  const bySlit = panel.querySelector('#cl-by-slit');
+  const crests = panel.querySelector('#cl-crests');
+
+  const cv = document.createElement('canvas');
+  cv.id = 'classicalCanvas';
+  cv.width = 800; cv.height = 600;
+  cv.hidden = true;
+  host.appendChild(cv);
+  const ctx = cv.getContext('2d');
+
+  const caption = document.createElement('p');
+  caption.id = 'classical-caption';
+  caption.className = 'classical-caption';
+  caption.setAttribute('aria-live', 'polite');
+  caption.hidden = true;
+  host.after(caption);
+
+  // ---- state ---------------------------------------------------------------------------
+  let mode = 'quantum', running = false, raf = null, lastNow = null, passThrough = false;
+  let t = 0, spawnDebt = 0, rng = makeRng(20270119);
+  let flying = [], hits = [];          // marbles in the air; marbles on the screen {y, slit}
+  let layoutKey = '', L = null, slitIds = [];
+  let water = null;                     // {key, lambda, pts, grid, ref, screen, screenMax}
+  const off = document.createElement('canvas');
+  const offCtx = off.getContext('2d');
+
+  const speed = () => { const v = +document.getElementById('animationStep')?.value; return isFinite(v) && v > 0 ? v / 2 : 1; };
+  const bg = () => (window.teBackground?.() === 'black' ? '#000' : '#344f63');
+  const light = () => document.body.classList.contains('qontic-light');
+
+  function readLayout() {
+    const g = engine.layout();
+    if (!g) return false;
+    const openings = g.openings.map((o, i) => ({ o, id: g.slitIds?.[i] ?? i })).sort((a, b) => a.o[0] - b.o[0]);
+    const lamNm = +document.getElementById('wavelength')?.value || 50;
+    const key = [g.width, g.height, g.wallX.toFixed(1), g.detectorX.toFixed(1), openings.map(({ o }) => o[0].toFixed(1) + ':' + o[1].toFixed(1)).join(','), lamNm, g.toCanvasX.toFixed(5), g.toCanvasY.toFixed(5)].join('|');
+    if (key === layoutKey) return false;
+    layoutKey = key;
+    L = { width: g.width, height: g.height, sourceX: 0, wallX: g.wallX, screenX: g.detectorX, openings: openings.map(({ o }) => o) };
+    slitIds = openings.map(({ id }) => id);
+    L.lambda = waterLambdaPx(lamNm, g.toCanvasX, g.toCanvasY);
+    if (cv.width !== g.width || cv.height !== g.height) { cv.width = g.width; cv.height = g.height; }
+    return true;
+  }
+
+  function resetRun() {
+    t = 0; spawnDebt = 0; flying = []; hits = []; rng = makeRng(20270119); lastNow = null;
+  }
+
+  // ---- water field (recomputed when the geometry or wavelength changes) ---------------
+  function ensureWater() {
+    if (!L) return;
+    if (water && water.key === layoutKey) return;
+    const pts = huygensPoints(L, L.lambda, 6);
+    const step = 4;
+    const grid = waveGrid(L, L.lambda, step, pts);
+    // Display scale: the field falls off as 1/sqrt(r) and is very large right at the
+    // slits, so scale by a high percentile of |psi| rather than its maximum.
+    const mags = [];
+    for (let i = 0; i < grid.re.length; i += 7) mags.push(Math.hypot(grid.re[i], grid.im[i]));
+    mags.sort((a, b) => a - b);
+    const ref = mags[Math.floor(mags.length * 0.9)] || 1;
+    const screen = screenIntensity(L, L.lambda, 300, null, pts);
+    let screenMax = 0; for (const v of screen) screenMax = Math.max(screenMax, v);
+    // Complex field at the floats on the screen.
+    const floats = [];
+    for (let i = 0; i < 30; i++) {
+      const y = (i + 0.5) / 30 * L.height;
+      let re = 0, im = 0, k = 2 * Math.PI / L.lambda;
+      for (const p of pts) { const r = Math.hypot(L.screenX - L.wallX, y - p.y), a = p.w / Math.sqrt(k * r); re += a * Math.cos(k * r); im += a * Math.sin(k * r); }
+      floats.push({ y, re, im });
+    }
+    off.width = grid.nx; off.height = grid.ny;
+    water = { key: layoutKey, pts, grid, ref, screen, screenMax: screenMax || 1, floats, img: offCtx.createImageData(grid.nx, grid.ny) };
+  }
+
+  // ---- drawing -------------------------------------------------------------------------
+  function drawWall() {
+    const { wallX, openings, height } = L;
+    ctx.save();
+    ctx.strokeStyle = '#8a9bab'; ctx.lineWidth = 6; ctx.lineCap = 'butt';
+    ctx.beginPath();
+    let cursor = 0;
+    for (const [a, b] of openings) { if (a > cursor) { ctx.moveTo(wallX, cursor); ctx.lineTo(wallX, a); } cursor = Math.max(cursor, b); }
+    if (cursor < height) { ctx.moveTo(wallX, cursor); ctx.lineTo(wallX, height); }
+    ctx.stroke();
+    ctx.strokeStyle = '#81e7f5'; ctx.lineWidth = 1.5;
+    for (const [a, b] of openings) { ctx.beginPath(); ctx.moveTo(wallX - 9, a); ctx.lineTo(wallX + 9, a); ctx.moveTo(wallX - 9, b); ctx.lineTo(wallX + 9, b); ctx.stroke(); }
+    // screen
+    ctx.strokeStyle = '#8a9bab'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(L.screenX, 0); ctx.lineTo(L.screenX, height); ctx.stroke();
+    ctx.restore();
+  }
+
+  function label(text, x, y, align = 'left') {
+    ctx.save();
+    ctx.font = '600 13px Inter, Arial, sans-serif';
+    ctx.textAlign = align; ctx.textBaseline = 'top';
+    ctx.fillStyle = 'rgba(0,0,0,.45)';
+    const w = ctx.measureText(text).width;
+    const x0 = align === 'right' ? x - w - 6 : align === 'center' ? x - w / 2 - 3 : x - 3;
+    ctx.fillRect(x0, y - 2, w + 9, 19);
+    ctx.fillStyle = '#eef6fb';
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  function drawMarbles() {
+    const { screenX, width, height } = L;
+    // hits on the screen: dots in a thin band just past the screen line
+    for (const h of hits) {
+      ctx.fillStyle = bySlit.checked ? SLIT_COLORS[slitIds[h.slit] % 8] : '#dfe8ee';
+      ctx.fillRect(screenX + 2 + h.jx, h.y - 1, 2, 2);
+    }
+    // pile: histogram to the right of the screen, stacked by slit
+    const binH = height / BINS;
+    const nSl = L.openings.length;
+    const counts = Array.from({ length: nSl }, (_, s) => binHits(hits.filter((h) => h.slit === s).map((h) => h.y), height, BINS));
+    const total = counts.length ? counts[0].map((_, i) => counts.reduce((a, c) => a + c[i], 0)) : [];
+    const maxCount = Math.max(8, ...total);
+    const room = width - screenX - 22;
+    for (let i = 0; i < BINS; i++) {
+      let x = screenX + 14;
+      for (let s = 0; s < nSl; s++) {
+        const len = counts[s][i] / maxCount * room;
+        if (len <= 0) continue;
+        ctx.fillStyle = bySlit.checked ? SLIT_COLORS[slitIds[s] % 8] : 'rgba(223,232,238,.85)';
+        ctx.fillRect(x, i * binH + 0.5, len, binH - 1);
+        x += len;
+      }
+    }
+    // marbles in the air
+    for (const m of flying) {
+      ctx.globalAlpha = m.fade ?? 1;
+      ctx.fillStyle = bySlit.checked && m.slit >= 0 ? SLIT_COLORS[slitIds[m.slit] % 8] : '#c9d3da';
+      ctx.beginPath(); ctx.arc(m.x, m.y, 3.2, 0, 2 * Math.PI); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    label('marbles', 10, 10);
+    label('pile on the screen', width - 8, 10, 'right');
+  }
+
+  function drawWater() {
+    ensureWater();
+    const { wallX, screenX, width, height, lambda } = L;
+    const k = 2 * Math.PI / lambda, phase = 2 * Math.PI * (t * waterSpeed() / lambda);
+    const c = Math.cos(phase), s = Math.sin(phase);
+    const hi = light() ? [210, 236, 250] : [170, 225, 245], lo = light() ? [40, 90, 140] : [12, 40, 70], mid = [(hi[0] + lo[0]) / 2, (hi[1] + lo[1]) / 2, (hi[2] + lo[2]) / 2];
+    const col = (v) => { v = Math.tanh(1.6 * v); const a = (v + 1) / 2; return [lo[0] + (hi[0] - lo[0]) * a, lo[1] + (hi[1] - lo[1]) * a, lo[2] + (hi[2] - lo[2]) * a]; };
+    // incoming straight wave, in front of the wall
+    for (let x = 0; x < wallX; x += 2) {
+      const [r, g, b] = col(Math.cos(k * (x - wallX) - phase));
+      ctx.fillStyle = `rgb(${r | 0},${g | 0},${b | 0})`;
+      ctx.fillRect(x, 0, 2, height);
+    }
+    // behind the wall: Re[psi exp(-i omega t)]
+    const { grid, img, ref } = water;
+    const d = img.data;
+    for (let i = 0; i < grid.re.length; i++) {
+      const v = (grid.re[i] * c + grid.im[i] * s) / ref;
+      const [r, g, b] = col(v);
+      d[4 * i] = r; d[4 * i + 1] = g; d[4 * i + 2] = b; d[4 * i + 3] = 255;
+    }
+    offCtx.putImageData(img, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.beginPath(); ctx.rect(wallX, 0, screenX - wallX, height); ctx.clip();
+    ctx.drawImage(off, grid.x0 - grid.step / 2, 0, grid.nx * grid.step, grid.ny * grid.step);
+    ctx.restore();
+    // past the screen: calm background for the intensity curve
+    ctx.fillStyle = `rgb(${mid[0] * 0.55 | 0},${mid[1] * 0.55 | 0},${mid[2] * 0.55 | 0})`;
+    ctx.fillRect(screenX, 0, width - screenX, height);
+    if (crests.checked) drawCrests(phase);
+    // floats on the screen line: size follows the local surface height
+    for (const f of water.floats) {
+      const v = Math.tanh(1.6 * (f.re * c + f.im * s) / ref);
+      ctx.fillStyle = v > 0 ? '#ffe082' : '#8d6e63';
+      ctx.beginPath(); ctx.arc(screenX, f.y, 2.5 + 3 * Math.abs(v), 0, 2 * Math.PI); ctx.fill();
+    }
+    // time-averaged intensity |psi|^2 along the screen
+    const room = width - screenX - 22;
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(screenX + 14, 0);
+    water.screen.forEach((v, i) => ctx.lineTo(screenX + 14 + v / water.screenMax * room, (i + 0.5) / water.screen.length * height));
+    ctx.lineTo(screenX + 14, height); ctx.closePath();
+    ctx.fillStyle = 'rgba(255,224,130,.35)'; ctx.fill();
+    ctx.strokeStyle = '#ffe082'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+    label('water wave', 10, 10);
+    label('how hard the floats bob', width - 8, 10, 'right');
+  }
+
+  function drawCrests(phase) {
+    const { wallX, screenX, height, lambda } = L;
+    const shift = (phase / (2 * Math.PI)) % 1;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.2;
+    // straight crests in front of the wall: k(x - wallX) - phase = 2 pi m
+    for (let m = 0; ; m--) { const x = wallX + lambda * (m + shift); if (x < 0) break; if (x <= wallX) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); } }
+    // circles from each slit centre behind it: k r - phase = 2 pi n
+    ctx.beginPath(); ctx.rect(wallX, 0, screenX - wallX, height); ctx.clip();
+    const rMax = Math.hypot(screenX - wallX, height);
+    L.openings.forEach(([a, b], i) => {
+      const yc = (a + b) / 2;
+      ctx.strokeStyle = bySlitCrest(i);
+      for (let n = 0; ; n++) { const r = lambda * (n + shift); if (r > rMax) break; if (r <= 0) continue; ctx.beginPath(); ctx.arc(wallX, yc, r, -Math.PI / 2, Math.PI / 2); ctx.stroke(); }
+    });
+    ctx.restore();
+  }
+  const bySlitCrest = (i) => { const c = SLIT_COLORS[slitIds[i] % 8]; return c + 'cc'; };
+
+  // Speeds scale with the canvas, so the picture looks the same at every window size.
+  const marbleSpeed = () => 0.24 * (L?.width || 800) * speed();
+  const waterSpeed = () => 0.09 * (L?.width || 800) * speed();
+
+  function draw() {
+    if (!L) return;
+    ctx.fillStyle = bg();
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    if (mode === 'marbles') drawMarbles(); else drawWater();
+    drawWall();
+    updateCaption();
+  }
+
+  function updateCaption() {
+    if (mode === 'marbles') {
+      const n = hits.length;
+      caption.textContent = `Marbles fly in straight lines. Each open slit lets through its own pile; with two slits open the screen shows the two piles added together. ${n ? n + ' marble' + (n === 1 ? '' : 's') + ' on the screen.' : 'Press Start.'}`;
+    } else {
+      caption.textContent = 'A water wave goes through each slit and spreads out in circles. Where crest meets crest the floats bob hard (bright bands on the right); where crest meets trough they stay still (dark bands). Change the wavelength or the slit separation and watch the bands move.';
+    }
+  }
+
+  // ---- animation -----------------------------------------------------------------------
+  function step(dt) {
+    t += dt;
+    if (mode !== 'marbles') return;
+    const v = marbleSpeed();
+    spawnDebt += dt * 450 * speed();
+    while (spawnDebt >= 1 && flying.length < 2500) {
+      spawnDebt -= 1;
+      const m = drawMarble(rng, L);
+      const f = flyMarble(m, L);
+      flying.push({ x: L.sourceX, y: m.y0, vx: v * Math.cos(m.angle), vy: v * Math.sin(m.angle), slit: f.slit, yScreen: f.yScreen });
+    }
+    if (spawnDebt > 1) spawnDebt = 1;
+    const keep = [];
+    for (const m of flying) {
+      if (m.fade !== undefined) { m.fade -= dt * 3; if (m.fade > 0) keep.push(m); continue; }
+      m.x += m.vx * dt; m.y += m.vy * dt;
+      if (m.slit < 0 && m.x >= L.wallX - 3) { m.x = L.wallX - 3; m.fade = 1; keep.push(m); continue; }
+      if (m.slit >= 0 && m.x >= L.screenX) {
+        if (m.yScreen >= 0 && m.yScreen < L.height) hits.push({ y: m.yScreen, slit: m.slit, jx: Math.random() * 8 });
+        continue;
+      }
+      if (m.y < -10 || m.y > L.height + 10) continue;
+      keep.push(m);
+    }
+    flying = keep;
+    if (hits.length > 20000) hits.splice(0, hits.length - 20000);
+  }
+
+  function loop(now) {
+    raf = null;
+    if (mode === 'quantum') return;
+    if (readLayout()) { flying = []; hits = []; }
+    if (running) {
+      const dt = lastNow === null ? 0 : Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+      step(dt);
+    }
+    draw();
+    // Keep the quantum engine quiet while the classical picture is shown.
+    if (window.isAnimating) { passThrough = true; document.getElementById('startButton')?.click(); passThrough = false; setStartLabel(); }
+    raf = requestAnimationFrame(loop);
+  }
+
+  const startBtn = document.getElementById('startButton');
+  const setStartLabel = () => { if (startBtn && mode !== 'quantum') startBtn.textContent = running ? 'Stop' : 'Start'; };
+
+  // Start / Stop / Reset belong to the classical picture while it is shown. A capture
+  // listener on the document runs before the app's own handlers on the buttons.
+  document.addEventListener('click', (e) => {
+    if (mode === 'quantum' || passThrough) return;
+    const id = e.target?.closest?.('button')?.id;
+    if (id === 'startButton') {
+      e.stopImmediatePropagation(); e.preventDefault();
+      running = !running; lastNow = null; setStartLabel();
+    } else if (id === 'resetButton') {
+      e.stopImmediatePropagation(); e.preventDefault();
+      resetRun(); running = false; setStartLabel(); draw();
+    }
+  }, true);
+
+  function setMode(next, { save = true } = {}) {
+    if (!['quantum', 'marbles', 'water'].includes(next)) next = 'quantum';
+    if (next === mode) return;
+    const wasQuantum = mode === 'quantum';
+    if (wasQuantum && window.isAnimating) { passThrough = true; startBtn?.click(); passThrough = false; }
+    mode = next;
+    select.value = mode;
+    const on = mode !== 'quantum';
+    document.body.classList.toggle('classical-on', on);
+    document.body.classList.toggle('classical-marbles', mode === 'marbles');
+    document.body.classList.toggle('classical-water', mode === 'water');
+    cv.hidden = !on; panel.hidden = !on; caption.hidden = !on;
+    // The view switch (Orthodox / Pilot Wave / Many Worlds) belongs to quantum particles.
+    // Its [hidden] attribute is overridden by display:grid in the shared controls CSS, so set display here.
+    const seg = document.querySelector('qontic-controls')?.shadowRoot?.querySelector('.qontic-interp-seg');
+    if (seg) seg.style.display = on ? 'none' : '';
+    running = false; resetRun();
+    if (on) {
+      layoutKey = ''; readLayout();
+      if (startBtn) startBtn.textContent = 'Start';
+      if (!raf) raf = requestAnimationFrame(loop);
+    } else {
+      if (raf) cancelAnimationFrame(raf); raf = null;
+      if (startBtn) startBtn.textContent = window.isAnimating ? 'Stop' : 'Start';
+      try { engine.redraw(); } catch (_) {}
+    }
+    if (save) {
+      const u = new URL(location.href);
+      if (mode === 'quantum') u.searchParams.delete('send'); else u.searchParams.set('send', mode);
+      history.replaceState(history.state, '', u);
+    }
+  }
+
+  select.addEventListener('change', () => setMode(select.value));
+  bySlit.addEventListener('change', () => { if (mode !== 'quantum') draw(); });
+  crests.addEventListener('change', () => { if (mode !== 'quantum') draw(); });
+
+  // ?send=marbles or ?send=water opens on that picture (for course links).
+  const initial = new URLSearchParams(location.search).get('send');
+  if (initial === 'marbles' || initial === 'water') setTimeout(() => setMode(initial, { save: false }), 0);
+
+  function setRunning(on) { if (mode === 'quantum') return; running = !!on; lastNow = null; setStartLabel(); }
+  function resetClassical() { if (mode === 'quantum') return; resetRun(); running = false; setStartLabel(); draw(); }
+  return { setMode, setRunning, reset: resetClassical, get mode() { return mode; }, get running() { return running; }, get hits() { return hits.length; }, get layout() { return L; }, get water() { return water; } };
+}

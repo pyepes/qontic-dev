@@ -3,6 +3,13 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.6.0 — 2026-12-02
+- New **Send** selector above the picture: Electrons (unchanged), **Marbles** or **Water wave** through the same slits, as a classical baseline before the quantum experiment (PHYS 100, first class). Built into N-Slits rather than as a new app, per the App Standard (overlap rule, freeze).
+- Marbles: straight lines from the left edge, random height, ±10° spread; each open slit casts its own pile and the pile on the screen is the exact sum of the single-slit piles. Colour by slit (option).
+- Water wave: Huygens wavelets from each open slit (amplitude ∝ 1/√r), surface height Re[ψe^−iωt] animated, floats on the screen line, time-averaged intensity |ψ|² on the right; Show crests draws the crest lines. Its wavelength in pixels is λ s_y²/s_x, so the bright bands sit where the electrons' bands do.
+- Slit count, open slits, width, separation, screen distance and the Wavelength slider act on both. Views, which-slit detectors and Nice fringes are hidden while Marbles or Water is chosen. ?send=marbles or ?send=water opens on that picture.
+- Physics tab: new section "Marbles and water: the classical baseline". New engine js/classical-engine.js (no DOM) with tests/classical.mjs (17 checks: two-slit fringes at r₂−r₁ = mλ, single-slit first minimum at w sinθ = λ, centre ×4, total intensity conserved, marble piles additive, wavelength matching).
+
 ## 4.5.9 — 2026-11-28
 - A fresh page (and Reset all settings) starts at 2× speed at every level (Pablo; was 1×). A saved speed is kept.
 
