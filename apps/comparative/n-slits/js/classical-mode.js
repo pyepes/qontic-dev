@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te468';
+} from './classical-engine.js?cache=te469';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 const BINS = 60;
@@ -38,13 +38,14 @@ export function mountClassicalMode({ engine }) {
   panel.hidden = true;
   panel.innerHTML = '<label class="cl-only-marbles" title="Colour each marble, and its part of the pile, by the slit it went through."><input type="checkbox" id="cl-by-slit"> Colour by slit</label>'
     + '<label class="cl-only-water" title="Draw the crest lines: straight before the wall, circles from each slit after it. Bright bands are where crests from different slits cross."><input type="checkbox" id="cl-crests"> Show crests</label>'
-    + '<label title="Show the marbles or the water in 3D. Drag to rotate, wheel or pinch to zoom."><input type="checkbox" id="cl-3d"> 3D</label>'
     + '<span class="cl-only-water cl-hint">Wavelength: the Wavelength λ slider.</span>';
   (document.getElementById('slit-count-bar') || bar).after(panel);
   const bySlit = panel.querySelector('#cl-by-slit');
   const crests = panel.querySelector('#cl-crests');
-  const threeBox = panel.querySelector('#cl-3d');
-  let view3d = null, view3dLoading = null;
+  // 3D: the toolbar's 3D button (top right) switches the marbles / water 3D view while
+  // they are shown; with Electrons it keeps its own job (the 3D wave surface).
+  let threeOn = false, view3d = null, view3dLoading = null;
+  const surfaceBtn = () => document.querySelector('.qontic-media-toolbar button[aria-label="3D wave surface"]');
 
   const cv = document.createElement('canvas');
   cv.id = 'classicalCanvas';
@@ -293,16 +294,25 @@ export function mountClassicalMode({ engine }) {
   const waterPhase = () => 2 * Math.PI * (t * waterSpeed() / L.lambda);
 
   // 3D view (three.js, loaded the first time it is used).
-  function want3d() { return threeBox.checked && mode !== 'quantum'; }
+  function want3d() { return threeOn && mode !== 'quantum'; }
   function sync3d() {
     const on = want3d();
     if (on && !view3d) {
-      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te468').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
-        .catch((e) => { console.error('3D view unavailable', e); threeBox.checked = false; threeBox.disabled = true; view3dLoading = null; });
+      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te469').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
+        .catch((e) => { console.error('3D view unavailable', e); threeOn = false; view3dLoading = null; syncSurfaceBtn(); });
       return;
     }
     view3d?.setVisible(on);
     cv.hidden = mode === 'quantum' || on;
+  }
+  function syncSurfaceBtn() {
+    const b = surfaceBtn(); if (!b) return;
+    if (mode === 'quantum') { b.style.removeProperty('display'); return; }
+    // shown at every level with marbles and water (with electrons it starts at Standard)
+    const shot = document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]');
+    b.style.setProperty('display', shot ? getComputedStyle(shot).display : 'inline-flex', 'important');
+    b.setAttribute('aria-pressed', String(threeOn));
+    b.title = threeOn ? 'Back to the flat picture' : 'Show the marbles or the water in 3D. Drag to rotate, wheel or pinch to zoom.';
   }
   function draw3d() {
     if (mode === 'water') ensureWater();
@@ -446,6 +456,9 @@ export function mountClassicalMode({ engine }) {
     if (id === 'startButton') {
       e.stopImmediatePropagation(); e.preventDefault();
       running = !running; lastNow = null; setStartLabel();
+    } else if (e.target?.closest?.('.qontic-media-toolbar button[aria-label="3D wave surface"]')) {
+      e.stopImmediatePropagation(); e.preventDefault();
+      threeOn = !threeOn; syncSurfaceBtn(); sync3d(); draw();
     } else if (id === 'resetButton') {
       e.stopImmediatePropagation(); e.preventDefault();
       resetRun(); running = false; setStartLabel(); draw();
@@ -465,6 +478,7 @@ export function mountClassicalMode({ engine }) {
     document.body.classList.toggle('classical-water', mode === 'water');
     cv.hidden = !on; panel.hidden = !on; caption.hidden = !on;
     sync3d();
+    if (!on) { const b = surfaceBtn(); if (b) b.setAttribute('aria-pressed', 'false'); syncSurfaceBtn(); }
     // The view switch (Orthodox / Pilot Wave / Many Worlds) belongs to quantum particles.
     // Its [hidden] attribute is overridden by display:grid in the shared controls CSS, so set display here.
     const seg = document.querySelector('qontic-controls')?.shadowRoot?.querySelector('.qontic-interp-seg');
@@ -479,9 +493,11 @@ export function mountClassicalMode({ engine }) {
     if (on) {
       // The 3D wave view is remembered between visits; under the marbles or water its
       // button is hidden, so it would reappear on returning to Electrons. Switch it off.
-      const surf = document.querySelector('button[aria-label="3D wave surface"]');
-      if (surf?.getAttribute('aria-pressed') === 'true') surf.click();
-      layoutKey = ''; readLayout();
+      // (only when coming from Electrons, and judged by the electron view itself: the button's
+      // pressed state belongs to the marbles / water 3D while they are shown)
+      const surf = surfaceBtn();
+      if (wasQuantum && surf && host.classList.contains('packet-surface-3d')) { passThrough = true; surf.click(); passThrough = false; }
+      layoutKey = ''; readLayout(); syncSurfaceBtn();
       if (startBtn) startBtn.textContent = 'Start';
       if (!raf) raf = requestAnimationFrame(loop);
     } else {
@@ -501,7 +517,7 @@ export function mountClassicalMode({ engine }) {
   select.addEventListener('change', () => setMode(select.value));
   bySlit.addEventListener('change', () => { if (mode !== 'quantum') draw(); });
   crests.addEventListener('change', () => { if (mode !== 'quantum') draw(); });
-  threeBox.addEventListener('change', () => { if (mode !== 'quantum') { sync3d(); draw(); } });
+
 
   // ?send=marbles or ?send=water opens on that picture (for course links).
   const initial = new URLSearchParams(location.search).get('send');
