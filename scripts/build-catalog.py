@@ -174,6 +174,9 @@ def validate_references(resources, modules, collections, errors):
     for module in modules:
         attached = {resource["id"] for resource in resources if module["id"] in resource_module_ids(resource)}
         for resource_id in [*module.get("recommendedResources", []), *module.get("resourceNotes", {})]:
+            if resource_id not in resource_ids:
+                # A draft that exists on the dev site only: the public site has no such resource, so skip it.
+                continue
             if resource_id not in attached:
                 errors.append(f"Module '{module['id']}' recommends or describes unattached resource '{resource_id}'")
         for related_id in module.get("relatedModules", []):
