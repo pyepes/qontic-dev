@@ -3,6 +3,11 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.8.2 — 2026-12-02
+- Water in 2D sharper (Pablo: blurry in places). The field is now computed on a grid of about 15 points per wavelength (was ~7, a 4 px grid stretched to the screen), and only up to the screen. The display shows Re[D e^−iωt] with D = (ψ/|ψ|)(|ψ|/ψ_ref)^½: crests and troughs exactly where they are, amplitude compressed so weak waves far from the slits are crisp instead of washed out (they looked blurred), dark bands still still.
+- Water in 3D drawn on the graphics card (Pablo: bumpy, not like water). The field D is uploaded once as a texture; the shader sets the height and slope every frame (smooth motion, no per-frame work on the processor), on a mesh about 2 px fine. Water shading: deep-to-shallow colour, sky reflection growing at grazing angles (Fresnel), soft sun highlight. Heights no longer clipped (the old tanh flattened the crests). The incoming straight wave is computed in the shader.
+- Checked: headless Chrome (software WebGL), 2D and 3D water, desktop and phone; no console errors.
+
 ## 4.8.1 — 2026-12-02
 - The marbles / water 3D view is switched by the toolbar's 3D button (top right), the same button as the electrons' 3D wave surface (Pablo), instead of a box in the Core panel. With marbles or water the button is shown at every level (with electrons it starts at Standard, as before). Choosing Marbles or Water still switches the electron 3D surface off; returning to Electrons leaves it off.
 

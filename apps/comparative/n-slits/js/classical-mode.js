@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te469';
+} from './classical-engine.js?cache=te471';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 const BINS = 60;
@@ -102,14 +102,21 @@ export function mountClassicalMode({ engine }) {
     if (!L) return;
     if (water && water.key === layoutKey) return;
     const pts = huygensPoints(L, L.lambda, 6);
-    const step = 4;
-    const grid = waveGrid(L, L.lambda, step, pts);
-    // Display scale: the field falls off as 1/sqrt(r) and is very large right at the
-    // slits, so scale by a high percentile of |psi| rather than its maximum.
+    // About 15 grid points per wavelength (at least 1.5 px), only up to the screen.
+    const step = Math.max(1.5, Math.min(3, L.lambda / 15));
+    const grid = waveGrid({ ...L, width: L.screenX + 2 * step }, L.lambda, step, pts);
+    // Display field. |psi| falls off as 1/sqrt(r) and is very large right at the slits,
+    // so the picture shows D = psi/|psi| * (|psi|/ref)^GAMMA: the phase (crests and
+    // troughs) is exact, the amplitude is compressed so that weak waves stay visible and
+    // still water (|psi| near 0, the dark bands) stays still. ref = 90th percentile of |psi|.
+    const GAMMA = 0.5;
     const mags = [];
     for (let i = 0; i < grid.re.length; i += 7) mags.push(Math.hypot(grid.re[i], grid.im[i]));
     mags.sort((a, b) => a - b);
     const ref = mags[Math.floor(mags.length * 0.9)] || 1;
+    const compress = (re, im) => { const m = Math.hypot(re, im); if (!(m > 0)) return [0, 0]; const f = Math.pow(m / ref, GAMMA) / m; return [re * f, im * f]; };
+    const dre = new Float32Array(grid.re.length), dim = new Float32Array(grid.re.length);
+    for (let i = 0; i < dre.length; i++) { const [a, b] = compress(grid.re[i], grid.im[i]); dre[i] = a; dim[i] = b; }
     const screen = screenIntensity(L, L.lambda, 300, null, pts);
     let screenMax = 0; for (const v of screen) screenMax = Math.max(screenMax, v);
     // Complex field at the floats on the screen.
@@ -118,10 +125,11 @@ export function mountClassicalMode({ engine }) {
       const y = (i + 0.5) / 30 * L.height;
       let re = 0, im = 0, k = 2 * Math.PI / L.lambda;
       for (const p of pts) { const r = Math.hypot(L.screenX - L.wallX, y - p.y), a = p.w / Math.sqrt(k * r); re += a * Math.cos(k * r); im += a * Math.sin(k * r); }
-      floats.push({ y, re, im });
+      const [dr, di] = compress(re, im);
+      floats.push({ y, re: dr, im: di });
     }
     off.width = grid.nx; off.height = grid.ny;
-    water = { key: layoutKey, pts, grid, ref, screen, screenMax: screenMax || 1, floats, img: offCtx.createImageData(grid.nx, grid.ny) };
+    water = { key: layoutKey, pts, grid, dre, dim, ref: 1, screen, screenMax: screenMax || 1, floats, img: offCtx.createImageData(grid.nx, grid.ny) };
   }
 
   // ---- drawing -------------------------------------------------------------------------
@@ -221,7 +229,7 @@ export function mountClassicalMode({ engine }) {
     const k = 2 * Math.PI / lambda, phase = 2 * Math.PI * (t * waterSpeed() / lambda);
     const c = Math.cos(phase), s = Math.sin(phase);
     const hi = light() ? [210, 236, 250] : [170, 225, 245], lo = light() ? [40, 90, 140] : [12, 40, 70], mid = [(hi[0] + lo[0]) / 2, (hi[1] + lo[1]) / 2, (hi[2] + lo[2]) / 2];
-    const col = (v) => { v = Math.tanh(1.6 * v); const a = (v + 1) / 2; return [lo[0] + (hi[0] - lo[0]) * a, lo[1] + (hi[1] - lo[1]) * a, lo[2] + (hi[2] - lo[2]) * a]; };
+    const col = (v) => { v = Math.tanh(1.3 * v); const a = (v + 1) / 2; return [lo[0] + (hi[0] - lo[0]) * a, lo[1] + (hi[1] - lo[1]) * a, lo[2] + (hi[2] - lo[2]) * a]; };
     // incoming straight wave, in front of the wall
     for (let x = 0; x < wallX; x += 2) {
       const [r, g, b] = col(Math.cos(k * (x - wallX) - phase));
@@ -232,7 +240,7 @@ export function mountClassicalMode({ engine }) {
     const { grid, img, ref } = water;
     const d = img.data;
     for (let i = 0; i < grid.re.length; i++) {
-      const v = (grid.re[i] * c + grid.im[i] * s) / ref;
+      const v = water.dre[i] * c + water.dim[i] * s;
       const [r, g, b] = col(v);
       d[4 * i] = r; d[4 * i + 1] = g; d[4 * i + 2] = b; d[4 * i + 3] = 255;
     }
@@ -248,7 +256,7 @@ export function mountClassicalMode({ engine }) {
     if (crests.checked) drawCrests(phase);
     // floats on the screen line: size follows the local surface height
     for (const f of water.floats) {
-      const v = Math.tanh(1.6 * (f.re * c + f.im * s) / ref);
+      const v = Math.tanh(1.3 * (f.re * c + f.im * s));
       ctx.fillStyle = v > 0 ? '#ffe082' : '#8d6e63';
       ctx.beginPath(); ctx.arc(screenX, f.y, 2.5 + 3 * Math.abs(v), 0, 2 * Math.PI); ctx.fill();
     }
@@ -298,7 +306,7 @@ export function mountClassicalMode({ engine }) {
   function sync3d() {
     const on = want3d();
     if (on && !view3d) {
-      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te469').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
+      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te471').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
         .catch((e) => { console.error('3D view unavailable', e); threeOn = false; view3dLoading = null; syncSurfaceBtn(); });
       return;
     }

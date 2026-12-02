@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const WALL_H = 0.16, SCREEN_H = 0.16, WATER_AMP = 0.07, TRENCH_DEPTH = 0.14;
+const WALL_H = 0.16, SCREEN_H = 0.16, WATER_AMP = 0.035, TRENCH_DEPTH = 0.14;
 
 export function mountClassical3D({ host }) {
   const wrap = document.createElement('div');
@@ -46,7 +46,7 @@ export function mountClassical3D({ host }) {
     return m;
   }
   function clear(group) {
-    for (const o of [...group.children]) { group.remove(o); o.geometry?.dispose?.(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose()); }
+    for (const o of [...group.children]) { group.remove(o); o.geometry?.dispose?.(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.uniforms?.field?.value?.dispose?.(); m.dispose(); }); }
   }
   // Segments of [0, H] that are not inside the given (sorted) intervals.
   function outside(gaps) {
@@ -97,76 +97,118 @@ export function mountClassical3D({ host }) {
     dyn.add(bars);
   }
 
-  function buildWater(s) {
-    const L = s.L, g = s.water.grid;
-    stat.add(box(X(0), X(W), Z(0), Z(H), -WATER_AMP - 0.05, -WATER_AMP - 0.03, mat(0x0d1a26)));
-    // surface behind the wall: a mesh over the field grid (subsampled)
-    const sx = Math.max(1, Math.ceil(g.nx / 170)), sy = Math.max(1, Math.ceil(g.ny / 130));
-    const nx = Math.floor((g.nx - 1) / sx) + 1, ny = Math.floor((g.ny - 1) / sy) + 1;
-    const xEnd = Math.min(g.nx - 1, Math.floor((L.screenX - g.x0) / g.step));
-    const cols = Math.max(2, Math.floor(xEnd / sx) + 1);
-    const geo = new THREE.PlaneGeometry(1, 1, cols - 1, ny - 1);
-    const pos = geo.attributes.position, n = pos.count;
-    const re = new Float32Array(n), im = new Float32Array(n);
-    for (let j = 0; j < ny; j++) for (let i = 0; i < cols; i++) {
-      const k = j * cols + i, gi = Math.min(g.nx - 1, i * sx), gj = Math.min(g.ny - 1, j * sy);
-      pos.setXYZ(k, X(g.x0 + gi * g.step), 0, Z(g.y0 + gj * g.step));
-      re[k] = g.re[gj * g.nx + gi]; im[k] = g.im[gj * g.nx + gi];
+  // Water: drawn on the graphics card. The display field D (complex, see
+  // classical-mode.js) is uploaded once as a texture; each frame the vertex shader sets
+  // the height A Re[D e^(-i omega t)] = A (D_re cos wt + D_im sin wt) and its slope, and
+  // the fragment shader shades it as water: deep and shallow colour, a sky reflection
+  // that grows at grazing angles (Fresnel) and a sun highlight. The incoming straight
+  // wave in front of the wall is computed in the shader directly, A cos(k(x - L) - wt).
+  const WATER_VS = `
+    uniform sampler2D field; uniform vec2 texel; uniform float cw, sw, amp, worldPerTexel;
+    uniform float analytic, kpx, phase, wallPx, worldPerPx;
+    attribute vec2 px;
+    varying vec3 vPos; varying vec3 vN; varying float vH;
+    float hAt(vec2 t) { vec2 f = texture2D(field, t).rg; return amp * (f.x * cw + f.y * sw); }
+    void main() {
+      vec3 p = position; float h; vec3 n;
+      if (analytic > 0.5) {
+        float ph = kpx * (px.x - wallPx) - phase;
+        h = amp * cos(ph);
+        n = normalize(vec3(amp * sin(ph) * kpx / worldPerPx, 1.0, 0.0));
+      } else {
+        h = hAt(uv);
+        float hx = hAt(uv + vec2(texel.x, 0.0)) - hAt(uv - vec2(texel.x, 0.0));
+        float hz = hAt(uv + vec2(0.0, texel.y)) - hAt(uv - vec2(0.0, texel.y));
+        vec2 sl = vec2(hx, hz) / (2.0 * worldPerTexel); float m = length(sl); if (m > 1.2) sl *= 1.2 / m;
+        n = normalize(vec3(-sl.x, 1.0, -sl.y));
+      }
+      p.y = h;
+      vec4 w = modelMatrix * vec4(p, 1.0);
+      vPos = w.xyz; vN = n; vH = h;
+      gl_Position = projectionMatrix * viewMatrix * w;
+    }`;
+  const WATER_FS = `
+    uniform float amp; uniform vec3 sunDir; uniform vec3 deep; uniform vec3 shallow; uniform vec3 skyLow; uniform vec3 skyHigh;
+    varying vec3 vPos; varying vec3 vN; varying float vH;
+    void main() {
+      vec3 n = normalize(vN), v = normalize(cameraPosition - vPos);
+      float fres = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
+      vec3 base = mix(deep, shallow, clamp(0.5 + 0.5 * vH / amp, 0.0, 1.0));
+      vec3 r = reflect(-v, n);
+      vec3 sky = mix(skyLow, skyHigh, clamp(r.y * 1.4, 0.0, 1.0));
+      float spec = pow(max(dot(r, normalize(sunDir)), 0.0), 48.0) * 0.45;
+      float diff = 0.8 + 0.35 * max(dot(n, normalize(sunDir)), 0.0);
+      gl_FragColor = vec4(mix(base * diff, sky, fres) + spec, 1.0);
+    }`;
+  function waterMaterial(extra) {
+    return new THREE.ShaderMaterial({
+      vertexShader: WATER_VS, fragmentShader: WATER_FS, side: THREE.DoubleSide,
+      uniforms: {
+        field: { value: null }, texel: { value: new THREE.Vector2(1, 1) }, cw: { value: 1 }, sw: { value: 0 },
+        amp: { value: WATER_AMP }, worldPerTexel: { value: 0.01 }, analytic: { value: 0 }, kpx: { value: 0.1 },
+        phase: { value: 0 }, wallPx: { value: 0 }, worldPerPx: { value: 0.005 },
+        sunDir: { value: new THREE.Vector3(-0.5, 1.0, 0.35) },
+        deep: { value: new THREE.Color(0x0e4f74) }, shallow: { value: new THREE.Color(0x4fb3d6) },
+        skyLow: { value: new THREE.Color(0x7aa3bd) }, skyHigh: { value: new THREE.Color(0xe6f3fc) },
+        ...extra,
+      },
+    });
+  }
+  function grid2D(x0, x1, z0, z1, cols, rows, uvOf) {
+    const geo = new THREE.PlaneGeometry(1, 1, cols - 1, rows - 1);
+    const pos = geo.attributes.position, uvA = geo.attributes.uv, pxA = new Float32Array(pos.count * 2);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const k = j * cols + i, xp = x0 + (x1 - x0) * i / (cols - 1), yp = z0 + (z1 - z0) * j / (rows - 1);
+      pos.setXYZ(k, X(xp), 0, Z(yp));
+      const [tu, tv] = uvOf(xp, yp); uvA.setXY(k, tu, tv);
+      pxA[2 * k] = xp; pxA[2 * k + 1] = yp;
     }
-    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    const surf = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.05, side: THREE.DoubleSide }));
-    dyn.add(surf);
-    // incoming straight wave in front of the wall
-    const fcols = 90, frows = 12;
-    const fgeo = new THREE.PlaneGeometry(1, 1, fcols - 1, frows - 1);
-    const fpos = fgeo.attributes.position;
-    for (let j = 0; j < frows; j++) for (let i = 0; i < fcols; i++) fpos.setXYZ(j * fcols + i, X((L.wallX - 2) * i / (fcols - 1)), 0, Z(H * j / (frows - 1)));
-    fgeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(fpos.count * 3), 3));
-    const front = new THREE.Mesh(fgeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.05, side: THREE.DoubleSide }));
+    geo.setAttribute('px', new THREE.BufferAttribute(pxA, 2));
+    geo.computeBoundingSphere();
+    return geo;
+  }
+  function buildWater(s) {
+    const L = s.L, g = s.water.grid, w = s.water;
+    stat.add(box(X(0), X(W), Z(0), Z(H), -WATER_AMP - 0.06, -WATER_AMP - 0.04, mat(0x06121c)));
+    // field texture (half floats: filterable on every WebGL2 device)
+    const data = new Uint16Array(g.nx * g.ny * 2);
+    for (let i = 0; i < g.nx * g.ny; i++) { data[2 * i] = THREE.DataUtils.toHalfFloat(w.dre[i]); data[2 * i + 1] = THREE.DataUtils.toHalfFloat(w.dim[i]); }
+    const tex = new THREE.DataTexture(data, g.nx, g.ny, THREE.RGFormat, THREE.HalfFloatType);
+    tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.needsUpdate = true;
+    const xA = L.wallX + 1, xB = Math.min(L.screenX, g.x0 + (g.nx - 1) * g.step);
+    const uvOf = (xp, yp) => [((xp - g.x0) / g.step + 0.5) / g.nx, ((yp - g.y0) / g.step + 0.5) / g.ny];
+    const cols = Math.min(420, Math.max(60, Math.round((xB - xA) / 2))), rows = Math.min(320, Math.max(40, Math.round(H / 2)));
+    const behind = new THREE.Mesh(grid2D(xA, xB, 0, H, cols, rows, uvOf), waterMaterial({
+      field: { value: tex }, texel: { value: new THREE.Vector2(1 / g.nx, 1 / g.ny) }, worldPerTexel: { value: g.step * u },
+    }));
+    dyn.add(behind);
+    const front = new THREE.Mesh(grid2D(0, L.wallX - 1, 0, H, 160, 4, () => [0, 0]), waterMaterial({
+      field: { value: tex }, analytic: { value: 1 }, kpx: { value: 2 * Math.PI / L.lambda }, wallPx: { value: L.wallX }, worldPerPx: { value: u },
+    }));
     dyn.add(front);
     // floats on the screen line
-    floats = new THREE.InstancedMesh(new THREE.SphereGeometry(0.018, 12, 8), mat(0xffe082, { roughness: 0.4 }), s.water.floats.length);
+    floats = new THREE.InstancedMesh(new THREE.SphereGeometry(0.016, 14, 10), mat(0xffe082, { roughness: 0.4 }), w.floats.length);
     floats.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     dyn.add(floats);
     // time-averaged intensity, laid flat on the floor past the screen
     const room = (W - L.screenX - 22) * u, pts = [];
-    s.water.screen.forEach((v, i) => pts.push(new THREE.Vector3(X(L.screenX) + 0.04 + v / s.water.screenMax * room, 0.002, Z((i + 0.5) / s.water.screen.length * H))));
+    w.screen.forEach((v, i) => pts.push(new THREE.Vector3(X(L.screenX) + 0.04 + v / w.screenMax * room, -WATER_AMP - 0.035, Z((i + 0.5) / w.screen.length * H))));
     curve = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffe082 }));
     dyn.add(curve);
-    water = { surf, re, im, front, fcols, frows };
+    water = { behind, front, tex };
   }
 
   // ---- per-frame update ----------------------------------------------------------
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
-  function waterColor(v, light, out) {
-    const hi = light ? [210, 236, 250] : [170, 225, 245], lo = light ? [40, 90, 140] : [12, 40, 70];
-    const a = (Math.tanh(1.6 * v) + 1) / 2;
-    out.setRGB((lo[0] + (hi[0] - lo[0]) * a) / 255, (lo[1] + (hi[1] - lo[1]) * a) / 255, (lo[2] + (hi[2] - lo[2]) * a) / 255);
-  }
   function update(s) {
     if (built !== s.key + '|' + s.mode) build(s);
     const L = s.L;
     if (s.mode === 'water' && water) {
-      const c = Math.cos(s.phase), sn = Math.sin(s.phase), ref = s.water.ref;
-      const pos = water.surf.geometry.attributes.position, colr = water.surf.geometry.attributes.color;
-      for (let k = 0; k < pos.count; k++) {
-        const v = (water.re[k] * c + water.im[k] * sn) / ref;
-        pos.setY(k, WATER_AMP * Math.tanh(1.6 * v));
-        waterColor(v, s.light, col); colr.setXYZ(k, col.r, col.g, col.b);
-      }
-      pos.needsUpdate = colr.needsUpdate = true;
-      water.surf.geometry.computeVertexNormals();
-      const fp = water.front.geometry.attributes.position, fc = water.front.geometry.attributes.color, k2 = 2 * Math.PI / L.lambda;
-      for (let i = 0; i < water.fcols; i++) {
-        const x = (L.wallX - 2) * i / (water.fcols - 1), v = Math.cos(k2 * (x - L.wallX) - s.phase);
-        waterColor(v, s.light, col);
-        for (let j = 0; j < water.frows; j++) { const k = j * water.fcols + i; fp.setY(k, WATER_AMP * Math.tanh(1.6 * v)); fc.setXYZ(k, col.r, col.g, col.b); }
-      }
-      fp.needsUpdate = fc.needsUpdate = true;
-      water.front.geometry.computeVertexNormals();
+      const c = Math.cos(s.phase), sn = Math.sin(s.phase);
+      for (const m of [water.behind.material, water.front.material]) { m.uniforms.cw.value = c; m.uniforms.sw.value = sn; m.uniforms.phase.value = s.phase; }
       s.water.floats.forEach((f, i) => {
-        const v = (f.re * c + f.im * sn) / ref;
-        m4.compose(v3.set(X(L.screenX) - 0.03, WATER_AMP * Math.tanh(1.6 * v) + 0.01, Z(f.y)), q, sc.set(1, 1, 1));
+        const h = WATER_AMP * (f.re * c + f.im * sn);
+        m4.compose(v3.set(X(L.screenX) - 0.025, h + 0.008, Z(f.y)), q, sc.set(1, 1, 1));
         floats.setMatrixAt(i, m4);
       });
       floats.instanceMatrix.needsUpdate = true;
