@@ -559,3 +559,8 @@ html body.classical-on .analytical-layer.analytical-layer:has(#plot_scales-opaci
 html body.classical-on .flow-control-row.flow-control-row,html body.classical-on .flow-spacing.flow-spacing,html body.classical-on .te-pk-panel.te-pk-panel,
 html body.classical-on .qontic-media-toolbar button[aria-label="Grid"],html body.classical-on .qontic-media-toolbar button[aria-label="Coordinates and measure"],
 html body.classical-on nav.tabs button[data-page="3"]{display:none!important}
+/* 4.8: classical 3D view */
+#canvas-container .classical-3d{position:absolute;inset:0;z-index:22}
+#canvas-container .classical-3d[hidden]{display:none!important}
+#canvas-container .classical-3d canvas{position:absolute;left:0;top:0;width:100%!important;height:100%!important;display:block}
+.classical-3d-help{position:absolute;left:10px;bottom:8px;font-size:12px;color:#dbe7ee;background:rgba(0,0,0,.4);padding:3px 8px;border-radius:6px;pointer-events:none}

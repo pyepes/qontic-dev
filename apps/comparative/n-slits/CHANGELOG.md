@@ -3,6 +3,11 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.8.0 — 2026-12-02
+- 3D for marbles and water (Pablo). A 3D box next to Colour by slit / Show crests: water as a moving surface (height = Re[ψe^−iωt], the same field as the 2D picture, compressed for display), the incoming straight wave, the wall, the screen with its floats, and the time-averaged intensity on the floor past the screen; marbles as balls on a board, with a real trench in front of the wall (gaps at the slits) that they drop into, and the pile on the screen as bars stacked by slit. Drag to rotate, wheel or pinch to zoom, right-drag to pan. three.js is loaded only when 3D is first ticked (new js/classical-3d.js, drawing only).
+- Colour by slit now colours a marble only after it has gone through a slit (before, it was coloured from the start, as if it knew).
+- Checked: headless Chrome (software WebGL) at 1440×1000 and 390×844, water and marbles in 3D, back to Electrons; no console errors.
+
 ## 4.7.3 — 2026-12-02
 - Fix: returning from Marbles or Water wave to Electrons showed the 3D wave view (Pablo). Cause: the 3D view is remembered between visits; if it had been on, it stayed on under the marbles or water with its button hidden, and appeared on Electrons. Choosing Marbles or Water wave now switches 3D off (the remembered setting too). Checked headless with the 3D setting stored: Electrons comes back flat.
 

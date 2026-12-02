@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te467';
+} from './classical-engine.js?cache=te468';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 const BINS = 60;
@@ -38,10 +38,13 @@ export function mountClassicalMode({ engine }) {
   panel.hidden = true;
   panel.innerHTML = '<label class="cl-only-marbles" title="Colour each marble, and its part of the pile, by the slit it went through."><input type="checkbox" id="cl-by-slit"> Colour by slit</label>'
     + '<label class="cl-only-water" title="Draw the crest lines: straight before the wall, circles from each slit after it. Bright bands are where crests from different slits cross."><input type="checkbox" id="cl-crests"> Show crests</label>'
+    + '<label title="Show the marbles or the water in 3D. Drag to rotate, wheel or pinch to zoom."><input type="checkbox" id="cl-3d"> 3D</label>'
     + '<span class="cl-only-water cl-hint">Wavelength: the Wavelength λ slider.</span>';
   (document.getElementById('slit-count-bar') || bar).after(panel);
   const bySlit = panel.querySelector('#cl-by-slit');
   const crests = panel.querySelector('#cl-crests');
+  const threeBox = panel.querySelector('#cl-3d');
+  let view3d = null, view3dLoading = null;
 
   const cv = document.createElement('canvas');
   cv.id = 'classicalCanvas';
@@ -201,7 +204,8 @@ export function mountClassicalMode({ engine }) {
     for (const m of flying) {
       const k = m.fall === undefined ? 1 : Math.max(0, m.fall);
       ctx.globalAlpha = 0.25 + 0.75 * k;
-      ctx.fillStyle = bySlit.checked && m.slit >= 0 ? SLIT_COLORS[slitIds[m.slit] % 8] : '#c9d3da';
+      // colour by slit only once the marble has gone through it
+      ctx.fillStyle = bySlit.checked && m.slit >= 0 && m.x > L.wallX ? SLIT_COLORS[slitIds[m.slit] % 8] : '#c9d3da';
       ctx.beginPath(); ctx.arc(m.x, m.y, Math.max(1.5, L.r) * (0.35 + 0.65 * k), 0, 2 * Math.PI); ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -283,8 +287,35 @@ export function mountClassicalMode({ engine }) {
   const marbleSpeed = () => 0.24 * (L?.width || 800) * speed();
   const waterSpeed = () => 0.09 * (L?.width || 800) * speed();
 
+  function marbleCounts() {
+    return Array.from({ length: L.openings.length }, (_, sl) => binHits(hits.filter((h) => h.slit === sl).map((h) => h.y), L.height, BINS));
+  }
+  const waterPhase = () => 2 * Math.PI * (t * waterSpeed() / L.lambda);
+
+  // 3D view (three.js, loaded the first time it is used).
+  function want3d() { return threeBox.checked && mode !== 'quantum'; }
+  function sync3d() {
+    const on = want3d();
+    if (on && !view3d) {
+      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te468').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
+        .catch((e) => { console.error('3D view unavailable', e); threeBox.checked = false; threeBox.disabled = true; view3dLoading = null; });
+      return;
+    }
+    view3d?.setVisible(on);
+    cv.hidden = mode === 'quantum' || on;
+  }
+  function draw3d() {
+    if (mode === 'water') ensureWater();
+    view3d.update({
+      key: layoutKey, mode, L, water, phase: mode === 'water' ? waterPhase() : 0,
+      flying, counts: mode === 'marbles' ? marbleCounts() : [], bySlit: bySlit.checked,
+      slitColor: (sl) => SLIT_COLORS[slitIds[sl] % 8], trenchX: trenchX(), light: light(), background: bg(),
+    });
+  }
+
   function draw() {
     if (!L) return;
+    if (want3d() && view3d?.visible) { draw3d(); updateCaption(); return; }
     ctx.fillStyle = bg();
     ctx.fillRect(0, 0, cv.width, cv.height);
     if (mode === 'marbles') drawMarbles(); else drawWater();
@@ -433,6 +464,7 @@ export function mountClassicalMode({ engine }) {
     document.body.classList.toggle('classical-marbles', mode === 'marbles');
     document.body.classList.toggle('classical-water', mode === 'water');
     cv.hidden = !on; panel.hidden = !on; caption.hidden = !on;
+    sync3d();
     // The view switch (Orthodox / Pilot Wave / Many Worlds) belongs to quantum particles.
     // Its [hidden] attribute is overridden by display:grid in the shared controls CSS, so set display here.
     const seg = document.querySelector('qontic-controls')?.shadowRoot?.querySelector('.qontic-interp-seg');
@@ -469,6 +501,7 @@ export function mountClassicalMode({ engine }) {
   select.addEventListener('change', () => setMode(select.value));
   bySlit.addEventListener('change', () => { if (mode !== 'quantum') draw(); });
   crests.addEventListener('change', () => { if (mode !== 'quantum') draw(); });
+  threeBox.addEventListener('change', () => { if (mode !== 'quantum') { sync3d(); draw(); } });
 
   // ?send=marbles or ?send=water opens on that picture (for course links).
   const initial = new URLSearchParams(location.search).get('send');
