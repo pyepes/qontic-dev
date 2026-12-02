@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te466';
+} from './classical-engine.js?cache=te467';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 const BINS = 60;
@@ -445,6 +445,10 @@ export function mountClassicalMode({ engine }) {
     });
     running = false; resetRun();
     if (on) {
+      // The 3D wave view is remembered between visits; under the marbles or water its
+      // button is hidden, so it would reappear on returning to Electrons. Switch it off.
+      const surf = document.querySelector('button[aria-label="3D wave surface"]');
+      if (surf?.getAttribute('aria-pressed') === 'true') surf.click();
       layoutKey = ''; readLayout();
       if (startBtn) startBtn.textContent = 'Start';
       if (!raf) raf = requestAnimationFrame(loop);

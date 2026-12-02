@@ -3,6 +3,9 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.7.3 — 2026-12-02
+- Fix: returning from Marbles or Water wave to Electrons showed the 3D wave view (Pablo). Cause: the 3D view is remembered between visits; if it had been on, it stayed on under the marbles or water with its button hidden, and appeared on Electrons. Choosing Marbles or Water wave now switches 3D off (the remembered setting too). Checked headless with the 3D setting stored: Electrons comes back flat.
+
 ## 4.7.2 — 2026-12-02
 - Marbles no longer bounce (Pablo: marbles bouncing back make a mess). A 1.5 cm trench runs along the front of the wall, with gaps where a marble fits through a slit; a marble that would hit the wall or clip a slit edge drops into it (drawn shrinking and fading). Which marbles get through is the same rule as 4.6.1 (centre at least one radius from both edges). The bounce engine of 4.7.1 (marblePath) and its tests are removed.
 - tests/classical.mjs back to 20 checks.
