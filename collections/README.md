@@ -31,4 +31,4 @@ dev site; production receives published resources only.
 - Cards (default): one card per section with the titles only; the description is the tooltip of each title.
 - List: one line per resource with kind, views and level. The visitor's choice of Cards or List is remembered.
 - View is always one table: topics as groups, one column per view, plus the level.
-Full descriptions are on the Apps and Notebooks tabs.
+The Kind filter (All | Apps | Notebooks) applies to every arrangement; `?kind=apps` or `?kind=notebooks` opens it filtered, and the old `?tab=apps` / `?tab=notebooks` links do the same. List rows carry the description on one line.

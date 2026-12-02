@@ -52,6 +52,8 @@
     .companion-row .module-summary { font-size:.86rem; }
     .section-more { font-size:.84rem; margin:.15rem 0 0; }
     .arrange .spacer { flex:1; }
+    .arrange { gap:.5rem 1.1rem; }
+    .arrange .group { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
     /* Cards: every topic and title on one screen */
     .topic-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap:.9rem; }
     .topic-card { margin:0; background:white; border:1px solid var(--border); border-radius:8px; padding:.8rem 1rem .7rem; }
@@ -64,7 +66,8 @@
     .topic-card .card-more { margin:.45rem 0 0; padding-top:.4rem; border-top:1px solid var(--border); font-size:.76rem; color:var(--muted); }
     .topic-card .card-more a { font-weight:400; }
     /* List: one line per resource */
-    .compact .module-row { grid-template-columns:minmax(0, 1fr) auto; padding:.42rem 1rem; }
+    .compact .module-row { grid-template-columns:minmax(150px, .8fr) minmax(0, 2fr) auto; padding:.45rem 1rem; }
+    .compact .module-summary { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; font-size:.85rem; line-height:1.35; }
     .compact .module-title { font-weight:600; }
     .compact .badges { margin-top:0; justify-content:flex-end; }
     .compact .section-header h2 { font-size:1.1rem; }
@@ -89,6 +92,10 @@
     footer p { margin:.25rem 0; }
     footer a { color:var(--blue2); text-decoration:none; }
     @media(max-width:700px) {
+      .compact .module-row { grid-template-columns:1fr; gap:.15rem; }
+      .compact .module-count { text-align:left; }
+      .compact .badges { justify-content:flex-start; }
+      .arrange .spacer { display:none; }
       header h1 { font-size:1.9rem; }
       .search-wrap { position:static; width:min(100%,320px); margin:1rem auto 0; }
       .module-row { grid-template-columns:1fr auto; gap:.3rem .75rem; }
@@ -221,19 +228,15 @@
 </header>
 <main>
   <section class="intro">
-    <p>Browse by topic, or see the complete lists with descriptions under Apps and Notebooks. Learn about our <a href="?tab=mission">mission</a>.</p>
+    <p>Simulations and guided notebooks, by topic. Switch to List for descriptions. Learn about our <a href="?tab=mission">mission</a>.</p>
   </section>
   <nav class="tabs" role="tablist" aria-label="Q-Ontic sections">
     <button class="tab-button" id="tab-modules" role="tab" aria-selected="true" aria-controls="panel-modules" data-tab="modules">Topics</button>
-    <button class="tab-button" id="tab-apps" role="tab" aria-selected="false" aria-controls="panel-apps" data-tab="apps">Apps</button>
-    <button class="tab-button" id="tab-notebooks" role="tab" aria-selected="false" aria-controls="panel-notebooks" data-tab="notebooks">Notebooks</button>
     <button class="tab-button" id="tab-videos" role="tab" aria-selected="false" aria-controls="panel-videos" data-tab="videos">Videos</button>
     <button class="tab-button" id="tab-mission" role="tab" aria-selected="false" aria-controls="panel-mission" data-tab="mission">Mission</button>
     <button class="tab-button" id="tab-team" role="tab" aria-selected="false" aria-controls="panel-team" data-tab="team">Team</button>
   </nav>
   <div id="panel-modules" class="tab-panel" role="tabpanel" aria-labelledby="tab-modules"><div class="arrange" id="arrange" role="group" aria-label="Arrange the resources"></div><div id="homepage"></div></div>
-  <div id="panel-apps" class="tab-panel" role="tabpanel" aria-labelledby="tab-apps" hidden></div>
-  <div id="panel-notebooks" class="tab-panel" role="tabpanel" aria-labelledby="tab-notebooks" hidden></div>
   <div id="panel-videos" class="tab-panel" role="tabpanel" aria-labelledby="tab-videos" hidden></div>
   <div id="panel-mission" class="tab-panel info-panel" role="tabpanel" aria-labelledby="tab-mission" hidden></div>
   <div id="panel-team" class="tab-panel info-panel" role="tabpanel" aria-labelledby="tab-team" hidden></div>
@@ -243,6 +246,9 @@
   <p><a href="?tab=mission">Mission</a> &nbsp;|&nbsp; <a href="?tab=team">Team</a> &nbsp;|&nbsp; <a href="https://www.youtube.com/@QonticLab">Videos</a> &nbsp;|&nbsp; Source code: <a href="https://github.com/qontic/qontic">GitHub</a> &nbsp;|&nbsp; Contact: <a href="mailto:qonticlab@rice.edu">qonticlab@rice.edu</a></p>
 </footer>
 <script>
+  // The address as the page was opened, before the tab code tidies it (old ?tab=apps links).
+  const openedWith = new URLSearchParams(window.location.search);
+
   function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   }
@@ -282,16 +288,6 @@
       <span class="module-summary"><span class="desc" title="${esc(resource.description || "")}">${esc(resource.description || "")}</span>${badgeHtml(resource, { withType })}</span>
       <span class="module-count">${statusBadge(resource)}${kind} <span class="module-arrow">→</span></span>
     </a>`;
-  }
-
-  // Complete lists. Drafts (dev site only) stay in the list, marked "Draft".
-  function renderResourcePanel(resources, type, title, rootId) {
-    const items = resources.filter(resource => resource.type === type).sort((a, b) => a.title.localeCompare(b.title));
-    const released = items.filter(isPublished).length;
-    document.getElementById(rootId).innerHTML = `<section class="collection-section">
-      <div class="section-header"><h2>${esc(title)}</h2><p>${released} available${items.length > released ? `, ${items.length - released} in development (marked Draft)` : ""}</p></div>
-      <div class="module-list">${items.map(resource => resourceRow(resource)).join("") || '<p class="empty">No resources yet.</p>'}</div>
-    </section>`;
   }
 
   function renderVideoPanel(modules) {
@@ -346,12 +342,15 @@
         if ((module.resources || []).some(id => resources.has(id))) more.push(module);
       } else if (item.type === "resource") ids.push(item.id);
     });
-    const list = [...new Set(ids)].map(id => resources.get(id)).filter(Boolean);
+    const list = [...new Set(ids)].map(id => resources.get(id)).filter(Boolean).filter(kindFilter);
     const inSection = new Set(list.map(r => r.id));
     const companions = new Map();
     list.forEach(r => { if (r.companionOf && inSection.has(r.companionOf)) companions.set(r.companionOf, r); });
     return { more, entries: list.filter(r => !(r.companionOf && inSection.has(r.companionOf))).map(r => ({ resource: r, companion: companions.get(r.id) || null })) };
   }
+
+  // Kind filter (All | Apps | Notebooks), set in render(). With Notebooks alone, a guided notebook is listed by itself.
+  let kindFilter = () => true;
 
   const searchText = resource => [resource.title, resource.description, resource.category, ...(resource.badges || []), ...(resource.topics || []), ...(resource.tags || [])].join(" ").toLowerCase();
   const hoverText = resource => [resource.description, (resource.badges || []).join(" · ")].filter(Boolean).join("\n");
@@ -381,11 +380,12 @@
       if (!entries.length) return "";
       const row = (resource, lead, start) => `<a class="module-row catalog-row${lead ? " companion-row" : ""}" href="${esc(resource.url)}" title="${esc(resource.description || "")}" data-search="${esc(searchText(resource))}">
           <span class="module-title">${lead}${esc(resource.title)}${start ? '<span class="badge start">Start here</span>' : ""}</span>
+          <span class="module-summary">${esc(resource.description || "")}</span>
           <span class="module-count">${statusBadge(resource)}${badgeHtml(resource, { withType: true })}</span>
         </a>`;
       return `<section class="collection-section">
         <div class="section-header"><h2>${esc(section.title)}</h2></div>
-        <div class="module-list">${entries.map(({ resource, companion }) => row(resource, "", section.startHere === resource.id) + (companion ? row(companion, "↳ Guided notebook: ", false) : "")).join("")}</div>
+        <div class="module-list">${entries.map(({ resource, companion }) => row(resource, "", section.startHere === resource.id) + (companion ? row(companion, "↳ ", false) : "")).join("")}</div>
       </section>`;
     }).join("")}</div>`;
   }
@@ -421,25 +421,34 @@
     if (!list.length) { root.innerHTML = '<p class="empty">Homepage collection not found.</p>'; return; }
     const LAYOUT_KEY = "qontic-home-layout";
     const savedLayout = () => { try { return localStorage.getItem(LAYOUT_KEY) === "list" ? "list" : "cards"; } catch (error) { return "cards"; } };
+    const KINDS = [["all", "All"], ["apps", "Apps"], ["notebooks", "Notebooks"]];
+    const params = openedWith;
+    let kind = KINDS.some(([id]) => id === params.get("kind")) ? params.get("kind") : ["apps", "notebooks"].includes(params.get("tab")) ? params.get("tab") : "all";
     let current = null, layout = savedLayout();
     const show = id => {
       const chosen = list.find(a => a.id === id) || list[0];
       current = chosen.id;
       const isTable = chosen.id === "view";
-      bar.innerHTML = `<span>Arrange by</span>${list.map(a => `<button type="button" data-by="${esc(a.id)}" aria-pressed="${a === chosen}">${esc(a.label)}</button>`).join("")}
-        ${isTable ? "" : `<span class="spacer"></span><span>Show as</span>${[["cards", "Cards"], ["list", "List"]].map(([value, label]) => `<button type="button" data-layout="${value}" aria-pressed="${layout === value}">${label}</button>`).join("")}`}`;
+      kindFilter = kind === "apps" ? r => r.type === "app" : kind === "notebooks" ? r => r.type === "notebook" : () => true;
+      const group = (label, buttons) => `<span class="group"><span>${label}</span>${buttons}</span>`;
+      bar.innerHTML = group("Arrange by", list.map(a => `<button type="button" data-by="${esc(a.id)}" aria-pressed="${a === chosen}">${esc(a.label)}</button>`).join(""))
+        + group("Kind", KINDS.map(([id, label]) => `<button type="button" data-kind="${id}" aria-pressed="${kind === id}">${label}</button>`).join(""))
+        + (isTable ? "" : `<span class="spacer"></span>` + group("Show as", [["cards", "Cards"], ["list", "List"]].map(([value, label]) => `<button type="button" data-layout="${value}" aria-pressed="${layout === value}">${label}</button>`).join("")));
       root.innerHTML = (isTable ? renderViewTable(data) : layout === "list" ? renderList(chosen.collection, data) : renderCards(chosen.collection, data)) || '<p class="empty">Nothing to show.</p>';
       const url = new URL(window.location.href);
       if (chosen === list[0]) url.searchParams.delete("by"); else url.searchParams.set("by", chosen.id);
+      if (kind === "all") url.searchParams.delete("kind"); else url.searchParams.set("kind", kind);
+      if (["apps", "notebooks"].includes(url.searchParams.get("tab"))) url.searchParams.delete("tab");
       window.history.replaceState(window.history.state, "", url);
       if (document.querySelector('.tab-button[aria-selected="true"]')) { applySearch(); saveCatalogLocation(); }
     };
     bar.onclick = event => {
-      const by = event.target.closest("[data-by]"), as = event.target.closest("[data-layout]");
-      if (as) { layout = as.dataset.layout; try { localStorage.setItem(LAYOUT_KEY, layout); } catch (error) { /* storage unavailable */ } show(current); }
+      const by = event.target.closest("[data-by]"), as = event.target.closest("[data-layout]"), of = event.target.closest("[data-kind]");
+      if (of) { kind = of.dataset.kind; show(current); }
+      else if (as) { layout = as.dataset.layout; try { localStorage.setItem(LAYOUT_KEY, layout); } catch (error) { /* storage unavailable */ } show(current); }
       else if (by) show(by.dataset.by);
     };
-    show(new URLSearchParams(window.location.search).get("by"));
+    show(openedWith.get("by"));
   }
 
   function applySearch() {
@@ -454,7 +463,7 @@
     });
   }
 
-  const catalogTabs = new Set(["modules", "apps", "notebooks", "videos", "mission", "team"]);
+  const catalogTabs = new Set(["modules", "videos", "mission", "team"]);   // old ?tab=apps and ?tab=notebooks open Topics with the kind filter (see render)
   const infoPages = { mission: "about.html", team: "collaborators.html" };
   const infoLoads = new Map();
 
@@ -554,8 +563,6 @@
     .then(response => { if (!response.ok) throw new Error(response.statusText); return response.json(); })
     .then(data => {
       render(data);
-      renderResourcePanel(data.resources || [], "app", "Apps", "panel-apps");
-      renderResourcePanel(data.resources || [], "notebook", "Notebooks", "panel-notebooks");
       renderVideoPanel(data.modules || []);
       document.getElementById("search").addEventListener("input", () => {
         applySearch();
