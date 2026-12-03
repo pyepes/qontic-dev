@@ -46,7 +46,7 @@ export function mountClassical3D({ host }) {
     return m;
   }
   function clear(group) {
-    for (const o of [...group.children]) { group.remove(o); o.geometry?.dispose?.(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.uniforms?.field?.value?.dispose?.(); m.dispose(); }); }
+    for (const top of [...group.children]) { group.remove(top); top.traverse((o) => { o.geometry?.dispose?.(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.uniforms?.field?.value?.dispose?.(); m.dispose(); }); }); }
   }
   // Segments of [0, H] that are not inside the given (sorted) intervals.
   function outside(gaps) {
@@ -252,10 +252,22 @@ export function mountClassical3D({ host }) {
     floats = new THREE.InstancedMesh(new THREE.SphereGeometry(0.016, 14, 10), mat(0xffe082, { roughness: 0.4 }), w.floats.length);
     floats.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     dyn.add(floats);
-    // time-averaged intensity, laid flat on the floor past the screen
-    const xc = L.screenX + gPx + 8, room = (W - xc - 8) * u, pts = [];
-    w.screen.forEach((v, i) => pts.push(new THREE.Vector3(X(xc) + v / w.screenMax * room, -WATER_AMP - 0.035, Z((i + 0.5) / w.screen.length * H))));
-    curve = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffe082 }));
+    // time-averaged intensity, standing upright just past the gutter, like the marbles'
+    // bars: height = |psi|^2 at that point of the screen
+    const xc = X(L.screenX + gPx + 8) + 0.03, y0 = -WATER_AMP - 0.035, hMax = 0.45, pts = [], fill = [];
+    w.screen.forEach((v, i) => {
+      const z = Z((i + 0.5) / w.screen.length * H), y = y0 + v / w.screenMax * hMax;
+      pts.push(new THREE.Vector3(xc, y, z));
+      fill.push(xc, y0, z, xc, y, z);
+    });
+    const idx = [];
+    for (let i = 0; i + 1 < w.screen.length; i++) { const a0 = 2 * i; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
+    const fg = new THREE.BufferGeometry();
+    fg.setAttribute('position', new THREE.Float32BufferAttribute(fill, 3)); fg.setIndex(idx);
+    curve = new THREE.Group();
+    curve.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xffe082, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })));
+    curve.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffe082 })));
+    curve.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(xc, y0, Z(0)), new THREE.Vector3(xc, y0, Z(H))]), new THREE.LineBasicMaterial({ color: 0xffe082, transparent: true, opacity: 0.5 })));
     dyn.add(curve);
     water = { behind, fronts, cascades, tex };
   }

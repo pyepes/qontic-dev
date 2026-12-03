@@ -3,6 +3,9 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.10.2 — 2026-12-02
+- 3D water: the intensity curve stands upright just past the screen gutter (height = |ψ|², filled, translucent), like the marbles' bars, instead of lying flat on the floor (Pablo). Physics text: the curve is |ψ|², the time average of the height squared; |ψ| is the largest height a float reaches; |ψ|² is what pairs with counts per bin.
+
 ## 4.10.1 — 2026-12-02
 - Marbles no longer look split between two bins (Pablo). A marble reaching the screen near a divider was drawn falling straight down onto it. Now the bin is fixed by where the marble reaches the screen (the same bin it is counted in) and, as it drops, the dividers guide it to the centre of that bin, in 2D and 3D. Counts unchanged.
 
