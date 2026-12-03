@@ -1,15 +1,15 @@
-import {mountFlowOverlay} from './flow-overlay.js?cache=te480';
-import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,classicalPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te480';
-import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te480';
-import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te480';
-import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te480';
-import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation} from './source-packet-model.js?cache=te480';
-import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te480';
-import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te480';
-import {createNumericalEngine} from './numerical-engine.js?cache=te480';
-import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te480';
-import {paintPhaseLegend} from './phase-legend-classic.js?cache=te480';
-import {classifySlitSide} from './source-packet-model.js?cache=te480';
+import {mountFlowOverlay} from './flow-overlay.js?cache=te481';
+import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,classicalPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te481';
+import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te481';
+import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te481';
+import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te481';
+import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation} from './source-packet-model.js?cache=te481';
+import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te481';
+import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te481';
+import {createNumericalEngine} from './numerical-engine.js?cache=te481';
+import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te481';
+import {paintPhaseLegend} from './phase-legend-classic.js?cache=te481';
+import {classifySlitSide} from './source-packet-model.js?cache=te481';
 export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  physicsEquations.mask='\\phi(y,L^+)=T(y)\\phi(y,L^-),\\qquad T(y)=\\frac1C\\sum_{j\\,\\mathrm{open}}a_j e^{-(y-y_j)^2/(4\\sigma_a^2)},\\quad 0\\le a_j\\le1';
  const panel=document.createElement('div');panel.className='packet-settings';
@@ -96,7 +96,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
   const requestedSeparation=userSep;
   separationRange.max=separationNumber.max=dynamicSeparationMax;
   separationRange.value=separationNumber.value=String(Math.max(separationMin,Math.min(dynamicSeparationMax,requestedSeparation)));
-  {const st=document.getElementById('nice-fringes-status'),note=requestedSeparation>physicalSepMax+.5?(level==='basic'?`With more slits the largest separation is ${dynamicSeparationMax} nm, so they all fit on the screen (you set ${Math.round(requestedSeparation)} nm; it comes back with fewer slits).`:`Slit separation limited to ${dynamicSeparationMax} nm (you set ${Math.round(requestedSeparation)} nm): the source and the screen must cover every open slit. It comes back when the limit allows.`):'';
+  {const st=document.getElementById('nice-fringes-status'),note=requestedSeparation>physicalSepMax+.5?(()=>{const n=+(document.getElementById('slit-count')?.value||0),req=Math.round(requestedSeparation);return level==='basic'?`${n>1?n+' slits':'These slits'} ${req} nm apart do not fit in front of the source, so the separation is set to ${dynamicSeparationMax} nm. With fewer slits it goes back to ${req} nm.`:`${n>1?n+' slits':'These slits'} ${req} nm apart do not fit: the source and the screen must cover every open slit, so the separation is set to ${dynamicSeparationMax} nm. It goes back to ${req} nm when the slits fit again (fewer slits, or a wider source or screen).`;})():'';
    if(st&&(note||st.textContent===sepLimitNote)){st.textContent=note;}sepLimitNote=note;}
   slitSeparation=+separationRange.value;
   screenHeight=+screenRange.value;
@@ -846,7 +846,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  function drawWave(){ensure();drawSourceWave();}
  async function ensureSurface3D(){
   if(surface3D)return surface3D;
-  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te480').then(({mountPacketSurface3D})=>{
+  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te481').then(({mountPacketSurface3D})=>{
    surface3D=mountPacketSurface3D({host:document.getElementById('canvas-container')});configureSurfaceEditor();surface3D.configureHeight(surfaceHeightMode,mode=>{surfaceHeightMode=mode;localStorage.setItem('qontic-double-slit-surface-height',mode);draw();});surface3D.setVisible(surfaceView);surface3D.setEditing(geometryEditing);draw();return surface3D;
   }).catch(error=>{surface3DLoad=null;surfaceView=false;syncSurfaceView();console.error('Unable to start the 3D renderer',error);});
   return surface3DLoad;
@@ -1443,7 +1443,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
    const parts=groups.map((g,b)=>swatch(slitColorOf('k'+(g[0]-1)),detectedSlotsLabel(p,g))).join(' · ');
    lines.push((level==='basic'?'Wave colours: with a detector the wave behind the wall splits into parts that no longer interfere; each colour is one part: ':'Wave colours with detectors: one part of the wave per detector record, drawn separately because the parts no longer interfere (no common phase to colour): ')+parts+'.'+(interpretation!=='bohmian'?' Hits get the colour of their record, and the D that fired flashes.':''));
   }
-  if(niceInfo&&niceInfo.fp===fingerprint)lines.push('<b>Nice fringes:</b> '+niceInfo.text);
+  if(niceInfo&&niceInfo.fp===fingerprint)lines.push('<b>Best settings:</b> '+niceInfo.text);
   else if(niceInfo){niceInfo=null;const el=document.getElementById('nice-fringes-status');if(el&&el.textContent.includes('details below'))el.textContent='';}
   const colours=lines.map(l=>`<p class="cap-legend">${l}</p>`).join('');
   const hitText=pwMode==='slit'?'dots = hits per pixel (coloured by slit) with ±√n error bars':pwMode==='spectrum'?'dots = hits per pixel (coloured by wall position) with ±√n error bars':swatch(pwMode==='uniform'?colorPart:colorHit,'dots = hits per pixel with ±√n error bars');

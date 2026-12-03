@@ -3,6 +3,11 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.11.1 — 2026-12-03
+- Send menu on the same row as the two buttons (Pablo: more compact panel). Row font 13 px so all three fit at 340 px.
+- "Nice fringes" renamed "Best settings", with a neutral tooltip, so the label does not tell students what electrons will do before they predict it (Pablo). Behaviour unchanged; it was already hidden for marbles and water.
+- Separation-limit note rewritten (Pablo found it unclear): "8 slits 760 nm apart do not fit in front of the source, so the separation is set to 109 nm. With fewer slits it goes back to 760 nm."
+
 ## 4.11.0 — 2026-12-02
 - Water: one curve at a time, chosen with a new water-only **Curve** menu (Intensity |ψ|² / Amplitude |ψ|) (Pablo).
 - Water: **Wave height** slider, 0.1–0.8 cm, default 0.5 cm (Pablo). Sets the incoming crest height: 2D contrast, 3D surface height (at the tank's scale), floats and cascades. The curves are on a fixed scale (full width at 0.8 cm), so |ψ| grows in proportion and |ψ|² with the square, while the pattern stays put (linear waves). Physics text explains this and the limit (large waves are not linear).

@@ -536,8 +536,11 @@ details.te-close-box > summary.te-close-summary { cursor:pointer; list-style:rev
 .te-num-look[hidden] { display:none !important; }
 
 /* Classical baseline (Send: Marbles / Water wave), 4.6 */
-.classical-pick{display:flex;flex:1 1 100%;align-items:center;gap:8px;font-weight:600;margin:0 0 6px}
-.classical-pick select{padding:3px 6px;font:inherit;font-weight:500}
+.classical-pick{display:flex;flex:0 0 auto;align-items:center;gap:6px;font-weight:600;margin:0}
+.analytical-template #experiment-bar{align-items:center}
+.analytical-template #experiment-bar{gap:6px}
+.analytical-template #experiment-bar button{min-width:0;white-space:nowrap;padding-left:4px;padding-right:4px;font-size:13px}
+.classical-pick select{padding:3px 2px;font:inherit;font-weight:500;font-size:13px}
 #canvas-container #classicalCanvas{position:absolute;left:0;top:0;width:100%;height:100%;z-index:20}
 #classicalCanvas[hidden],#classical-panel[hidden],#classical-caption[hidden]{display:none!important}
 #classical-panel{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:4px 0 6px;font-size:13px}
