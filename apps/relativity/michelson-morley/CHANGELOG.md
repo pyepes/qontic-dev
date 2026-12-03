@@ -1,5 +1,15 @@
 # Michelson–Morley: Two Accounts — changelog
 
+## 0.2.7 (2026-12-02)
+Framing decided by Pablo: Einstein's is the accepted view; the alternative can give deeper insight. Wording only; no change to the model or the numbers.
+- Lorentz caption: "really shortened" → "shortened by its internal forces" ("really" implied the shortening is not real for Einstein). Einstein caption: shortening and slow clock "follow from the geometry of spacetime".
+- Moving verdict: Einstein's reading also has the apparatus clock running slow in that frame. Both verdict: "just one frame among many" → "one frame among many".
+- Einstein's Owes: the defence is now the standard one, spacetime geometry (Minkowski), not "the principles are the explanation". Physics tab: one paragraph on Minkowski's 1908 recasting; reference 7 added (Raum und Zeit, Phys. Z. 10, 104 (1909)).
+- Lorentz's Owes cites Bell only; Brown is cited for the dynamical view without a true rest frame.
+- Rationale: Einstein's route called the accepted one; Bell and Brown's claim of deeper explanation attributed to them, with the geometric reply.
+- Physics tab, history: the account is Lorentz's as later authors reconstruct it; FitzGerald (1889) proposed a contraction of order v²/c², the exact factor came later with Larmor and Lorentz; the electromagnetic nature of the binding forces was Lorentz's supposition.
+- Rationale, quantum parallel: an alternative can show what the accepted view leaves implicit; standard quantum mechanics has an open measurement problem that relativity lacks.
+
 ## 0.2.6 (2026-12-02)
 After a ten-student simulated review of 0.2.5 (project doc 2026-12-02-michelson-morley-0.2.6-student-review). No change to the model or the numbers.
 - Bug: at 0.05 c the clock question showed "2.00", "2.00", "2.01" and marked one "2.00" wrong. Answers now get as many decimals as needed to differ (2.000 / 2.003 / 2.005).

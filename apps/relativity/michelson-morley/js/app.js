@@ -3,7 +3,7 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=0.2.6';
+import { APP_RELEASE } from './release.js?v=0.2.7';
 import { makeRun, pulseAt, delay, gammaOf, markerInApparatusFrame } from './optics.js?v=0.2.2';
 
 mountQonticShell({
@@ -274,8 +274,8 @@ function glow(x, y, color) {
 function captions(run) {
   if (run.account === 'classical') return [['', 'The expectation that failed: light at c through a resting ether, and an apparatus that keeps its shape.']];
   if (run.account === 'lorentz') return [
-    ['Lorentz', `if this is the true rest frame (his ether), ${state.thetaDeg % 90 ? 'lengths along the motion are' : 'the moving arm is'} really shortened by its internal forces, and this is the true time.`],
-    ['Einstein', 'one frame among many; the shortening and the slow clock follow from the two principles.'],
+    ['Lorentz', `if this is the true rest frame (his ether), ${state.thetaDeg % 90 ? 'lengths along the motion are' : 'the moving arm is'} shortened by its internal forces, and this is the true time.`],
+    ['Einstein', 'one frame among many; the shortening and the slow clock follow from the geometry of spacetime.'],
   ];
   return [
     ['Lorentz', 'what the apparatus’s shortened rulers and slow clock report; its motion through the true rest frame cannot be detected.'],
@@ -485,7 +485,7 @@ function updateResults() {
 // ---------------------------------------------------------------- verdict
 const TRADE = '<div class="trade">'
   + '<div><h3>Lorentz</h3><p><b>Keeps:</b> one true rest frame (his ether) and one true time.</p><p><b>Adds:</b> moving bodies shorten and moving clocks slow, because the forces inside them change.</p><p><b>Owes:</b> a reason why no experiment can find the true rest frame. Defenders reply that this follows if all the forces that hold matter together share the same symmetry.</p></div>'
-  + '<div><h3>Einstein</h3><p><b>Keeps:</b> the old principle that uniform motion cannot be detected, now extended to light.</p><p><b>Adds:</b> light moves at c for every observer; lengths, durations and simultaneity depend on the frame.</p><p><b>Owes:</b> a physical account of why rods and clocks obey the principles. Defenders reply that the principles are the explanation.</p></div>'
+  + '<div><h3>Einstein</h3><p><b>Keeps:</b> the old principle that uniform motion cannot be detected, now extended to light.</p><p><b>Adds:</b> light moves at c for every observer; lengths, durations and simultaneity depend on the frame.</p><p><b>Owes:</b> an account of why rods and clocks obey the principles. Defenders reply that the geometry of spacetime, as Minkowski showed, is the explanation: it fixes how lengths and durations compare between frames.</p></div>'
   + '</div>';
 
 function finish() {
@@ -515,11 +515,11 @@ function finish() {
     }
     const angle = state.thetaDeg % 90 ? ' With the apparatus moving the arms look tilted, because only lengths along the motion shorten.' : '';
     if (state.view === 'moving') {
-      text = `Together. Time in this frame ${fmt(2 * G)}; apparatus clock ${fmt(T1)} L/c. ${state.thetaDeg % 90 ? `Lengths along the motion are ${fmt(1 / G)} of their rest value, which exactly makes up for the slower round trips.` : `The arm along the motion is ${fmt(1 / G)} of its rest length, which exactly makes up for its slower round trip.`}${angle} If this is the true rest frame, Lorentz reads ${fmt(2 * G)} as the true time and the apparatus clock as slow. Einstein reads ${fmt(2 * G)} as the time in one frame among many.`;
+      text = `Together. Time in this frame ${fmt(2 * G)}; apparatus clock ${fmt(T1)} L/c. ${state.thetaDeg % 90 ? `Lengths along the motion are ${fmt(1 / G)} of their rest value, which exactly makes up for the slower round trips.` : `The arm along the motion is ${fmt(1 / G)} of its rest length, which exactly makes up for its slower round trip.`}${angle} If this is the true rest frame, Lorentz reads ${fmt(2 * G)} as the true time and the apparatus clock as slow. Einstein reads ${fmt(2 * G)} as the time in one frame among many, in which the apparatus clock also runs slow.`;
     } else if (state.view === 'rest') {
       text = `Together at ${fmt(T1)} L/c on the apparatus clock. Einstein: the apparatus is at rest, both arms are L, and light goes at c out and back. Lorentz: the same numbers, read off shortened rulers and a slow clock whose motion through the true rest frame cannot be detected.`;
     } else {
-      text = `Same events, two frames: in both panels the halves are back together at ${fmt(T1)} L/c on the apparatus clock. Lorentz and Einstein draw the same two pictures. They disagree on what is behind them: whether the top frame is the true rest frame or just one frame among many.${angle}` + TRADE;
+      text = `Same events, two frames: in both panels the halves are back together at ${fmt(T1)} L/c on the apparatus clock. Lorentz and Einstein draw the same two pictures. They disagree on what is behind them: whether the top frame is the true rest frame or one frame among many.${angle}` + TRADE;
     }
   }
   const lead = right === null ? '' : `<strong>${right ? 'Right.' : 'Not quite.'}</strong> ${chose}`;
