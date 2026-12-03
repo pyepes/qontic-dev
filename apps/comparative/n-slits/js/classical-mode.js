@@ -10,10 +10,9 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te475';
+} from './classical-engine.js?cache=te476';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
-const BINS = 60;
 
 export function mountClassicalMode({ engine }) {
   const host = document.getElementById('canvas-container');
@@ -151,7 +150,8 @@ export function mountClassicalMode({ engine }) {
     ctx.stroke();
     ctx.strokeStyle = '#81e7f5'; ctx.lineWidth = 1.5;
     for (const [a, b] of openings) { ctx.beginPath(); ctx.moveTo(wallX - 9, a); ctx.lineTo(wallX + 9, a); ctx.moveTo(wallX - 9, b); ctx.lineTo(wallX + 9, b); ctx.stroke(); }
-    // screen
+    // screen (water only: marbles end in the bin trench)
+    if (mode === 'marbles') { ctx.restore(); return; }
     ctx.strokeStyle = '#8a9bab'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(L.screenX, 0); ctx.lineTo(L.screenX, height); ctx.stroke();
     ctx.restore();
@@ -173,6 +173,29 @@ export function mountClassicalMode({ engine }) {
   // The trench in front of the wall: 1.5 cm wide, with gaps where a marble fits through
   // a slit (the opening less one marble radius on each side).
   const trenchX = () => L.wallX - 3 - 1.5 / L.cm;
+  // The bin trench at the screen: 1.5 cm wide, split into bins at least 1.25 cm long
+  // (a marble is 1 cm), so each marble drops into one bin. The histogram counts them.
+  const binTrenchW = () => 1.5 / L.cm;
+  const nBins = () => Math.max(16, Math.min(60, Math.floor(L.height * L.cm / 1.25)));
+  function drawBinTrench(counts, maxCount) {
+    const x0 = L.screenX, w = binTrenchW(), n = nBins(), bh = L.height / n;
+    ctx.save();
+    const g = ctx.createLinearGradient(x0, 0, x0 + w, 0);
+    g.addColorStop(0, '#0f1820'); g.addColorStop(0.5, '#05090d'); g.addColorStop(1, '#0f1820');
+    ctx.fillStyle = g; ctx.fillRect(x0, 0, w, L.height);
+    // marbles collected in each bin: the bin fills up as marbles land
+    for (let i = 0; i < n; i++) {
+      const c = counts[i] || 0; if (!c) continue;
+      ctx.fillStyle = `rgba(223,232,238,${(0.12 + 0.55 * Math.min(1, c / maxCount)).toFixed(3)})`;
+      ctx.fillRect(x0 + 1, i * bh + 1, w - 2, bh - 2);
+    }
+    ctx.strokeStyle = 'rgba(160,190,210,.45)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= n; i++) { const y = Math.round(i * bh) + 0.5; ctx.moveTo(x0, y); ctx.lineTo(x0 + w, y); }
+    ctx.moveTo(x0 + 0.5, 0); ctx.lineTo(x0 + 0.5, L.height); ctx.moveTo(x0 + w - 0.5, 0); ctx.lineTo(x0 + w - 0.5, L.height);
+    ctx.stroke();
+    ctx.restore();
+  }
   function drawTrench() {
     const x0 = trenchX(), w = L.wallX - 3 - x0;
     const gaps = L.openings.map(([a, b]) => [a + L.r, b - L.r]).filter(([a, b]) => b > a);
@@ -194,20 +217,17 @@ export function mountClassicalMode({ engine }) {
   function drawMarbles() {
     const { screenX, width, height } = L;
     drawTrench();
-    // hits on the screen: dots in a thin band just past the screen line
-    for (const h of hits) {
-      ctx.fillStyle = bySlit.checked ? SLIT_COLORS[slitIds[h.slit] % 8] : '#dfe8ee';
-      ctx.fillRect(screenX + 2 + h.jx, h.y - 1, 2, 2);
-    }
-    // pile: histogram to the right of the screen, stacked by slit
-    const binH = height / BINS;
+    // bins: the marbles that dropped into each bin of the trench at the screen; the
+    // histogram to the right counts them, stacked by slit
+    const nb = nBins(), binH = height / nb;
     const nSl = L.openings.length;
-    const counts = Array.from({ length: nSl }, (_, s) => binHits(hits.filter((h) => h.slit === s).map((h) => h.y), height, BINS));
-    const total = counts.length ? counts[0].map((_, i) => counts.reduce((a, c) => a + c[i], 0)) : [];
+    const counts = marbleCounts();
+    const total = counts.length ? counts[0].map((_, i) => counts.reduce((a, c) => a + c[i], 0)) : new Array(nb).fill(0);
     const maxCount = Math.max(8, ...total);
-    const room = width - screenX - 22;
-    for (let i = 0; i < BINS; i++) {
-      let x = screenX + 14;
+    drawBinTrench(total, maxCount);
+    const hx = screenX + binTrenchW() + 8, room = width - hx - 8;
+    for (let i = 0; i < nb; i++) {
+      let x = hx;
       for (let s = 0; s < nSl; s++) {
         const len = counts[s][i] / maxCount * room;
         if (len <= 0) continue;
@@ -227,7 +247,7 @@ export function mountClassicalMode({ engine }) {
     ctx.globalAlpha = 1;
     ctx.globalAlpha = 1;
     label('marbles', 10, 10);
-    label('pile on the screen', width - 8, 10, 'right');
+    label('marbles in each bin', width - 8, 10, 'right');
   }
 
   // Gutter for the water cascades: 1.2 cm wide.
@@ -404,7 +424,7 @@ export function mountClassicalMode({ engine }) {
   const waterSpeed = () => 0.09 * (L?.width || 800) * speed();
 
   function marbleCounts() {
-    return Array.from({ length: L.openings.length }, (_, sl) => binHits(hits.filter((h) => h.slit === sl).map((h) => h.y), L.height, BINS));
+    return Array.from({ length: L.openings.length }, (_, sl) => binHits(hits.filter((h) => h.slit === sl).map((h) => h.y), L.height, nBins()));
   }
   const waterPhase = () => 2 * Math.PI * (t * waterSpeed() / L.lambda);
 
@@ -413,7 +433,7 @@ export function mountClassicalMode({ engine }) {
   function sync3d() {
     const on = want3d();
     if (on && !view3d) {
-      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te475').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
+      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te476').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
         .catch((e) => { console.error('3D view unavailable', e); threeOn = false; view3dLoading = null; syncSurfaceBtn(); });
       return;
     }
@@ -434,7 +454,7 @@ export function mountClassicalMode({ engine }) {
     view3d.update({
       key: layoutKey, mode, L, water, phase: mode === 'water' ? waterPhase() : 0, time: t * speed(),
       gutterPx: gutterPx(), outsideOpenings: outsideOpenings(),
-      flying, counts: mode === 'marbles' ? marbleCounts() : [], bySlit: bySlit.checked,
+      flying, counts: mode === 'marbles' ? marbleCounts() : [], binTrenchW: L ? binTrenchW() : 0, bySlit: bySlit.checked,
       slitColor: (sl) => SLIT_COLORS[slitIds[sl] % 8], trenchX: trenchX(), light: light(), background: bg(),
     });
   }
@@ -511,7 +531,7 @@ export function mountClassicalMode({ engine }) {
   function updateCaption() {
     if (mode === 'marbles') {
       const n = hits.length;
-      caption.textContent = `Marbles (1 cm) fly in straight lines. Those that do not fit through a slit fall into the trench in front of the wall; the others go on to the screen. Each open slit makes its own pile; with two slits open the screen shows the two piles added together. ${n ? n + ' marble' + (n === 1 ? '' : 's') + ' on the screen.' : 'Press Start.'}`;
+      caption.textContent = `Marbles (1 cm) fly in straight lines. Those that do not fit through a slit fall into the trench in front of the wall; the others go on to the screen and drop into the bins there; the bars count the marbles in each bin. Each open slit makes its own pile; with two slits open the bins show the two piles added together. ${n ? n + ' marble' + (n === 1 ? '' : 's') + ' in the bins.' : 'Press Start.'}`;
     } else {
       caption.textContent = 'A water wave goes through each slit and spreads out in circles; where it reaches the wall or the screen it spills into a gutter, so nothing comes back. Where crest meets crest the floats bob hard (bright bands on the right); where crest meets trough they stay still (dark bands). Change the wavelength or the slit separation and watch the bands move.';
     }
@@ -536,12 +556,13 @@ export function mountClassicalMode({ engine }) {
         m.fall -= dt / 0.35;
         m.x += m.vx * dt * 0.25; m.y += m.vy * dt * 0.25;
         if (m.fall > 0) keep.push(m);
+        else if (m.land) hits.push({ y: m.yScreen, slit: m.slit });   // landed in its bin
         continue;
       }
       m.x += m.vx * dt; m.y += m.vy * dt;
       if (m.slit < 0 && m.x >= tx) { m.fall = 1; keep.push(m); continue; }
       if (m.slit >= 0 && m.x >= L.screenX) {
-        if (m.yScreen >= 0 && m.yScreen < L.height) hits.push({ y: m.yScreen, slit: m.slit, jx: Math.random() * 8 });
+        if (m.yScreen >= 0 && m.yScreen < L.height) { m.fall = 1; m.land = true; m.vy = 0; keep.push(m); }
         continue;
       }
       if (m.y < -10 || m.y > L.height + 10) continue;

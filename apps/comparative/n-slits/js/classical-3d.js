@@ -68,7 +68,6 @@ export function mountClassical3D({ host }) {
     const tick = mat(0x81e7f5, { emissive: 0x1c4a52 });
     for (const [a, b] of L.openings) for (const y of [a, b]) stat.add(box(X(L.wallX) - 0.02, X(L.wallX) + 0.02, Z(y) - 0.004, Z(y) + 0.004, 0, WALL_H + 0.01, tick));
     // screen
-    if (s.mode === 'marbles') stat.add(box(X(L.screenX) - 0.01, X(L.screenX) + 0.01, Z(0), Z(H), 0, SCREEN_H, screenMat));   // water ends in a cascade instead
     if (s.mode === 'marbles') buildMarbles(s); else buildWater(s);
     built = s.key + '|' + s.mode;
   }
@@ -77,7 +76,16 @@ export function mountClassical3D({ host }) {
     const L = s.L, board = mat(0x4a6578), tx = s.trenchX, tEnd = L.wallX - 3;
     // board: everything except the trench, which is open between its gaps
     stat.add(box(X(0), X(tx), Z(0), Z(H), -0.02, 0, board));
-    stat.add(box(X(tEnd), X(W), Z(0), Z(H), -0.02, 0, board));
+    const bx0 = L.screenX, bx1 = L.screenX + s.binTrenchW;
+    stat.add(box(X(tEnd), X(bx0), Z(0), Z(H), -0.02, 0, board));
+    stat.add(box(X(bx1), X(W), Z(0), Z(H), -0.02, 0, board));
+    // bin trench at the screen: floor, sides and one divider per bin
+    const nb = s.counts[0]?.length || 40, bh = H / nb;
+    const dk = mat(0x0b1218), sd = mat(0x1a2631), dv = mat(0x8a9bab);
+    stat.add(box(X(bx0), X(bx1), Z(0), Z(H), -TRENCH_DEPTH - 0.01, -TRENCH_DEPTH, dk));
+    stat.add(box(X(bx0) - 0.004, X(bx0), Z(0), Z(H), -TRENCH_DEPTH, 0, sd));
+    stat.add(box(X(bx1), X(bx1) + 0.004, Z(0), Z(H), -TRENCH_DEPTH, 0, sd));
+    for (let i = 0; i <= nb; i++) stat.add(box(X(bx0), X(bx1), Z(i * bh) - 0.002, Z(i * bh) + 0.002, -TRENCH_DEPTH, 0.004, dv));
     const gaps = L.openings.map(([a, b]) => [a + L.r, b - L.r]).filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0]);
     for (const [a, b] of gaps) stat.add(box(X(tx), X(tEnd), Z(a), Z(b), -0.02, 0, board));   // bridges at the slits
     const dark = mat(0x0b1218), side = mat(0x1a2631);
@@ -281,7 +289,7 @@ export function mountClassical3D({ host }) {
       marbles.count = n;
       marbles.instanceMatrix.needsUpdate = true;
       if (marbles.instanceColor) marbles.instanceColor.needsUpdate = true;
-      // the pile: one bar per screen bin past the screen, stacked by slit, height = count
+      // the histogram: one bar per bin, past the bin trench, stacked by slit, height = count
       const bins = s.counts[0]?.length || 0, binH = H / Math.max(1, bins);
       const total = bins ? s.counts[0].map((_, i) => s.counts.reduce((a, cnt) => a + cnt[i], 0)) : [];
       const maxCount = Math.max(8, ...total), hMax = 0.45;
@@ -291,7 +299,7 @@ export function mountClassical3D({ host }) {
         for (let sl = 0; sl < s.counts.length; sl++) {
           const h = s.counts[sl][i] / maxCount * hMax;
           if (h <= 0) continue;
-          m4.compose(v3.set(X(L.screenX) + 0.05, y0 + h / 2, Z((i + 0.5) * binH)), q, sc.set(0.05, h, binH * u * 0.9));
+          m4.compose(v3.set(X(L.screenX + s.binTrenchW) + 0.05, y0 + h / 2, Z((i + 0.5) * binH)), q, sc.set(0.05, h, binH * u * 0.9));
           bars.setMatrixAt(b, m4);
           bars.setColorAt(b, col.set(s.bySlit ? s.slitColor(sl) : '#dfe8ee'));
           y0 += h; b++;

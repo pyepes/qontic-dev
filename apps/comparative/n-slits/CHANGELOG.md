@@ -3,6 +3,9 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.10.0 — 2026-12-02
+- Marbles: a bin trench at the screen (Pablo: like the trench at the wall, more realistic). 1.5 cm wide, split into bins of at least 1.25 cm (a marble is 1 cm; 38 bins for the default 48 cm screen, was 60 histogram bins narrower than a marble). A marble reaching the screen drops into the bin in front of it and is counted when it lands; each bin lightens as it fills, and the histogram right of the trench counts the marbles in each bin. The screen line and the scatter of dots are gone. 3D: the same trench with dividers cut into the board, marbles drop into it, bars stand past it. Physics unchanged (same landing points; only the bin width changed).
+
 ## 4.9.2 — 2026-12-02
 - 2D water: the zone about 40–60° from the beam still looked blurred (Pablo). Cause: physics, not drawing. It is the single-slit diffraction minimum (sin θ = λ/a: 41° for λ = 2.7 cm, a = 4.1 cm), where |ψ| is 4–11% of its value straight ahead over a wide band (computed with the engine at 25 cm). With display exponent 1/2 those waves showed at about 30% contrast, which read as a smear. Exponent now 0.35 (also in 3D, floats and cascades, which share the same display field): the small waves there show as crisp crests, and the true nodal lines stay as thin calm seams. Physics text updated with the reason.
 
