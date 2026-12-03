@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te473';
+} from './classical-engine.js?cache=te474';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 const BINS = 60;
@@ -89,7 +89,6 @@ export function mountClassicalMode({ engine }) {
     L.cm = cmPerPx(g.width);                 // cm per canvas pixel
     L.r = MARBLE_CM / 2 / L.cm;              // marble radius in pixels
     updateUnits(true);
-    if (cv.width !== g.width || cv.height !== g.height) { cv.width = g.width; cv.height = g.height; }
     return true;
   }
 
@@ -137,8 +136,7 @@ export function mountClassicalMode({ engine }) {
       const [dr, di] = compress(re, im);
       edge.push({ re: dr, im: di });
     }
-    off.width = grid.nx; off.height = grid.ny;
-    water = { key: layoutKey, pts, grid, dre, dim, ref: 1, screen, screenMax: screenMax || 1, floats, edge, img: offCtx.createImageData(grid.nx, grid.ny) };
+    water = { key: layoutKey, pts, grid, dre, dim, ref: 1, screen, screenMax: screenMax || 1, floats, edge, img: null };
   }
 
   // ---- drawing -------------------------------------------------------------------------
@@ -274,25 +272,82 @@ export function mountClassicalMode({ engine }) {
     const c = Math.cos(phase), s = Math.sin(phase);
     const hi = light() ? [210, 236, 250] : [170, 225, 245], lo = light() ? [40, 90, 140] : [12, 40, 70], mid = [(hi[0] + lo[0]) / 2, (hi[1] + lo[1]) / 2, (hi[2] + lo[2]) / 2];
     const col = (v) => { v = Math.tanh(1.3 * v); const a = (v + 1) / 2; return [lo[0] + (hi[0] - lo[0]) * a, lo[1] + (hi[1] - lo[1]) * a, lo[2] + (hi[2] - lo[2]) * a]; };
-    // incoming straight wave, in front of the wall
-    for (let x = 0; x < wallX; x += 2) {
-      const [r, g, b] = col(Math.cos(k * (x - wallX) - phase));
-      ctx.fillStyle = `rgb(${r | 0},${g | 0},${b | 0})`;
-      ctx.fillRect(x, 0, 2, height);
+    // The water is drawn pixel by pixel at the screen's own resolution (up to ~1 M
+    // pixels), from 0 to the screen. Behind the wall the surface height
+    // v = Re[D exp(-i omega t)] is computed on the coarse grid (about 15 points per
+    // wavelength) and interpolated per pixel; colour is applied after interpolation, so
+    // crests stay sharp instead of being smeared by scaling up a coloured image. A light
+    // from the upper left shades the slopes, as the lamp does in a ripple tank.
+    const { grid } = water;
+    const { nx, ny, step } = grid;
+    const n = nx * ny;
+    if (!water.V || water.V.length !== n) { water.V = new Float32Array(n); water.GX = new Float32Array(n); water.GY = new Float32Array(n); }
+    const V = water.V, GX = water.GX, GY = water.GY;
+    for (let i = 0; i < n; i++) V[i] = water.dre[i] * c + water.dim[i] * s;
+    for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
+      const i = iy * nx + ix;
+      const xl = ix > 0 ? i - 1 : i, xr = ix < nx - 1 ? i + 1 : i;
+      const yu = iy > 0 ? i - nx : i, yd = iy < ny - 1 ? i + nx : i;
+      GX[i] = (V[xr] - V[xl]) / (((xr - xl) || 1) * step);
+      GY[i] = (V[yd] - V[yu]) / ((((yd - yu) / nx) || 1) * step);
     }
-    // behind the wall: Re[psi exp(-i omega t)]
-    const { grid, img, ref } = water;
-    const d = img.data;
-    for (let i = 0; i < grid.re.length; i++) {
-      const v = water.dre[i] * c + water.dim[i] * s;
-      const [r, g, b] = col(v);
-      d[4 * i] = r; d[4 * i + 1] = g; d[4 * i + 2] = b; d[4 * i + 3] = 255;
+    const dpr = window.devicePixelRatio || 1;
+    const sc = Math.max(1, Math.min(dpr, Math.sqrt(1.0e6 / (screenX * height))));
+    const W = Math.max(1, Math.round(screenX * sc)), H = Math.max(1, Math.round(height * sc));
+    if (off.width !== W || off.height !== H || !water.img || water.img.width !== W || water.img.height !== H) {
+      off.width = W; off.height = H; water.img = offCtx.createImageData(W, H);
     }
-    offCtx.putImageData(img, 0, 0);
+    // colour lookup: a in [0, 1] -> rgb
+    const lutKey = light() ? 'l' : 'd';
+    if (water.lutKey !== lutKey) {
+      const lut = new Uint8ClampedArray(256 * 3);
+      for (let j = 0; j < 256; j++) { const q = j / 255; for (let ch = 0; ch < 3; ch++) lut[3 * j + ch] = lo[ch] + (hi[ch] - lo[ch]) * q; }
+      water.lut = lut; water.lutKey = lutKey;
+    }
+    const lut = water.lut, d = water.img.data;
+    const LX = -0.55, LY = -0.35;                     // light direction (upper left)
+    // tanh through lookup tables (no Math.tanh per pixel)
+    if (!water.th) { const th = new Float32Array(2049); for (let j = 0; j <= 2048; j++) th[j] = Math.tanh((j - 1024) / 256); water.th = th; }
+    const th = water.th;
+    const T = (x) => { let j = (x * 256 + 1024) | 0; return th[j < 0 ? 0 : j > 2048 ? 2048 : j]; };
+    const ik = 1 / k;
+    const shade = (v, gx, gy) => {
+      let a = 0.5 + 0.4 * T(2.4 * v) + 0.16 * T(1.1 * (gx * LX + gy * LY) * ik);
+      a = a < 0 ? 0 : a > 1 ? 1 : a;
+      return (a * 255) | 0;
+    };
+    // per-column interpolation weights
+    const colI = new Int32Array(W), colF = new Float32Array(W), colX = new Float32Array(W);
+    for (let px = 0; px < W; px++) {
+      const x = (px + 0.5) / sc; colX[px] = x;
+      let fx = (x - grid.x0) / step; if (fx < 0) fx = 0; if (fx > nx - 1.001) fx = nx - 1.001;
+      colI[px] = fx | 0; colF[px] = fx - (fx | 0);
+    }
+    // incoming plane wave in front of the wall: one value per column
+    const inc = new Uint8Array(W);
+    for (let px = 0; px < W; px++) { const ph = k * (colX[px] - wallX) - phase; inc[px] = shade(Math.cos(ph), -k * Math.sin(ph), 0); }
+    for (let py = 0; py < H; py++) {
+      let fy = (py + 0.5) / sc / step - 0.5; if (fy < 0) fy = 0; if (fy > ny - 1.001) fy = ny - 1.001;
+      const iy = fy | 0, wy = fy - iy, row0 = iy * nx, row1 = row0 + nx;
+      let o = py * W * 4;
+      for (let px = 0; px < W; px++, o += 4) {
+        let j;
+        if (colX[px] < wallX) j = inc[px];
+        else {
+          const ix = colI[px], wx = colF[px];
+          const i00 = row0 + ix, i01 = i00 + 1, i10 = row1 + ix, i11 = i10 + 1;
+          const w00 = (1 - wx) * (1 - wy), w01 = wx * (1 - wy), w10 = (1 - wx) * wy, w11 = wx * wy;
+          j = shade(V[i00] * w00 + V[i01] * w01 + V[i10] * w10 + V[i11] * w11,
+                    GX[i00] * w00 + GX[i01] * w01 + GX[i10] * w10 + GX[i11] * w11,
+                    GY[i00] * w00 + GY[i01] * w01 + GY[i10] * w10 + GY[i11] * w11);
+        }
+        d[o] = lut[3 * j]; d[o + 1] = lut[3 * j + 1]; d[o + 2] = lut[3 * j + 2]; d[o + 3] = 255;
+      }
+    }
+    offCtx.putImageData(water.img, 0, 0);
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.beginPath(); ctx.rect(wallX, 0, screenX - wallX, height); ctx.clip();
-    ctx.drawImage(off, grid.x0 - grid.step / 2, 0, grid.nx * grid.step, grid.ny * grid.step);
+    ctx.drawImage(off, 0, 0, screenX, height);
     ctx.restore();
     // past the screen: calm background for the intensity curve
     const g = gutterPx();
@@ -358,7 +413,7 @@ export function mountClassicalMode({ engine }) {
   function sync3d() {
     const on = want3d();
     if (on && !view3d) {
-      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te473').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
+      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te474').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
         .catch((e) => { console.error('3D view unavailable', e); threeOn = false; view3dLoading = null; syncSurfaceBtn(); });
       return;
     }
@@ -387,8 +442,13 @@ export function mountClassicalMode({ engine }) {
   function draw() {
     if (!L) return;
     if (want3d() && view3d?.visible) { draw3d(); updateCaption(); return; }
+    // Back the canvas at the screen's pixel density (capped), draw in layout pixels.
+    const dpr = Math.min(window.devicePixelRatio || 1, Math.sqrt(4e6 / (L.width * L.height)));
+    const bw = Math.round(L.width * Math.max(1, dpr)), bh = Math.round(L.height * Math.max(1, dpr));
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+    ctx.setTransform(bw / L.width, 0, 0, bh / L.height, 0, 0);
     ctx.fillStyle = bg();
-    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillRect(0, 0, L.width, L.height);
     if (mode === 'marbles') drawMarbles(); else drawWater();
     drawWall();
     drawScale();

@@ -3,6 +3,10 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.9.1 — 2026-12-02
+- Sharper 2D water (Pablo: still blurry in places). Cause: the surface was coloured on a coarse grid (up to 3 px per point) and the coloured image was then scaled up, which smeared the crests, more so on high-density screens where the canvas itself was stretched. Now the height is interpolated per pixel and coloured afterwards, at the screen's own pixel density (capped at about 1 M pixels for the water), with steeper contrast and slope shading from a light at the upper left, as in a ripple tank. The 2D canvas is backed at the device pixel ratio. Physics unchanged: same field, same compression.
+- Checked: headless Chrome at device scale 1 and 2, desktop and phone, 2D and 3D; tests/classical.mjs 20/20; no console errors. Software rendering in headless Chrome drops to about 40 frames per second at scale 1; to be checked on real hardware.
+
 ## 4.9.0 — 2026-12-02
 - Water cascades (Pablo: more realistic). In front of the wall (away from the slits) and past the screen, the water spills over the edge into a 1.2 cm gutter, so no wave comes back: the visible reason for the model's no-reflection assumption, as the trench is for marbles. The foam follows the water height at the edge: at the wall the whole cascade pulses with the incoming wave; at the screen crests spill and troughs do not, so the cascade is lively at the bright bands and calm at the dark ones. Drawn in 2D (gutter, foamy lip, falling streaks) and in 3D (gutters cut in front of the wall and past the screen, water reaching the wall only at the slits, translucent falling sheets drawn by a shader that reads the same field). In 3D the screen wall is gone for water: the water ends in the cascade.
 - Physics text: cascades explained; a real cascade or beach absorbs most of a wave, not all; the model assumes all.
