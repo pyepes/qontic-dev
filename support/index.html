@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support Q-Ontic | Rice University</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="../shared/favicon.svg" />
+  <style>
+    :root { --navy:#0b2a5b; --ink:#1a1a1a; --muted:#3d3d3d; --tint:#eef1f6; --accent:#fdba74; --accent-ink:#c2410c; --dark:#0e1420; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:#fff; color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Inter,sans-serif; }
+    h1,h2,h3,p { margin:0; }
+    a { color:var(--navy); } a:hover { color:var(--accent-ink); }
+    a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+    .serif { font-family:Georgia,"Source Serif 4",serif; font-weight:400; }
+    .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+    .eyebrow { font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--navy); }
+    .stack { display:flex; flex-direction:column; gap:10px; }
+    .intro { max-width:760px; }
+    section { padding:64px 0; }
+    h2 { font-size:34px; line-height:1.2; }
+    .lead { font-size:17px; color:#333; }
+    .grid { display:grid; gap:16px; }
+    .card { background:var(--tint); padding:24px; display:flex; flex-direction:column; gap:10px; }
+    .label { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--navy); }
+    .btn { display:inline-block; font-weight:600; font-size:15px; padding:14px 22px; text-decoration:none; }
+    figure { margin:0; display:flex; flex-direction:column; gap:8px; }
+    figure img { width:100%; height:auto; display:block; }
+    /* header + hero */
+    .top { background:var(--navy); color:#fff; }
+    .top .bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-top:18px; padding-bottom:18px; }
+    .brand { font-size:26px; letter-spacing:3px; }
+    .top nav { display:flex; flex-wrap:wrap; gap:20px; font-size:14px; }
+    .top nav a { color:#fff; text-decoration:none; } .top nav a.lab { color:var(--accent); }
+    .hero { display:flex; flex-wrap:wrap; gap:40px; align-items:center; padding:48px 24px 64px; }
+    .hero > * { flex:1 1 420px; }
+    .hero h1 { font-size:clamp(34px,4.5vw,48px); line-height:1.12; text-wrap:balance; }
+    .hero p.sub { font-size:18px; color:#dbe3f0; }
+    .hero .eyebrow, .dark .eyebrow { color:var(--accent); }
+    .hero figcaption { font-size:13px; color:#b9c6dc; }
+    /* dark gallery */
+    .dark { background:var(--dark); color:#fff; }
+    .dark .lead, .dark figcaption, .dark p { color:#c9d3e3; }
+    .dark a { color:var(--accent); }
+    .dark figure img { height:190px; object-fit:cover; }
+    /* stats */
+    .stat { background:var(--tint); padding:20px; }
+    .stat b { display:block; font-family:Georgia,serif; font-weight:400; font-size:40px; line-height:1; color:var(--navy); margin-bottom:4px; }
+    .stat span { font-size:14px; color:var(--muted); }
+    .news { border-top:3px solid var(--navy); padding-top:16px; display:flex; flex-direction:column; gap:10px; }
+    .news .label { color:var(--accent-ink); }
+    .news h3 { font-size:24px; line-height:1.25; }
+    .news p { font-size:15px; color:#333; }
+    .paris { display:flex; flex-wrap:wrap; background:var(--navy); color:#fff; }
+    .paris img.photo { flex:1 1 360px; min-width:0; height:300px; object-fit:cover; display:block; }
+    .paris .body { flex:1 1 360px; padding:32px; display:flex; flex-direction:column; gap:14px; justify-content:center; }
+    .paris p { font-size:15px; color:#dbe3f0; }
+    .paris a { color:var(--accent); font-weight:600; }
+    /* give */
+    .give { background:var(--tint); }
+    .give .card { background:#fff; }
+    .give .card h3 { font-size:21px; line-height:1.25; color:var(--navy); }
+    .give .card p { font-size:15px; color:#333; }
+    .how { background:var(--navy) !important; color:#fff; }
+    .how .label { color:var(--accent); }
+    .how p { color:#e8edf5 !important; }
+    footer { background:var(--navy); color:#b9c6dc; font-size:13px; }
+    footer .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding-top:24px; padding-bottom:24px; }
+  </style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap bar">
+    <div class="brand serif">Q·ONTIC</div>
+    <nav aria-label="Page sections">
+      <a href="#built">What we build</a>
+      <a href="#progress">Progress</a>
+      <a href="#give">How to give</a>
+      <a class="lab" href="https://qonticlab.rice.edu">Open the lab ↗</a>
+    </nav>
+  </div>
+  <div class="wrap hero">
+    <div class="stack" style="gap:20px">
+      <div class="eyebrow">Rice University · Quantum Ontology Initiative</div>
+      <h1 class="serif">Help students see what quantum mechanics says about the world.</h1>
+      <p class="sub">Quantum theory predicts every experiment we can run. What it tells us is real is still debated. Q-Ontic builds interactive simulations that show the same experiment through each of the main views, so students can see the difference and judge for themselves.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:12px">
+        <a class="btn" href="#give" style="background:var(--accent); color:var(--navy)">Support the project</a>
+        <a class="btn" href="https://qonticlab.rice.edu" style="border:1px solid #8fa3c4; color:#fff">Try the simulations</a>
+      </div>
+    </div>
+    <figure>
+      <img src="../notebooks/delayed-choice/headerImage.png" alt="Particle trajectories passing through two slits and building an interference pattern" width="1143" height="541" />
+      <figcaption>The double slit in the pilot-wave view: each particle follows a definite path, and together they build the interference pattern.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<section>
+  <div class="wrap stack" style="gap:28px">
+    <div class="stack intro">
+      <div class="eyebrow">The question</div>
+      <h2 class="serif">Three pictures of reality, one set of equations</h2>
+      <p class="lead">For a century, students have been taught one way of reading quantum mechanics and told not to ask what lies beneath. John Bell, whose work led to the 2022 Nobel Prize in physics, asked why the alternatives were left out of textbooks.</p>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div class="card"><div class="label">Standard view · Copenhagen</div><p class="serif" style="font-style:italic; font-size:20px; line-height:1.3">“The Moon is not there when nobody looks.”</p><p style="font-size:15px; color:var(--muted)">The theory predicts outcomes. What lies beneath is not asked.</p></div>
+      <div class="card"><div class="label">Many-Worlds · Everett</div><p class="serif" style="font-style:italic; font-size:20px; line-height:1.3">“There are many copies of you, right now.”</p><p style="font-size:15px; color:var(--muted)">The wave function is real and never collapses; each measurement branches the world.</p></div>
+      <div class="card"><div class="label">Realism · Pilot wave and collapse</div><p class="serif" style="font-style:italic; font-size:20px; line-height:1.3">“There is one real world, and physics can describe it.”</p><p style="font-size:15px; color:var(--muted)">Particles have definite positions guided by a wave, or the wave collapses by a physical law.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="built" class="dark">
+  <div class="wrap stack" style="gap:28px">
+    <div class="stack intro">
+      <div class="eyebrow">What we build</div>
+      <h2 class="serif">22 simulations and guided notebooks, free to anyone</h2>
+      <p class="lead">Each runs in a web browser and uses parameters from the published experiments. Students predict, then watch, then compare the views. Every app has three levels, from first-year students to researchers.</p>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <figure><img src="../notebooks/free-packet-2d/headerImage.jpg" alt="A spreading wave packet with particle trajectories" loading="lazy" /><figcaption>A free wave packet and the paths its particles take.</figcaption></figure>
+      <figure><img src="../notebooks/tunneling/transmissionPoster.png" alt="Particle paths at a barrier, some passing through and some reflected" loading="lazy" style="object-position:70% 50%" /><figcaption>Tunneling: which particles get through a barrier, and why.</figcaption></figure>
+      <figure><img src="../notebooks/particle-box-3d/groundStatePoster.png" alt="Glowing particle cloud inside a three-dimensional box" loading="lazy" style="object-position:70% 50%" /><figcaption>A particle in a 3D box, in its lowest-energy state.</figcaption></figure>
+      <figure><img src="../notebooks/quantum-equilibrium-relaxation/bornEquilibriumPoster.png" alt="Colored density map with thousands of particles spread across it" loading="lazy" style="object-position:70% 50%" /><figcaption>How particles settle into the statistics the theory predicts.</figcaption></figure>
+    </div>
+    <p style="font-size:15px">Explore them yourself at <a href="https://qonticlab.rice.edu">qonticlab.rice.edu</a>, or watch the videos on YouTube at @QonticLab.</p>
+  </div>
+</section>
+
+<section id="progress">
+  <div class="wrap stack" style="gap:32px">
+    <div class="stack intro">
+      <div class="eyebrow">Progress in 2026</div>
+      <h2 class="serif">From an idea to a course, a workshop and an international team</h2>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px">
+      <div class="stat"><b>22</b><span>tools live</span></div>
+      <div class="stat"><b>19</b><span>students in the first course</span></div>
+      <div class="stat"><b>~1,000</b><span>visitors beyond Houston, with no promotion yet</span></div>
+      <div class="stat"><b>9</b><span>partner institutions</span></div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px">
+      <div class="news"><div class="label">Spring 2027</div><h3 class="serif">A first course, full before it began</h3><p>PHYS 100, Visualizing Quantum Mechanics, is a Rice seminar built on the Q-Ontic apps and taught by Jared Stenson and Pablo Yepes. It filled at 19 students, fourteen of them in their first year. Each topic pairs hands-on work with the simulations with a discussion of how students’ thinking changed.</p></div>
+      <div class="news"><div class="label">New tools</div><h3 class="serif">A postdoc and a dozen new apps</h3><p>A postdoctoral fellow joined in September. About a dozen new apps are in development, from the quantum eraser to Wigner’s friend, each built from the published experiment and checked against a written quality standard before it goes live.</p></div>
+      <div class="news"><div class="label">Research</div><h3 class="serif">Papers and a national proposal</h3><p>A paper on the double-slit app is in revision at the American Journal of Physics, and team members are writing a guest editorial there on teaching interpretations. In January we submit a proposal to the National Science Foundation with the University of Washington.</p></div>
+    </div>
+    <div class="paris">
+      <img class="photo" src="../paris-2027/rgp-facade.jpg" alt="Courtyard of the Rice Global Paris Center, a historic building in the Marais" />
+      <div class="body">
+        <div style="display:flex; align-items:center; gap:14px">
+          <img src="../paris-2027/paris2027-logo.png" alt="Paris 2027 workshop logo" width="56" height="56" />
+          <div class="label" style="color:var(--accent)">Paris · July 21–23, 2027</div>
+        </div>
+        <h3 class="serif" style="font-size:28px; line-height:1.2">Teaching Quantum Mechanics as Physics</h3>
+        <p>A working meeting at the Rice Global Paris Center for physicists, philosophers and physics-education researchers, on what students gain from exploring different accounts of the quantum world.</p>
+        <a href="https://qontic-paris.rice.edu">qontic-paris.rice.edu</a>
+      </div>
+    </div>
+    <div class="stack" style="gap:8px">
+      <div class="label">The team and its partners</div>
+      <p style="font-size:15px; color:#333">Led at Rice by Pablo Yepes, with Jared Stenson and postdoctoral fellow Ajit Kumar Sorout. A monthly working group joins physicists, philosophers and mathematicians at Rutgers, Smith College, the University of Washington, UAB Barcelona, Technion, the Hebrew University of Jerusalem, UCLouvain, the University of Trieste and Metropolia (Helsinki).</p>
+    </div>
+  </div>
+</section>
+
+<section id="give" class="give">
+  <div class="wrap stack" style="gap:28px">
+    <div class="stack intro">
+      <div class="eyebrow">Support Q-Ontic</div>
+      <h2 class="serif">Join the foundation that started it</h2>
+      <p class="lead">The Foundation for Excellence in Higher Education committed $240,000 to Q-Ontic’s founding year, including a postdoctoral fellow, and Rice adds cost share. FEHE is reviewing a second-year renewal and has asked that others join it. Gifts of any size help, and each one shows that others share its confidence.</p>
+    </div>
+    <div class="label">What your gift makes possible</div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px">
+      <div class="card"><h3 class="serif">Students who build</h3><p>Rice undergraduates spend summers turning landmark experiments into simulations, and learn quantum mechanics in the process.</p></div>
+      <div class="card"><h3 class="serif">New simulations</h3><p>Each new app takes an experiment from the research literature and makes it something a first-year student can explore.</p></div>
+      <div class="card"><h3 class="serif">Courses beyond Rice</h3><p>Course modules and teaching guides so instructors at other universities can use the apps in their own classes.</p></div>
+      <div class="card"><h3 class="serif">A community in Paris</h3><p>Travel for early-career researchers and teachers to the July 2027 workshop, where the next steps are planned.</p></div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+      <div class="card how" style="padding:28px; gap:12px">
+        <div class="label">How to give</div>
+        <p style="font-size:15px">Gifts are made to Rice University and processed by its Development and Alumni Relations office. With any gift, please reference:</p>
+        <p class="serif" style="font-size:20px; line-height:1.3; color:#fff !important">Q-Ontic Initiative, Pablo Yepes, Physics and Astronomy</p>
+        <p style="font-size:15px"><b>By wire or ACH:</b> write to us for Rice’s gift instruction form.<br /><b>By check:</b> payable to Rice University, mailed to Office of Corporate &amp; Foundation Relations, P.O. Box 1892, Mail Stop 84, Houston, TX 77251-1892.</p>
+      </div>
+      <div class="card" style="padding:28px; gap:12px">
+        <div class="label">Talk with us</div>
+        <p class="serif" style="font-size:22px; line-height:1.3">Pablo Yepes, Research Professor</p>
+        <p>Department of Physics and Astronomy, Rice University. Happy to talk about the project, send the full proposal, or show you the simulations.</p>
+        <a class="btn" href="mailto:yepes@rice.edu" style="align-self:flex-start; background:var(--navy); color:#fff">yepes@rice.edu</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>Q-Ontic Initiative · Wiess School of Natural Sciences · Rice University</div>
+    <div>A project page; Rice University’s official giving site is separate.</div>
+  </div>
+</footer>
+
+</body>
+</html>
