@@ -2,8 +2,9 @@ import '../../../../shared/qontic-controls.js?v=3.2';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { APP_RELEASE } from './release.js?v=0.6.5';
-import { makeModel, finalStrain, shipState, rearFrameView, peakStrainAt, rearTimeFor, findBreak, criticalBeta, runEnd, gammaOf, maxFrontSetting } from './kinematics.js?v=0.6.5';
+import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
+import { APP_RELEASE } from './release.js?v=0.6.6';
+import { makeModel, finalStrain, shipState, rearFrameView, peakStrainAt, rearTimeFor, findBreak, criticalBeta, runEnd, gammaOf, maxFrontSetting } from './kinematics.js?v=0.6.6';
 
 mountQonticShell({
   title: "Bell's Spaceships",
@@ -885,6 +886,7 @@ mountQonticMedia({
   beginRecording: () => { const was = state.running; if (!was && !start()) throw new Error('Answer the question before recording.'); return was; },
   endRecording: (was) => { if (!was) { state.running = false; controlsEl.setAttribute('running', 'false'); } },
 });
+mountQonticDefaults({ host: document.querySelector('.controls') });
 mountQonticShortcuts({
   togglePlayback: () => (state.running ? controlsEl.dispatchEvent(new CustomEvent('qontic:stop')) : start()),
   reset: () => resetRun(),

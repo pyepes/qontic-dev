@@ -1,5 +1,12 @@
 # Bell's Spaceships — changelog
 
+## 0.6.6 (2026-12-02)
+Brought up to the App Standard after the audit of 2 December; framing as decided for Michelson–Morley 0.2.7. No change to the model or the numbers.
+- "Restore default settings" button (shared) at the foot of the control panel: reloads the plain address (the app keeps nothing between visits).
+- Rationale: Einstein's account named as the accepted one, with Bell's case that the dynamical route gives insight the shorter one can hide. Quantum parallel: an alternative can show what the accepted view leaves implicit; standard quantum mechanics has an open measurement problem that relativity lacks.
+- Reference 1 (Bell): cited as a chapter of Speakable and Unspeakable in Quantum Mechanics, 2nd ed. (CUP, 2004), pp. 67–80, with its DOI (Crossref); the 1976 journal printing, which could not be confirmed, is dropped.
+- Levels and a quiz are not added: the app already asks for a prediction before the first run and opens its controls after it.
+
 ## 0.6.5 (2026-11-07)
 - Require an answer before the first run, including Start, keyboard and recording entry points. Remove the skip link and optional-prediction switch.
 - Show “Correct” or “Wrong” at the start of the result, including when the answer is “It depends on the frame”. Reruns can start directly.
