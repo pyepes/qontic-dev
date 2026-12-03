@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te471';
+} from './classical-engine.js?cache=te473';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 const BINS = 60;
@@ -128,8 +128,17 @@ export function mountClassicalMode({ engine }) {
       const [dr, di] = compress(re, im);
       floats.push({ y, re: dr, im: di });
     }
+    // Display field along the screen edge, for the cascade there (200 points).
+    const edge = [];
+    for (let i = 0; i < 200; i++) {
+      const y = (i + 0.5) / 200 * L.height;
+      let re = 0, im = 0; const k = 2 * Math.PI / L.lambda;
+      for (const p of pts) { const r = Math.hypot(L.screenX - L.wallX, y - p.y), a = p.w / Math.sqrt(k * r); re += a * Math.cos(k * r); im += a * Math.sin(k * r); }
+      const [dr, di] = compress(re, im);
+      edge.push({ re: dr, im: di });
+    }
     off.width = grid.nx; off.height = grid.ny;
-    water = { key: layoutKey, pts, grid, dre, dim, ref: 1, screen, screenMax: screenMax || 1, floats, img: offCtx.createImageData(grid.nx, grid.ny) };
+    water = { key: layoutKey, pts, grid, dre, dim, ref: 1, screen, screenMax: screenMax || 1, floats, edge, img: offCtx.createImageData(grid.nx, grid.ny) };
   }
 
   // ---- drawing -------------------------------------------------------------------------
@@ -223,6 +232,41 @@ export function mountClassicalMode({ engine }) {
     label('pile on the screen', width - 8, 10, 'right');
   }
 
+  // Gutter for the water cascades: 1.2 cm wide.
+  const gutterPx = () => 1.2 / L.cm;
+  function outsideOpenings() {
+    const out = []; let y = 0;
+    for (const [a, b] of [...L.openings].sort((p, q) => p[0] - q[0])) { if (a > y) out.push([y, a]); y = Math.max(y, b); }
+    if (y < L.height) out.push([y, L.height]);
+    return out;
+  }
+  // A cascade drawn from above: a dark gutter, a foamy lip whose brightness follows the
+  // water height h(y) at the edge (crests spill, troughs do not), and streaks of falling
+  // water moving into the gutter.
+  function drawCascade(x0, w, segments, heightAt) {
+    const fall = (t * 0.9 * (L.width / 800) * 60) % w;
+    ctx.save();
+    for (const [y0, y1] of segments) {
+      if (y1 - y0 < 1) continue;
+      const gr = ctx.createLinearGradient(x0, 0, x0 + w, 0);
+      gr.addColorStop(0, '#0d2233'); gr.addColorStop(1, '#03080d');
+      ctx.fillStyle = gr; ctx.fillRect(x0, y0, w, y1 - y0);
+      for (let y = y0; y < y1; y += 3) {
+        const spill = Math.max(0, Math.tanh(1.3 * heightAt(y)));
+        const a = 0.22 + 0.78 * spill;
+        ctx.fillStyle = `rgba(225,242,252,${a.toFixed(3)})`;
+        ctx.fillRect(x0, y, 3.5, 2.4);                                   // the lip
+        const seed = Math.sin(y * 12.9898) * 43758.5453, jitter = (seed - Math.floor(seed)) * w;
+        for (let n = 0; n < 2; n++) {                                     // falling streaks
+          const sx = x0 + 3 + ((fall + jitter + n * w / 2) % (w - 3));
+          ctx.fillStyle = `rgba(200,230,248,${(a * (1 - (sx - x0) / w) * 0.8).toFixed(3)})`;
+          ctx.fillRect(sx, y, Math.min(5, w / 3), 1.6);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
   function drawWater() {
     ensureWater();
     const { wallX, screenX, width, height, lambda } = L;
@@ -251,21 +295,29 @@ export function mountClassicalMode({ engine }) {
     ctx.drawImage(off, grid.x0 - grid.step / 2, 0, grid.nx * grid.step, grid.ny * grid.step);
     ctx.restore();
     // past the screen: calm background for the intensity curve
+    const g = gutterPx();
     ctx.fillStyle = `rgb(${mid[0] * 0.55 | 0},${mid[1] * 0.55 | 0},${mid[2] * 0.55 | 0})`;
     ctx.fillRect(screenX, 0, width - screenX, height);
     if (crests.checked) drawCrests(phase);
-    // floats on the screen line: size follows the local surface height
+    // Cascades: the water spills over the edge into a gutter in front of the wall (away
+    // from the slits) and past the screen, so no wave comes back. The spill is strongest
+    // where a crest arrives.
+    const wallH = Math.cos(-phase);                       // incoming wave at the wall face
+    drawCascade(wallX - 3 - g, g, outsideOpenings(), () => wallH);
+    const e = water.edge;
+    drawCascade(screenX, g, [[0, height]], (y) => { const f = e[Math.min(e.length - 1, Math.max(0, Math.floor(y / height * e.length)))]; return f.re * c + f.im * s; });
+    // floats on the screen line, just before the edge: size follows the local surface height
     for (const f of water.floats) {
       const v = Math.tanh(1.3 * (f.re * c + f.im * s));
       ctx.fillStyle = v > 0 ? '#ffe082' : '#8d6e63';
-      ctx.beginPath(); ctx.arc(screenX, f.y, 2.5 + 3 * Math.abs(v), 0, 2 * Math.PI); ctx.fill();
+      ctx.beginPath(); ctx.arc(screenX - 5, f.y, 2.5 + 3 * Math.abs(v), 0, 2 * Math.PI); ctx.fill();
     }
     // time-averaged intensity |psi|^2 along the screen
-    const room = width - screenX - 22;
+    const x0c = screenX + g + 8, room = width - x0c - 8;
     ctx.save();
-    ctx.beginPath(); ctx.moveTo(screenX + 14, 0);
-    water.screen.forEach((v, i) => ctx.lineTo(screenX + 14 + v / water.screenMax * room, (i + 0.5) / water.screen.length * height));
-    ctx.lineTo(screenX + 14, height); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(x0c, 0);
+    water.screen.forEach((v, i) => ctx.lineTo(x0c + v / water.screenMax * room, (i + 0.5) / water.screen.length * height));
+    ctx.lineTo(x0c, height); ctx.closePath();
     ctx.fillStyle = 'rgba(255,224,130,.35)'; ctx.fill();
     ctx.strokeStyle = '#ffe082'; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
@@ -306,7 +358,7 @@ export function mountClassicalMode({ engine }) {
   function sync3d() {
     const on = want3d();
     if (on && !view3d) {
-      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te471').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
+      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te473').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
         .catch((e) => { console.error('3D view unavailable', e); threeOn = false; view3dLoading = null; syncSurfaceBtn(); });
       return;
     }
@@ -325,7 +377,8 @@ export function mountClassicalMode({ engine }) {
   function draw3d() {
     if (mode === 'water') ensureWater();
     view3d.update({
-      key: layoutKey, mode, L, water, phase: mode === 'water' ? waterPhase() : 0,
+      key: layoutKey, mode, L, water, phase: mode === 'water' ? waterPhase() : 0, time: t * speed(),
+      gutterPx: gutterPx(), outsideOpenings: outsideOpenings(),
       flying, counts: mode === 'marbles' ? marbleCounts() : [], bySlit: bySlit.checked,
       slitColor: (sl) => SLIT_COLORS[slitIds[sl] % 8], trenchX: trenchX(), light: light(), background: bg(),
     });
@@ -400,7 +453,7 @@ export function mountClassicalMode({ engine }) {
       const n = hits.length;
       caption.textContent = `Marbles (1 cm) fly in straight lines. Those that do not fit through a slit fall into the trench in front of the wall; the others go on to the screen. Each open slit makes its own pile; with two slits open the screen shows the two piles added together. ${n ? n + ' marble' + (n === 1 ? '' : 's') + ' on the screen.' : 'Press Start.'}`;
     } else {
-      caption.textContent = 'A water wave goes through each slit and spreads out in circles. Where crest meets crest the floats bob hard (bright bands on the right); where crest meets trough they stay still (dark bands). Change the wavelength or the slit separation and watch the bands move.';
+      caption.textContent = 'A water wave goes through each slit and spreads out in circles; where it reaches the wall or the screen it spills into a gutter, so nothing comes back. Where crest meets crest the floats bob hard (bright bands on the right); where crest meets trough they stay still (dark bands). Change the wavelength or the slit separation and watch the bands move.';
     }
   }
 

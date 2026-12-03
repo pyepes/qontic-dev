@@ -3,6 +3,11 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.9.0 — 2026-12-02
+- Water cascades (Pablo: more realistic). In front of the wall (away from the slits) and past the screen, the water spills over the edge into a 1.2 cm gutter, so no wave comes back: the visible reason for the model's no-reflection assumption, as the trench is for marbles. The foam follows the water height at the edge: at the wall the whole cascade pulses with the incoming wave; at the screen crests spill and troughs do not, so the cascade is lively at the bright bands and calm at the dark ones. Drawn in 2D (gutter, foamy lip, falling streaks) and in 3D (gutters cut in front of the wall and past the screen, water reaching the wall only at the slits, translucent falling sheets drawn by a shader that reads the same field). In 3D the screen wall is gone for water: the water ends in the cascade.
+- Physics text: cascades explained; a real cascade or beach absorbs most of a wave, not all; the model assumes all.
+- Checked: headless Chrome (software WebGL), 2D and 3D, desktop and phone; no console errors.
+
 ## 4.8.2 — 2026-12-02
 - Water in 2D sharper (Pablo: blurry in places). The field is now computed on a grid of about 15 points per wavelength (was ~7, a 4 px grid stretched to the screen), and only up to the screen. The display shows Re[D e^−iωt] with D = (ψ/|ψ|)(|ψ|/ψ_ref)^½: crests and troughs exactly where they are, amplitude compressed so weak waves far from the slits are crisp instead of washed out (they looked blurred), dark bands still still.
 - Water in 3D drawn on the graphics card (Pablo: bumpy, not like water). The field D is uploaded once as a texture; the shader sets the height and slope every frame (smooth motion, no per-frame work on the processor), on a mesh about 2 px fine. Water shading: deep-to-shallow colour, sky reflection growing at grazing angles (Fresnel), soft sun highlight. Heights no longer clipped (the old tanh flattened the crests). The incoming straight wave is computed in the shader.

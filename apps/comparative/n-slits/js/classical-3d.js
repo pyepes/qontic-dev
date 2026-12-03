@@ -68,7 +68,7 @@ export function mountClassical3D({ host }) {
     const tick = mat(0x81e7f5, { emissive: 0x1c4a52 });
     for (const [a, b] of L.openings) for (const y of [a, b]) stat.add(box(X(L.wallX) - 0.02, X(L.wallX) + 0.02, Z(y) - 0.004, Z(y) + 0.004, 0, WALL_H + 0.01, tick));
     // screen
-    stat.add(box(X(L.screenX) - 0.01, X(L.screenX) + 0.01, Z(0), Z(H), 0, SCREEN_H, screenMat));
+    if (s.mode === 'marbles') stat.add(box(X(L.screenX) - 0.01, X(L.screenX) + 0.01, Z(0), Z(H), 0, SCREEN_H, screenMat));   // water ends in a cascade instead
     if (s.mode === 'marbles') buildMarbles(s); else buildWater(s);
     built = s.key + '|' + s.mode;
   }
@@ -167,6 +167,50 @@ export function mountClassical3D({ host }) {
     geo.computeBoundingSphere();
     return geo;
   }
+  // Cascades: where the water reaches the wall (away from the slits) or the screen it
+  // spills over the edge into a gutter, so no wave comes back. A cascade is a vertical
+  // sheet of falling water whose brightness follows the water height at the edge: the
+  // incoming wave at the wall (cos(-wt), the same all along), the field at the screen.
+  const CASCADE_VS = `
+    attribute vec2 px; varying vec2 vUv; varying vec2 vPx;
+    void main() { vUv = uv; vPx = px; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+  const CASCADE_FS = `
+    uniform float time, cw, sw, phase, fromField, texU, y0, stepPx, ny; uniform sampler2D field;
+    varying vec2 vUv; varying vec2 vPx;
+    float hash(float n) { return fract(sin(n) * 43758.5453); }
+    void main() {
+      float h;
+      if (fromField > 0.5) { vec2 f = texture2D(field, vec2(texU, ((vPx.y - y0) / stepPx + 0.5) / ny)).rg; h = f.x * cw + f.y * sw; }
+      else h = cos(-phase);
+      float spill = clamp(1.3 * h, 0.0, 1.0);
+      float col = floor(vPx.y / 2.5);
+      float st = fract(vUv.y * 5.0 - time * 1.6 + hash(col) * 7.0);
+      float streak = smoothstep(0.0, 0.35, st) * smoothstep(1.0, 0.55, st);
+      float a = (0.12 + 0.8 * spill) * (0.35 + 0.65 * streak) * (1.0 - 0.45 * vUv.y);
+      gl_FragColor = vec4(mix(vec3(0.50, 0.72, 0.86), vec3(0.95, 0.98, 1.0), spill), a);
+    }`;
+  const GUTTER_DEPTH = 0.09;
+  function cascadeSheet(xPx, z0, z1, uniforms) {
+    const n = Math.max(2, Math.round((z1 - z0) / 2));
+    const geo = new THREE.PlaneGeometry(1, 1, n - 1, 1);
+    const pos = geo.attributes.position, uvA = geo.attributes.uv, pxA = new Float32Array(pos.count * 2);
+    for (let j = 0; j < 2; j++) for (let i = 0; i < n; i++) {
+      const k = j * n + i, yp = z0 + (z1 - z0) * i / (n - 1);
+      pos.setXYZ(k, X(xPx), j === 0 ? 0 : -GUTTER_DEPTH, Z(yp));
+      uvA.setXY(k, i / (n - 1), j); pxA[2 * k] = xPx; pxA[2 * k + 1] = yp;
+    }
+    geo.setAttribute('px', new THREE.BufferAttribute(pxA, 2));
+    return new THREE.Mesh(geo, new THREE.ShaderMaterial({
+      vertexShader: CASCADE_VS, fragmentShader: CASCADE_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: { time: { value: 0 }, cw: { value: 1 }, sw: { value: 0 }, phase: { value: 0 }, fromField: { value: 0 }, texU: { value: 0 }, y0: { value: 0 }, stepPx: { value: 1 }, ny: { value: 1 }, field: { value: null }, ...uniforms },
+    }));
+  }
+  function gutter(x0, x1, z0, z1) {
+    const dark = mat(0x061019), side = mat(0x0e2230);
+    stat.add(box(X(x0), X(x1), Z(z0), Z(z1), -GUTTER_DEPTH - 0.01, -GUTTER_DEPTH, dark));
+    stat.add(box(X(x1) - 0.004, X(x1), Z(z0), Z(z1), -GUTTER_DEPTH, 0.0, side));
+  }
+
   function buildWater(s) {
     const L = s.L, g = s.water.grid, w = s.water;
     stat.add(box(X(0), X(W), Z(0), Z(H), -WATER_AMP - 0.06, -WATER_AMP - 0.04, mat(0x06121c)));
@@ -182,20 +226,30 @@ export function mountClassical3D({ host }) {
       field: { value: tex }, texel: { value: new THREE.Vector2(1 / g.nx, 1 / g.ny) }, worldPerTexel: { value: g.step * u },
     }));
     dyn.add(behind);
-    const front = new THREE.Mesh(grid2D(0, L.wallX - 1, 0, H, 160, 4, () => [0, 0]), waterMaterial({
-      field: { value: tex }, analytic: { value: 1 }, kpx: { value: 2 * Math.PI / L.lambda }, wallPx: { value: L.wallX }, worldPerPx: { value: u },
-    }));
-    dyn.add(front);
+    const gPx = s.gutterPx, gx0 = L.wallX - 3 - gPx;
+    const frontUniforms = () => ({ field: { value: tex }, analytic: { value: 1 }, kpx: { value: 2 * Math.PI / L.lambda }, wallPx: { value: L.wallX }, worldPerPx: { value: u } });
+    const fronts = [new THREE.Mesh(grid2D(0, gx0, 0, H, 160, 4, () => [0, 0]), waterMaterial(frontUniforms()))];
+    // water continues to the wall only in front of the slits
+    for (const [a, b] of L.openings) fronts.push(new THREE.Mesh(grid2D(gx0, L.wallX - 1, a, b, 8, 4, () => [0, 0]), waterMaterial(frontUniforms())));
+    fronts.forEach((m) => dyn.add(m));
+    const cascades = [];
+    for (const [a, b] of s.outsideOpenings) {
+      gutter(gx0, L.wallX - 3, a, b);
+      cascades.push(cascadeSheet(gx0, a, b, {}));
+    }
+    gutter(L.screenX, L.screenX + gPx, 0, H);
+    cascades.push(cascadeSheet(L.screenX, 0, H, { fromField: { value: 1 }, field: { value: tex }, texU: { value: ((L.screenX - g.x0) / g.step + 0.5) / g.nx }, y0: { value: g.y0 }, stepPx: { value: g.step }, ny: { value: g.ny } }));
+    cascades.forEach((m) => dyn.add(m));
     // floats on the screen line
     floats = new THREE.InstancedMesh(new THREE.SphereGeometry(0.016, 14, 10), mat(0xffe082, { roughness: 0.4 }), w.floats.length);
     floats.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     dyn.add(floats);
     // time-averaged intensity, laid flat on the floor past the screen
-    const room = (W - L.screenX - 22) * u, pts = [];
-    w.screen.forEach((v, i) => pts.push(new THREE.Vector3(X(L.screenX) + 0.04 + v / w.screenMax * room, -WATER_AMP - 0.035, Z((i + 0.5) / w.screen.length * H))));
+    const xc = L.screenX + gPx + 8, room = (W - xc - 8) * u, pts = [];
+    w.screen.forEach((v, i) => pts.push(new THREE.Vector3(X(xc) + v / w.screenMax * room, -WATER_AMP - 0.035, Z((i + 0.5) / w.screen.length * H))));
     curve = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffe082 }));
     dyn.add(curve);
-    water = { behind, front, tex };
+    water = { behind, fronts, cascades, tex };
   }
 
   // ---- per-frame update ----------------------------------------------------------
@@ -205,7 +259,7 @@ export function mountClassical3D({ host }) {
     const L = s.L;
     if (s.mode === 'water' && water) {
       const c = Math.cos(s.phase), sn = Math.sin(s.phase);
-      for (const m of [water.behind.material, water.front.material]) { m.uniforms.cw.value = c; m.uniforms.sw.value = sn; m.uniforms.phase.value = s.phase; }
+      for (const m of [water.behind, ...water.fronts, ...water.cascades].map((o) => o.material)) { m.uniforms.cw.value = c; m.uniforms.sw.value = sn; m.uniforms.phase.value = s.phase; if (m.uniforms.time) m.uniforms.time.value = s.time; }
       s.water.floats.forEach((f, i) => {
         const h = WATER_AMP * (f.re * c + f.im * sn);
         m4.compose(v3.set(X(L.screenX) - 0.025, h + 0.008, Z(f.y)), q, sc.set(1, 1, 1));
