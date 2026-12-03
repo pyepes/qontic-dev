@@ -1,12 +1,13 @@
 import { mountExpandedResize } from '../../../../shared/qontic-expanded-resize.js?v=1';
+import { mountCanvasResize } from './canvas-resize.js?cache=te482';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { mountPacketEngine } from './packet-engine.js?cache=te481';
-import { mountMWBranching } from './mw-branching.js?cache=te481';
-import { APP_RELEASE } from './release.js?cache=te481';
-import { mountNSlitQuiz } from './quiz.js?cache=te481';
-import { mountClassicalMode } from './classical-mode.js?cache=te481';
+import { mountPacketEngine } from './packet-engine.js?cache=te482';
+import { mountMWBranching } from './mw-branching.js?cache=te482';
+import { APP_RELEASE } from './release.js?cache=te482';
+import { mountNSlitQuiz } from './quiz.js?cache=te482';
+import { mountClassicalMode } from './classical-mode.js?cache=te482';
 import { mountCoordinateTools, mountDistanceScale, mountValueRange } from '../../../../shared/qontic-overlays.js?v=5';
-import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te481';
+import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te482';
 import { enableResizableSidebar } from '../../../../shared/qontic-resize.js?v=1';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import '../../../../shared/qontic-controls.js?v=3.6';
@@ -530,6 +531,8 @@ $(function () {
   worldCountObserver.observe(controls, {attributes:true,attributeFilter:['interpretation']});
   syncWorldCount();
   mountExpandedResize({container,storageKey:'qontic-double-slit-expanded-size'});
+  // Drag-to-resize on the page (4.12): the grip at the canvas's bottom-right corner.
+  mountCanvasResize({container});
   renderSetupFlag=1;window.qonticScaleOverlay.update();if(!isAnimating)drawSystem(currentCycleIndex);
   window.qonticPacketEngine=mountPacketEngine({core,advanced,engine:enginePanel});
   // Classical baseline: marbles and a water wave through the same slits (Send selector).

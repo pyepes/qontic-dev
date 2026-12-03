@@ -3,6 +3,11 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.12.0 — 2026-12-03
+- Canvas resizable with the mouse (Pablo): a grip at the bottom-right corner sets width and height (Shift keeps proportions, arrow keys step, double-click returns to full width at 4:3). The size is remembered in localStorage. Hidden in the expanded view, which has its own shared grip, and on phones. App-local (js/canvas-resize.js); a candidate for the shared template.
+- "Add detectors" button removed from the panel (Pablo: its label overflowed, and the D toggles under the slits do the same). The element stays hidden because Best settings clears detectors through it. Help and Physics text updated.
+- Checked: headless Chrome, drag to 714 × 566 px, reload keeps the size, expanded view unaffected, double-click restores 1040 × 779; electrons and water; no console errors.
+
 ## 4.11.1 — 2026-12-03
 - Send menu on the same row as the two buttons (Pablo: more compact panel). Row font 13 px so all three fit at 340 px.
 - "Nice fringes" renamed "Best settings", with a neutral tooltip, so the label does not tell students what electrons will do before they predict it (Pablo). Behaviour unchanged; it was already hidden for marbles and water.
