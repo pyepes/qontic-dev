@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te476';
+} from './classical-engine.js?cache=te477';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 
@@ -433,7 +433,7 @@ export function mountClassicalMode({ engine }) {
   function sync3d() {
     const on = want3d();
     if (on && !view3d) {
-      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te476').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
+      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te477').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
         .catch((e) => { console.error('3D view unavailable', e); threeOn = false; view3dLoading = null; syncSurfaceBtn(); });
       return;
     }
@@ -554,7 +554,10 @@ export function mountClassicalMode({ engine }) {
     for (const m of flying) {
       if (m.fall !== undefined) {           // dropping into the trench: shrink and fade
         m.fall -= dt / 0.35;
-        m.x += m.vx * dt * 0.25; m.y += m.vy * dt * 0.25;
+        if (m.land) {                       // into its bin: the dividers guide it to the bin's centre
+          const q = Math.min(1, (1 - Math.max(0, m.fall)) * 2.5);
+          m.x = m.fx + (m.bx - m.fx) * q; m.y = m.fy + (m.by - m.fy) * q;
+        } else { m.x += m.vx * dt * 0.25; m.y += m.vy * dt * 0.25; }
         if (m.fall > 0) keep.push(m);
         else if (m.land) hits.push({ y: m.yScreen, slit: m.slit });   // landed in its bin
         continue;
@@ -562,7 +565,14 @@ export function mountClassicalMode({ engine }) {
       m.x += m.vx * dt; m.y += m.vy * dt;
       if (m.slit < 0 && m.x >= tx) { m.fall = 1; keep.push(m); continue; }
       if (m.slit >= 0 && m.x >= L.screenX) {
-        if (m.yScreen >= 0 && m.yScreen < L.height) { m.fall = 1; m.land = true; m.vy = 0; keep.push(m); }
+        if (m.yScreen >= 0 && m.yScreen < L.height) {
+          // the bin it falls into is fixed by where it reaches the screen (as counted)
+          const bh = L.height / nBins();
+          m.fall = 1; m.land = true;
+          m.fx = m.x; m.fy = m.y; m.bx = L.screenX + binTrenchW() / 2;
+          m.by = (Math.min(nBins() - 1, Math.floor(m.yScreen / bh)) + 0.5) * bh;
+          keep.push(m);
+        }
         continue;
       }
       if (m.y < -10 || m.y > L.height + 10) continue;

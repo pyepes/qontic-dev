@@ -3,6 +3,9 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.10.1 — 2026-12-02
+- Marbles no longer look split between two bins (Pablo). A marble reaching the screen near a divider was drawn falling straight down onto it. Now the bin is fixed by where the marble reaches the screen (the same bin it is counted in) and, as it drops, the dividers guide it to the centre of that bin, in 2D and 3D. Counts unchanged.
+
 ## 4.10.0 — 2026-12-02
 - Marbles: a bin trench at the screen (Pablo: like the trench at the wall, more realistic). 1.5 cm wide, split into bins of at least 1.25 cm (a marble is 1 cm; 38 bins for the default 48 cm screen, was 60 histogram bins narrower than a marble). A marble reaching the screen drops into the bin in front of it and is counted when it lands; each bin lightens as it fills, and the histogram right of the trench counts the marbles in each bin. The screen line and the scatter of dots are gone. 3D: the same trench with dividers cut into the board, marbles drop into it, bars stand past it. Physics unchanged (same landing points; only the bin width changed).
 
