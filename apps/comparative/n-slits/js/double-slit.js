@@ -1309,14 +1309,8 @@ function lightweightReset() {
 //
 //==================================================================================================================
 function updateWhichPathButton() {
-   let label;
+   // 4.12.1: the Add/Remove detectors button is gone; the D toggles under the slits show and set detectors.
    $('#detectorWaveControls').hide();
-   const ids = whichPathDetector === 'none' ? [] : detectorSlitIds(), open = openSlitIds();
-   // The button says what clicking does; the state is shown by the D toggles under the slits.
-   if (!ids.length) label = 'Add detectors';
-   else label = 'Remove detectors';
-   $('#toggleWhichPath').text(label).attr('aria-pressed', ids.length > 0)
-      .attr('data-tip', ids.length ? 'Remove the which-slit detectors (now on slit' + (ids.length > 1 ? 's ' : ' ') + ids.map(k => k + 1).join(', ') + ').' : 'Put a which-slit detector on every open slit. To put one on a single slit, click the D under it.');
 }
 //==================================================================================================================
 //
@@ -1497,7 +1491,7 @@ function syncMathButtons() {}
 // Wire up button hover → status-line help text
 function initButtonStatusLines() {
    var $status = $('#setupBtnStatus');
-   $('#toggleWhichPath, #toggleView, #niceFringesButton').on('mouseenter', function() {
+   $('#toggleView, #niceFringesButton').on('mouseenter', function() {
       var tip = $(this).attr('data-tip') || $(this).attr('data-help');
       if (tip) $status.text(tip);
    }).on('mouseleave', function() {
@@ -2399,14 +2393,12 @@ $(document).ready(function() {
          syncMathButtons();
          drawSystem(0);
       }
-      // Detector button: remove all detectors, or put one at every open slit.
-      $('#toggleWhichPath').on('click', function () {
-         const open = openSlitIds();
-         if (detectorSlitIds().length) slitDetector.fill(false);
-         else if (open.length >= 2) open.forEach(k => { slitDetector[k] = true; });
-         else return;
+      // Remove every which-slit detector (used by Best settings: fringes need slits without detectors).
+      window.clearAllDetectors = function () {
+         if (!detectorSlitIds().length) return;
+         slitDetector.fill(false);
          detectorsChanged();
-      });
+      };
 
       // View toggle: cycles Measure → Trajectory → Wave → Measure
       $('#toggleView').on('click', function () {

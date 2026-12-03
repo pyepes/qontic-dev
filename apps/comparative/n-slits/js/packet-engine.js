@@ -1,15 +1,15 @@
-import {mountFlowOverlay} from './flow-overlay.js?cache=te482';
-import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,classicalPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te482';
-import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te482';
-import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te482';
-import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te482';
-import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation} from './source-packet-model.js?cache=te482';
-import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te482';
-import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te482';
-import {createNumericalEngine} from './numerical-engine.js?cache=te482';
-import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te482';
-import {paintPhaseLegend} from './phase-legend-classic.js?cache=te482';
-import {classifySlitSide} from './source-packet-model.js?cache=te482';
+import {mountFlowOverlay} from './flow-overlay.js?cache=te483';
+import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,classicalPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te483';
+import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te483';
+import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te483';
+import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te483';
+import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation} from './source-packet-model.js?cache=te483';
+import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te483';
+import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te483';
+import {createNumericalEngine} from './numerical-engine.js?cache=te483';
+import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te483';
+import {paintPhaseLegend} from './phase-legend-classic.js?cache=te483';
+import {classifySlitSide} from './source-packet-model.js?cache=te483';
 export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  physicsEquations.mask='\\phi(y,L^+)=T(y)\\phi(y,L^-),\\qquad T(y)=\\frac1C\\sum_{j\\,\\mathrm{open}}a_j e^{-(y-y_j)^2/(4\\sigma_a^2)},\\quad 0\\le a_j\\le1';
  const panel=document.createElement('div');panel.className='packet-settings';
@@ -522,12 +522,6 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
   if(particleColorMode.value==='spectrum'){const index=spectrumIndex(a.wallY);if(index>=0)return `s${index}`;}
   return 'default';
  }
- function syncWhichPathButton(){
-  const button=document.getElementById('toggleWhichPath');if(!button)return;
-  button.disabled=(p?.centers.length??0)<2;
-  // The current behaviour is described by data-tip (double-slit.js); no native title, so no second tooltip.
-  button.removeAttribute('title');if(button.disabled)button.title='Open at least two slits to use a which-slit detector.';
- }
  // Pilot-wave screen bands. Coherent trajectories cannot cross, so each keeps the
  // fraction of the probability above it: slit k (weight p_k, cumulative P_k from
  // the top) lands where the screen distribution has between P_(k-1) and P_k above.
@@ -614,7 +608,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
    if(!num.setGeometry(n2.geometry))return false;
    transition={profile:numProfile&&numProfile.fraction>0.002?numProfile:profile,until:t+(p.screen-p.wall)/p.k};
    n2.particles=p.particles;p=n2;coeff=sourceCoefficients(p);fingerprint=configFingerprint(p);
-   profile=sourceProfile(p,-yOffset,screenHeight/100-yOffset,2049);law=detectorLaw(p,profile,-yOffset,screenHeight/100-yOffset);screenBands=null;syncWhichPathButton();if(!isAnimating)draw();return true;
+   profile=sourceProfile(p,-yOffset,screenHeight/100-yOffset,2049);law=detectorLaw(p,profile,-yOffset,screenHeight/100-yOffset);screenBands=null;if(!isAnimating)draw();return true;
   }
   const next=config(),strip=q=>{const {centers,slitIds,apertureWeights,slits,geometry,...rest}=q;return JSON.stringify([rest,screenHeight,particleType]);};
   if(strip(next)!==strip(p)||next.whichPath||p.whichPath||window.qonticMWBranches?.enabled||window.qonticMWBranches?.busy)return false;
@@ -639,7 +633,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
     a.schedule={...a.schedule,index:samplePixel(law.weights)};
    }
   }
-  syncWhichPathButton();if(!isAnimating)draw();return true;
+  if(!isAnimating)draw();return true;
  }
  // Basic, Many Worlds: the world splits in slow motion for the first 3 hits of each run, then the
  // screen fills as in the other views (the user can tick slow motion again).
@@ -668,7 +662,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  function resetEngine(){transition=null;basicSlowMotionRestart();if(atWallQueue.length){atWallQueue=[];atWallPrev=null;window.dispatchEvent(new Event('qontic-atwall-cancel'));}
   window.qonticMWBranches?.cancel();detectorFlashes.clear();pending=[];particles=[];pulses=[];nextEmission=0;visualPhase=0;flash=null;hold=0;lastMode=interpretation;p=config();fingerprint=configFingerprint(p);yOffset=screenHeight/200;
   coeff=sourceCoefficients(p);sourceGrid=null;epochs=[{p,coeff,start:-Infinity,grid:null}];profile=sourceProfile(p,-yOffset,screenHeight/100-yOffset,2049);law=detectorLaw(p,profile,-yOffset,screenHeight/100-yOffset);
-  timeUnit=(particleType==='neutron'?mNeutron:mElectron)*10000/hbar;syncWhichPathButton();
+  timeUnit=(particleType==='neutron'?mNeutron:mElectron)*10000/hbar;
   hits=Array(p.bins).fill(0);slitHits=emptySlitHits(p.bins);screenBands=computeSlitBands();spectrumHitCounts=Array(p.bins).fill(0);spectrumHitSums=Array(p.bins).fill(0);nHits=0;hitMax=0;logNBranches=0;clearTrails();nParticles=0;trajectories.length=0;absorbed=0;missed=0;t=0;totalTime=0;pulse=0;nSteps=0;last=null;realElapsed=0;prepare();numReset();updateBranchCountDisplay();setWaveRangeAuto(0,1);updateMath();stats();if(typeof syncEngineControls==='function')syncEngineControls();
  }
  function configFingerprint(value){const {particles:count,...preparation}=value;return JSON.stringify([preparation,screenHeight,particleType]);}
@@ -699,7 +693,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
   directedRow.hidden=slitColorRow.hidden=interpretation!=='bohmian';
   slitWidthHelp(interpretation==='bohmian'&&directed.checked);
   syncPwWaveButton();
-  syncWhichPathButton();syncNiceButton();
+  syncNiceButton();
   const countLabel=document.querySelector('#MaxPart-group label');if(countLabel)countLabel.textContent='Particles per packet:';try{syncBasicHits();}catch(_){}
   const countInput=document.getElementById('MaxPart-input');countInput.title=interpretation==='bohmian'?(directed.checked?'Particles per packet, conditioned on transmission through an open slit.':'Incident particles per packet; some are absorbed.'):(numericalActive()?'Particles per packet; from the second packet after a start or change only particles that got through the wall (some still miss the screen at the sides).':'Screen registrations per new packet, conditioned on reaching the screen.');
   if(lastMode===interpretation)return;
@@ -846,7 +840,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  function drawWave(){ensure();drawSourceWave();}
  async function ensureSurface3D(){
   if(surface3D)return surface3D;
-  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te482').then(({mountPacketSurface3D})=>{
+  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te483').then(({mountPacketSurface3D})=>{
    surface3D=mountPacketSurface3D({host:document.getElementById('canvas-container')});configureSurfaceEditor();surface3D.configureHeight(surfaceHeightMode,mode=>{surfaceHeightMode=mode;localStorage.setItem('qontic-double-slit-surface-height',mode);draw();});surface3D.setVisible(surfaceView);surface3D.setEditing(geometryEditing);draw();return surface3D;
   }).catch(error=>{surface3DLoad=null;surfaceView=false;syncSurfaceView();console.error('Unable to start the 3D renderer',error);});
   return surface3DLoad;
@@ -1719,7 +1713,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  if(niceButton){niceButton.dataset.title=niceButton.title;niceButton.addEventListener('click',async()=>{
   if(openSlitIds().length<2)return;
   // Fringes need slits without detectors: remove them first.
-  if(typeof detectorSlitIds==='function'&&detectorSlitIds().length)$('#toggleWhichPath').trigger('click');
+  window.clearAllDetectors?.();
   niceButton.dataset.busy='1';niceButton.disabled=true;const label=niceButton.textContent;niceButton.textContent='Finding…';niceStatus.textContent='';
   // The result starts a new run anyway: pause the animation so the search gets the whole CPU, then resume.
   const wasRunning=isAnimating;if(wasRunning)document.getElementById('startButton').click();

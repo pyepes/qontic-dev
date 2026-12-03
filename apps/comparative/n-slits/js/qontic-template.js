@@ -1,13 +1,13 @@
 import { mountExpandedResize } from '../../../../shared/qontic-expanded-resize.js?v=1';
-import { mountCanvasResize } from './canvas-resize.js?cache=te482';
+import { mountCanvasResize } from './canvas-resize.js?cache=te483';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { mountPacketEngine } from './packet-engine.js?cache=te482';
-import { mountMWBranching } from './mw-branching.js?cache=te482';
-import { APP_RELEASE } from './release.js?cache=te482';
-import { mountNSlitQuiz } from './quiz.js?cache=te482';
-import { mountClassicalMode } from './classical-mode.js?cache=te482';
+import { mountPacketEngine } from './packet-engine.js?cache=te483';
+import { mountMWBranching } from './mw-branching.js?cache=te483';
+import { APP_RELEASE } from './release.js?cache=te483';
+import { mountNSlitQuiz } from './quiz.js?cache=te483';
+import { mountClassicalMode } from './classical-mode.js?cache=te483';
 import { mountCoordinateTools, mountDistanceScale, mountValueRange } from '../../../../shared/qontic-overlays.js?v=5';
-import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te482';
+import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te483';
 import { enableResizableSidebar } from '../../../../shared/qontic-resize.js?v=1';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import '../../../../shared/qontic-controls.js?v=3.6';
@@ -333,7 +333,7 @@ $(function () {
   controlPanel.classList.add('qontic-panel', 'qontic-control-panel');
   stage.classList.add('qontic-stage');
   document.getElementById('experiment-bar').classList.add('qontic-app-toggle-group');
-  for (const id of ['toggleSlits', 'toggleWhichPath', 'resetDefaultsButton', 'resampleHitsButton', 'resetBranches']) {
+  for (const id of ['toggleSlits', 'resetDefaultsButton', 'resampleHitsButton', 'resetBranches']) {
     document.getElementById(id)?.classList.add('qontic-app-toggle');
   }
   syncPage();

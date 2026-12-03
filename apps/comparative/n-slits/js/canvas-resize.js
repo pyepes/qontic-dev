@@ -18,6 +18,22 @@ export function mountCanvasResize({ container, storageKey = 'qontic-n-slits-canv
     if (s && Number.isFinite(s.width) && Number.isFinite(s.height) && s.width >= 100 && s.height >= 100) preferred = s;
   } catch (_) { /* storage is optional */ }
 
+  // The page column is capped (max-width on .main-container, centred), so on a wide screen the
+  // canvas could not reach the right edge. With a custom size the cap is lifted while the
+  // panel stays where it was (left margin kept), so the canvas can grow up to the window's
+  // right edge.
+  const page = container.closest('.main-container');
+  const unlock = () => {
+    if (!page) return;
+    relock();
+    const par = page.parentElement, cs = par ? getComputedStyle(par) : null;
+    const left = page.getBoundingClientRect().left - (par ? par.getBoundingClientRect().left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft) : 0);
+    // The parent centres it (flex, align-items: center): pin it to the left instead.
+    page.style.maxWidth = 'none'; page.style.alignSelf = 'flex-start';
+    page.style.marginLeft = Math.max(0, left) + 'px'; page.style.marginRight = '0';
+    page.style.width = `calc(100% - ${Math.max(0, left)}px)`;
+  };
+  const relock = () => { if (page) for (const k of ['max-width', 'margin-left', 'margin-right', 'align-self', 'width']) page.style.removeProperty(k); };
   const maxWidth = () => Math.max(minWidth, (container.parentElement?.clientWidth || window.innerWidth));
   const maxHeight = () => Math.max(minHeight, Math.round(window.innerHeight * 0.92));
   const apply = (size) => {
@@ -28,9 +44,12 @@ export function mountCanvasResize({ container, storageKey = 'qontic-n-slits-canv
     container.classList.add('te-custom-size');
     return { width, height };
   };
+  const applyUnlocked = (size) => { unlock(); return apply(size);
+  };
   const reset = () => {
     preferred = null;
     container.classList.remove('te-custom-size');
+    relock();
     container.style.removeProperty('--te-canvas-w');
     container.style.removeProperty('--te-canvas-h');
     save();
@@ -44,14 +63,16 @@ export function mountCanvasResize({ container, storageKey = 'qontic-n-slits-canv
     if (e.button !== 0 || inDialog()) return;
     e.preventDefault(); e.stopPropagation();
     const r = container.getBoundingClientRect();
+    if (!container.classList.contains('te-custom-size')) applyUnlocked({ width: r.width, height: r.height });
+    else unlock();
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, width: r.width, height: r.height };
     handle.setPointerCapture(e.pointerId);
   });
   handle.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     e.preventDefault();
-    // The canvas is centred in its column, so the right edge moves by half the width change.
-    let width = drag.width + 2 * (e.clientX - drag.x);
+    // With a custom size the canvas sits at the left of its column: its right edge follows the mouse.
+    let width = drag.width + (e.clientX - drag.x);
     let height = drag.height + (e.clientY - drag.y);
     if (e.shiftKey) { const ratio = drag.width / drag.height; height = width / ratio; }
     preferred = apply({ width, height });
@@ -65,7 +86,7 @@ export function mountCanvasResize({ container, storageKey = 'qontic-n-slits-canv
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
     e.preventDefault(); e.stopPropagation();
     const r = container.getBoundingClientRect(), step = e.shiftKey ? 40 : 10;
-    preferred = apply({
+    preferred = applyUnlocked({
       width: r.width + (e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0),
       height: r.height + (e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0),
     });
@@ -74,7 +95,7 @@ export function mountCanvasResize({ container, storageKey = 'qontic-n-slits-canv
   // Clicks on the grip must not reach the canvas (geometry editing, 3D drag).
   for (const ev of ['click', 'mousedown', 'touchstart']) handle.addEventListener(ev, (e) => e.stopPropagation());
 
-  if (preferred) apply(preferred);
-  window.addEventListener('resize', () => { if (preferred) apply(preferred); });
+  if (preferred) applyUnlocked(preferred);
+  window.addEventListener('resize', () => { if (preferred) applyUnlocked(preferred); });
   return { reset, get size() { return preferred; } };
 }

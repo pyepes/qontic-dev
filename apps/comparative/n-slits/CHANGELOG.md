@@ -3,6 +3,11 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.12.1 — 2026-12-03
+- "Add detectors" deleted, not hidden (Pablo). The button, its label and tooltip code and its sync function are gone. Best settings, which removed detectors by clicking that button, now calls clearAllDetectors() (double-slit.js) directly.
+- The canvas can now be stretched to the window's right edge (Pablo: it stopped short). The page column is capped at 1758 px and centred; with a custom size the cap is lifted with the panel kept in place, and the canvas sits at the left of its column so its right edge follows the mouse. Double-click the grip restores the default layout.
+- Checked: headless Chrome at 1440 and 2560 px: drag to the right edge reaches 1421 and 2541 px, panel does not move; Best settings with a detector on clears it; no console errors.
+
 ## 4.12.0 — 2026-12-03
 - Canvas resizable with the mouse (Pablo): a grip at the bottom-right corner sets width and height (Shift keeps proportions, arrow keys step, double-click returns to full width at 4:3). The size is remembered in localStorage. Hidden in the expanded view, which has its own shared grip, and on phones. App-local (js/canvas-resize.js); a candidate for the shared template.
 - "Add detectors" button removed from the panel (Pablo: its label overflowed, and the D toggles under the slits do the same). The element stays hidden because Best settings clears detectors through it. Help and Physics text updated.
