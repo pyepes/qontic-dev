@@ -19,6 +19,7 @@ const context = vm.createContext({
   $, state, model: null, breakEvent: null, finalStrain,
   fmt: (x) => x.toFixed(2),
   stretchPercent: (x) => (Math.abs(x) * 100).toFixed(Math.abs(x) < 0.01 ? 2 : 0),
+  twoLengths: (a, b) => { let d = 2; while (d < 5 && a.toFixed(d) === b.toFixed(d)) d += 1; return [a.toFixed(d), b.toFixed(d)]; },
   revealExplore() {}, revealRigid() { state.rigidShown = true; },
   showStep(step) { state.step = step; },
   T0: -0.75,
@@ -87,4 +88,12 @@ state.lastPrediction = { p: 'holds', beta: state.beta, eps: state.breakStrain, k
 state.prediction = null;
 vm.runInContext('finish()', context);
 assert.ok($('#verdict').innerHTML.startsWith('<strong>Wrong.</strong>'), 'rerun retains prediction feedback');
+// the hold challenge cannot be won by raising the thread's limit
+state.prediction = null; state.lastPrediction = null;
+state.challenge = 'hold'; state.challengeSet = { beta: 0.9, eps: 0.2, accel: 0.2 };
+state.breakStrain = 1.5;
+finish(0);
+assert.match($('#verdict').innerHTML, /Not this way/);
+assert.doesNotMatch($('#verdict').innerHTML, /You kept it intact/);
+state.breakStrain = 0.2; state.challenge = false;
 console.log('Feedback checks passed: required first answer, reruns, all answers for both outcomes, challenges and low-speed wording');
