@@ -253,7 +253,7 @@ export function mountClassical3D({ host }) {
     floats.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     dyn.add(floats);
     // time-averaged intensity, standing upright just past the gutter, like the marbles'
-    // bars: height = |psi|^2 at that point of the screen
+    // bars: height = |psi|^2 at that point of the screen (filled), and |psi| (dashed)
     const xc = X(L.screenX + gPx + 8) + 0.03, y0 = -WATER_AMP - 0.035, hMax = 0.45, pts = [], fill = [];
     w.screen.forEach((v, i) => {
       const z = Z((i + 0.5) / w.screen.length * H), y = y0 + v / w.screenMax * hMax;
@@ -267,6 +267,11 @@ export function mountClassical3D({ host }) {
     curve = new THREE.Group();
     curve.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xffe082, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })));
     curve.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffe082 })));
+    // |psi| (amplitude), dashed, in the same plane
+    const ampPts = Array.from(w.screen, (v, i) => new THREE.Vector3(xc, y0 + Math.sqrt(v / w.screenMax) * hMax, Z((i + 0.5) / w.screen.length * H)));
+    const amp = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ampPts), new THREE.LineDashedMaterial({ color: 0x9be7ff, dashSize: 0.025, gapSize: 0.015 }));
+    amp.computeLineDistances();
+    curve.add(amp);
     curve.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(xc, y0, Z(0)), new THREE.Vector3(xc, y0, Z(H))]), new THREE.LineBasicMaterial({ color: 0xffe082, transparent: true, opacity: 0.5 })));
     dyn.add(curve);
     water = { behind, fronts, cascades, tex };

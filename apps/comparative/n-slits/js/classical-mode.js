@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te478';
+} from './classical-engine.js?cache=te479';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 
@@ -157,7 +157,7 @@ export function mountClassicalMode({ engine }) {
     ctx.restore();
   }
 
-  function label(text, x, y, align = 'left') {
+  function label(text, x, y, align = 'left', color = '#eef6fb') {
     ctx.save();
     ctx.font = '600 13px Inter, Arial, sans-serif';
     ctx.textAlign = align; ctx.textBaseline = 'top';
@@ -165,7 +165,7 @@ export function mountClassicalMode({ engine }) {
     const w = ctx.measureText(text).width;
     const x0 = align === 'right' ? x - w - 6 : align === 'center' ? x - w / 2 - 3 : x - 3;
     ctx.fillRect(x0, y - 2, w + 9, 19);
-    ctx.fillStyle = '#eef6fb';
+    ctx.fillStyle = color;
     ctx.fillText(text, x, y);
     ctx.restore();
   }
@@ -395,9 +395,14 @@ export function mountClassicalMode({ engine }) {
     ctx.lineTo(x0c, height); ctx.closePath();
     ctx.fillStyle = 'rgba(255,224,130,.35)'; ctx.fill();
     ctx.strokeStyle = '#ffe082'; ctx.lineWidth = 2; ctx.stroke();
+    // |psi|: the amplitude, the largest height the water reaches at each point (dashed)
+    ctx.beginPath();
+    water.screen.forEach((v, i) => { const x = x0c + Math.sqrt(v / water.screenMax) * room, y = (i + 0.5) / water.screen.length * height; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    ctx.strokeStyle = '#9be7ff'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
     ctx.restore();
     label('water wave', 10, 10);
-    label('how hard the floats bob', width - 8, 10, 'right');
+    label('|ψ|² intensity (time average)', width - 8, 10, 'right', '#ffe082');
+    label('|ψ| amplitude (dashed)', width - 8, 31, 'right', '#9be7ff');
   }
 
   function drawCrests(phase) {
@@ -433,7 +438,7 @@ export function mountClassicalMode({ engine }) {
   function sync3d() {
     const on = want3d();
     if (on && !view3d) {
-      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te478').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
+      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te479').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
         .catch((e) => { console.error('3D view unavailable', e); threeOn = false; view3dLoading = null; syncSurfaceBtn(); });
       return;
     }

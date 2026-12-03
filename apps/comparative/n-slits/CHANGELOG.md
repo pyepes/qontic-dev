@@ -3,6 +3,9 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.10.3 — 2026-12-02
+- Water: both |ψ|² (filled, yellow) and |ψ| (dashed, light blue) on the right, each scaled to its own maximum, in 2D and 3D (Pablo). Legend in 2D replaces "how hard the floats bob". Physics text: which one pairs with counts (|ψ|²), and that |ψ| here is uncompressed while the floats use the display compression.
+
 ## 4.10.2 — 2026-12-02
 - 3D water: the intensity curve stands upright just past the screen gutter (height = |ψ|², filled, translucent), like the marbles' bars, instead of lying flat on the floor (Pablo). Physics text: the curve is |ψ|², the time average of the height squared; |ψ| is the largest height a float reaches; |ψ|² is what pairs with counts per bin.
 
