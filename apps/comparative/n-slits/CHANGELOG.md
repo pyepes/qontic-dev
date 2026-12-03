@@ -3,6 +3,9 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.9.2 — 2026-12-02
+- 2D water: the zone about 40–60° from the beam still looked blurred (Pablo). Cause: physics, not drawing. It is the single-slit diffraction minimum (sin θ = λ/a: 41° for λ = 2.7 cm, a = 4.1 cm), where |ψ| is 4–11% of its value straight ahead over a wide band (computed with the engine at 25 cm). With display exponent 1/2 those waves showed at about 30% contrast, which read as a smear. Exponent now 0.35 (also in 3D, floats and cascades, which share the same display field): the small waves there show as crisp crests, and the true nodal lines stay as thin calm seams. Physics text updated with the reason.
+
 ## 4.9.1 — 2026-12-02
 - Sharper 2D water (Pablo: still blurry in places). Cause: the surface was coloured on a coarse grid (up to 3 px per point) and the coloured image was then scaled up, which smeared the crests, more so on high-density screens where the canvas itself was stretched. Now the height is interpolated per pixel and coloured afterwards, at the screen's own pixel density (capped at about 1 M pixels for the water), with steeper contrast and slope shading from a light at the upper left, as in a ripple tank. The 2D canvas is backed at the device pixel ratio. Physics unchanged: same field, same compression.
 - Checked: headless Chrome at device scale 1 and 2, desktop and phone, 2D and 3D; tests/classical.mjs 20/20; no console errors. Software rendering in headless Chrome drops to about 40 frames per second at scale 1; to be checked on real hardware.

@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te474';
+} from './classical-engine.js?cache=te475';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 const BINS = 60;
@@ -108,7 +108,7 @@ export function mountClassicalMode({ engine }) {
     // so the picture shows D = psi/|psi| * (|psi|/ref)^GAMMA: the phase (crests and
     // troughs) is exact, the amplitude is compressed so that weak waves stay visible and
     // still water (|psi| near 0, the dark bands) stays still. ref = 90th percentile of |psi|.
-    const GAMMA = 0.5;
+    const GAMMA = 0.35;
     const mags = [];
     for (let i = 0; i < grid.re.length; i += 7) mags.push(Math.hypot(grid.re[i], grid.im[i]));
     mags.sort((a, b) => a - b);
@@ -413,7 +413,7 @@ export function mountClassicalMode({ engine }) {
   function sync3d() {
     const on = want3d();
     if (on && !view3d) {
-      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te474').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
+      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te475').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
         .catch((e) => { console.error('3D view unavailable', e); threeOn = false; view3dLoading = null; syncSurfaceBtn(); });
       return;
     }
