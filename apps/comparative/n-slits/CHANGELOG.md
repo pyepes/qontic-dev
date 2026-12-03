@@ -3,6 +3,10 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.11.0 — 2026-12-02
+- Water: one curve at a time, chosen with a new water-only **Curve** menu (Intensity |ψ|² / Amplitude |ψ|) (Pablo).
+- Water: **Wave height** slider, 0.1–0.8 cm, default 0.5 cm (Pablo). Sets the incoming crest height: 2D contrast, 3D surface height (at the tank's scale), floats and cascades. The curves are on a fixed scale (full width at 0.8 cm), so |ψ| grows in proportion and |ψ|² with the square, while the pattern stays put (linear waves). Physics text explains this and the limit (large waves are not linear).
+
 ## 4.10.3 — 2026-12-02
 - Water: both |ψ|² (filled, yellow) and |ψ| (dashed, light blue) on the right, each scaled to its own maximum, in 2D and 3D (Pablo). Legend in 2D replaces "how hard the floats bob". Physics text: which one pairs with counts (|ψ|²), and that |ψ| here is uncompressed while the floats use the display compression.
 

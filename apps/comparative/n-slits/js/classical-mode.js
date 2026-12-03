@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te479';
+} from './classical-engine.js?cache=te480';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 
@@ -37,10 +37,18 @@ export function mountClassicalMode({ engine }) {
   panel.hidden = true;
   panel.innerHTML = '<label class="cl-only-marbles" title="Colour each marble, and its part of the pile, by the slit it went through."><input type="checkbox" id="cl-by-slit"> Colour by slit</label>'
     + '<label class="cl-only-water" title="Draw the crest lines: straight before the wall, circles from each slit after it. Bright bands are where crests from different slits cross."><input type="checkbox" id="cl-crests"> Show crests</label>'
+    + '<label class="cl-only-water cl-row" title="Which curve to draw on the right: the time-averaged intensity |ψ|² (what pairs with counts of marbles or electrons) or the amplitude |ψ| (the largest height the water reaches)."><span>Curve</span> <select id="cl-curve"><option value="int">Intensity |ψ|²</option><option value="amp">Amplitude |ψ|</option></select></label>'
+    + '<label class="cl-only-water cl-row" title="Height of the incoming wave\'s crests above still water. The pattern does not move: the waves add, so doubling the height doubles |ψ| everywhere and multiplies |ψ|² by four."><span>Wave height</span> <input type="range" id="cl-height" min="0.1" max="0.8" step="0.05" value="0.5"> <output id="cl-height-val">0.50 cm</output></label>'
     + '<span class="cl-only-water cl-hint">Wavelength: the Wavelength λ slider.</span>';
   (document.getElementById('slit-count-bar') || bar).after(panel);
   const bySlit = panel.querySelector('#cl-by-slit');
   const crests = panel.querySelector('#cl-crests');
+  const curveSel = panel.querySelector('#cl-curve');
+  const heightIn = panel.querySelector('#cl-height'), heightOut = panel.querySelector('#cl-height-val');
+  // Wave height A (cm) of the incoming wave; the curves' scale is fixed at the largest A.
+  const A_DEFAULT = 0.5, A_MAX = 0.8;
+  const waveCm = () => { const v = +heightIn.value; return isFinite(v) && v > 0 ? v : A_DEFAULT; };
+  const gain = () => waveCm() / A_DEFAULT;
   // 3D: the toolbar's 3D button (top right) switches the marbles / water 3D view while
   // they are shown; with Electrons it keeps its own job (the 3D wave surface).
   let threeOn = false, view3d = null, view3dLoading = null;
@@ -331,8 +339,9 @@ export function mountClassicalMode({ engine }) {
     const th = water.th;
     const T = (x) => { let j = (x * 256 + 1024) | 0; return th[j < 0 ? 0 : j > 2048 ? 2048 : j]; };
     const ik = 1 / k;
+    const G = gain();
     const shade = (v, gx, gy) => {
-      let a = 0.5 + 0.4 * T(2.4 * v) + 0.16 * T(1.1 * (gx * LX + gy * LY) * ik);
+      let a = 0.5 + 0.4 * T(2.4 * G * v) + 0.16 * T(1.1 * G * (gx * LX + gy * LY) * ik);
       a = a < 0 ? 0 : a > 1 ? 1 : a;
       return (a * 255) | 0;
     };
@@ -377,32 +386,30 @@ export function mountClassicalMode({ engine }) {
     // Cascades: the water spills over the edge into a gutter in front of the wall (away
     // from the slits) and past the screen, so no wave comes back. The spill is strongest
     // where a crest arrives.
-    const wallH = Math.cos(-phase);                       // incoming wave at the wall face
+    const wallH = gain() * Math.cos(-phase);                       // incoming wave at the wall face
     drawCascade(wallX - 3 - g, g, outsideOpenings(), () => wallH);
     const e = water.edge;
-    drawCascade(screenX, g, [[0, height]], (y) => { const f = e[Math.min(e.length - 1, Math.max(0, Math.floor(y / height * e.length)))]; return f.re * c + f.im * s; });
+    drawCascade(screenX, g, [[0, height]], (y) => { const f = e[Math.min(e.length - 1, Math.max(0, Math.floor(y / height * e.length)))]; return gain() * (f.re * c + f.im * s); });
     // floats on the screen line, just before the edge: size follows the local surface height
     for (const f of water.floats) {
-      const v = Math.tanh(1.3 * (f.re * c + f.im * s));
+      const v = Math.tanh(1.3 * gain() * (f.re * c + f.im * s));
       ctx.fillStyle = v > 0 ? '#ffe082' : '#8d6e63';
       ctx.beginPath(); ctx.arc(screenX - 5, f.y, 2.5 + 3 * Math.abs(v), 0, 2 * Math.PI); ctx.fill();
     }
-    // time-averaged intensity |psi|^2 along the screen
-    const x0c = screenX + g + 8, room = width - x0c - 8;
+    // the chosen curve along the screen, on a fixed scale (full width = largest wave
+    // height): |psi| grows in proportion to the wave height, |psi|^2 with its square
+    const x0c = screenX + g + 8, room = width - x0c - 8, f = waveCm() / A_MAX;
+    const amp = curveSel.value === 'amp';
+    const val = (v) => (amp ? f * Math.sqrt(v / water.screenMax) : f * f * v / water.screenMax);
     ctx.save();
     ctx.beginPath(); ctx.moveTo(x0c, 0);
-    water.screen.forEach((v, i) => ctx.lineTo(x0c + v / water.screenMax * room, (i + 0.5) / water.screen.length * height));
+    water.screen.forEach((v, i) => ctx.lineTo(x0c + val(v) * room, (i + 0.5) / water.screen.length * height));
     ctx.lineTo(x0c, height); ctx.closePath();
-    ctx.fillStyle = 'rgba(255,224,130,.35)'; ctx.fill();
-    ctx.strokeStyle = '#ffe082'; ctx.lineWidth = 2; ctx.stroke();
-    // |psi|: the amplitude, the largest height the water reaches at each point (dashed)
-    ctx.beginPath();
-    water.screen.forEach((v, i) => { const x = x0c + Math.sqrt(v / water.screenMax) * room, y = (i + 0.5) / water.screen.length * height; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
-    ctx.strokeStyle = '#9be7ff'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = amp ? 'rgba(155,231,255,.28)' : 'rgba(255,224,130,.35)'; ctx.fill();
+    ctx.strokeStyle = amp ? '#9be7ff' : '#ffe082'; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
     label('water wave', 10, 10);
-    label('|ψ|² intensity (time average)', width - 8, 10, 'right', '#ffe082');
-    label('|ψ| amplitude (dashed)', width - 8, 31, 'right', '#9be7ff');
+    label(amp ? '|ψ| amplitude: largest height' : '|ψ|² intensity (time average)', width - 8, 10, 'right', amp ? '#9be7ff' : '#ffe082');
   }
 
   function drawCrests(phase) {
@@ -438,7 +445,7 @@ export function mountClassicalMode({ engine }) {
   function sync3d() {
     const on = want3d();
     if (on && !view3d) {
-      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te479').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
+      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te480').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
         .catch((e) => { console.error('3D view unavailable', e); threeOn = false; view3dLoading = null; syncSurfaceBtn(); });
       return;
     }
@@ -459,7 +466,7 @@ export function mountClassicalMode({ engine }) {
     view3d.update({
       key: layoutKey, mode, L, water, phase: mode === 'water' ? waterPhase() : 0, time: t * speed(),
       gutterPx: gutterPx(), outsideOpenings: outsideOpenings(),
-      flying, counts: mode === 'marbles' ? marbleCounts() : [], binTrenchW: L ? binTrenchW() : 0, bySlit: bySlit.checked,
+      flying, counts: mode === 'marbles' ? marbleCounts() : [], binTrenchW: L ? binTrenchW() : 0, curve: curveSel.value, waveCm: waveCm(), waveMaxCm: A_MAX, bySlit: bySlit.checked,
       slitColor: (sl) => SLIT_COLORS[slitIds[sl] % 8], trenchX: trenchX(), light: light(), background: bg(),
     });
   }
@@ -674,6 +681,8 @@ export function mountClassicalMode({ engine }) {
   select.addEventListener('change', () => setMode(select.value));
   bySlit.addEventListener('change', () => { if (mode !== 'quantum') draw(); });
   crests.addEventListener('change', () => { if (mode !== 'quantum') draw(); });
+  curveSel.addEventListener('change', () => { if (mode !== 'quantum') draw(); });
+  heightIn.addEventListener('input', () => { heightOut.textContent = waveCm().toFixed(2) + ' cm'; if (mode !== 'quantum') draw(); });
 
 
   // ?send=marbles or ?send=water opens on that picture (for course links).

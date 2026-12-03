@@ -183,13 +183,14 @@ export function mountClassical3D({ host }) {
     attribute vec2 px; varying vec2 vUv; varying vec2 vPx;
     void main() { vUv = uv; vPx = px; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
   const CASCADE_FS = `
-    uniform float time, cw, sw, phase, fromField, texU, y0, stepPx, ny; uniform sampler2D field;
+    uniform float time, cw, sw, phase, fromField, texU, y0, stepPx, ny, gain; uniform sampler2D field;
     varying vec2 vUv; varying vec2 vPx;
     float hash(float n) { return fract(sin(n) * 43758.5453); }
     void main() {
       float h;
       if (fromField > 0.5) { vec2 f = texture2D(field, vec2(texU, ((vPx.y - y0) / stepPx + 0.5) / ny)).rg; h = f.x * cw + f.y * sw; }
       else h = cos(-phase);
+      h *= gain;
       float spill = clamp(1.3 * h, 0.0, 1.0);
       float col = floor(vPx.y / 2.5);
       float st = fract(vUv.y * 5.0 - time * 1.6 + hash(col) * 7.0);
@@ -210,7 +211,7 @@ export function mountClassical3D({ host }) {
     geo.setAttribute('px', new THREE.BufferAttribute(pxA, 2));
     return new THREE.Mesh(geo, new THREE.ShaderMaterial({
       vertexShader: CASCADE_VS, fragmentShader: CASCADE_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { time: { value: 0 }, cw: { value: 1 }, sw: { value: 0 }, phase: { value: 0 }, fromField: { value: 0 }, texU: { value: 0 }, y0: { value: 0 }, stepPx: { value: 1 }, ny: { value: 1 }, field: { value: null }, ...uniforms },
+      uniforms: { time: { value: 0 }, cw: { value: 1 }, sw: { value: 0 }, phase: { value: 0 }, fromField: { value: 0 }, texU: { value: 0 }, y0: { value: 0 }, stepPx: { value: 1 }, ny: { value: 1 }, gain: { value: 1 }, field: { value: null }, ...uniforms },
     }));
   }
   function gutter(x0, x1, z0, z1) {
@@ -254,26 +255,27 @@ export function mountClassical3D({ host }) {
     dyn.add(floats);
     // time-averaged intensity, standing upright just past the gutter, like the marbles'
     // bars: height = |psi|^2 at that point of the screen (filled), and |psi| (dashed)
-    const xc = X(L.screenX + gPx + 8) + 0.03, y0 = -WATER_AMP - 0.035, hMax = 0.45, pts = [], fill = [];
-    w.screen.forEach((v, i) => {
-      const z = Z((i + 0.5) / w.screen.length * H), y = y0 + v / w.screenMax * hMax;
-      pts.push(new THREE.Vector3(xc, y, z));
-      fill.push(xc, y0, z, xc, y, z);
-    });
-    const idx = [];
-    for (let i = 0; i + 1 < w.screen.length; i++) { const a0 = 2 * i; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
-    const fg = new THREE.BufferGeometry();
-    fg.setAttribute('position', new THREE.Float32BufferAttribute(fill, 3)); fg.setIndex(idx);
-    curve = new THREE.Group();
-    curve.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xffe082, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })));
-    curve.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffe082 })));
-    // |psi| (amplitude), dashed, in the same plane
-    const ampPts = Array.from(w.screen, (v, i) => new THREE.Vector3(xc, y0 + Math.sqrt(v / w.screenMax) * hMax, Z((i + 0.5) / w.screen.length * H)));
-    const amp = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ampPts), new THREE.LineDashedMaterial({ color: 0x9be7ff, dashSize: 0.025, gapSize: 0.015 }));
-    amp.computeLineDistances();
-    curve.add(amp);
-    curve.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(xc, y0, Z(0)), new THREE.Vector3(xc, y0, Z(H))]), new THREE.LineBasicMaterial({ color: 0xffe082, transparent: true, opacity: 0.5 })));
-    dyn.add(curve);
+    const xc = X(L.screenX + gPx + 8) + 0.03, y0 = -WATER_AMP - 0.035, hMax = 0.45;
+    const zs = Array.from(w.screen, (_, i) => Z((i + 0.5) / w.screen.length * H));
+    const makeCurve = (vals, color, opacity) => {
+      const g = new THREE.Group(), pts = [], fill = [], idx = [];
+      vals.forEach((v, i) => { pts.push(new THREE.Vector3(xc, v * hMax, zs[i])); fill.push(xc, 0, zs[i], xc, v * hMax, zs[i]); });
+      for (let i = 0; i + 1 < vals.length; i++) { const a0 = 2 * i; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
+      const fg = new THREE.BufferGeometry();
+      fg.setAttribute('position', new THREE.Float32BufferAttribute(fill, 3)); fg.setIndex(idx);
+      g.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false })));
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color })));
+      g.position.y = y0;
+      return g;
+    };
+    // the chosen curve stands upright past the gutter, like the marbles' bars; heights are
+    // set per frame from the wave height (|psi| in proportion, |psi|^2 with its square)
+    curve = {
+      int: makeCurve(Array.from(w.screen, (v) => v / w.screenMax), 0xffe082, 0.35),
+      amp: makeCurve(Array.from(w.screen, (v) => Math.sqrt(v / w.screenMax)), 0x9be7ff, 0.28),
+      base: new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(xc, y0, Z(0)), new THREE.Vector3(xc, y0, Z(H))]), new THREE.LineBasicMaterial({ color: 0xffe082, transparent: true, opacity: 0.5 })),
+    };
+    dyn.add(curve.int, curve.amp, curve.base);
     water = { behind, fronts, cascades, tex };
   }
 
@@ -284,9 +286,16 @@ export function mountClassical3D({ host }) {
     const L = s.L;
     if (s.mode === 'water' && water) {
       const c = Math.cos(s.phase), sn = Math.sin(s.phase);
-      for (const m of [water.behind, ...water.fronts, ...water.cascades].map((o) => o.material)) { m.uniforms.cw.value = c; m.uniforms.sw.value = sn; m.uniforms.phase.value = s.phase; if (m.uniforms.time) m.uniforms.time.value = s.time; }
+      // wave height: A cm of the incoming wave, at the tank's own scale (world units per cm)
+      const A = s.waveCm || 0.5, ampW = A * u / L.cm, gainV = A / 0.5;
+      for (const m of [water.behind, ...water.fronts, ...water.cascades].map((o) => o.material)) { m.uniforms.cw.value = c; m.uniforms.sw.value = sn; m.uniforms.phase.value = s.phase; if (m.uniforms.time) m.uniforms.time.value = s.time; if (m.uniforms.amp) m.uniforms.amp.value = ampW; if (m.uniforms.gain) m.uniforms.gain.value = gainV; }
+      if (curve) {
+        const f = A / (s.waveMaxCm || 0.8), isAmp = s.curve === 'amp';
+        curve.int.visible = !isAmp; curve.amp.visible = isAmp;
+        curve.int.scale.y = Math.max(1e-4, f * f); curve.amp.scale.y = Math.max(1e-4, f);
+      }
       s.water.floats.forEach((f, i) => {
-        const h = WATER_AMP * (f.re * c + f.im * sn);
+        const h = ampW * (f.re * c + f.im * sn);
         m4.compose(v3.set(X(L.screenX) - 0.025, h + 0.008, Z(f.y)), q, sc.set(1, 1, 1));
         floats.setMatrixAt(i, m4);
       });
