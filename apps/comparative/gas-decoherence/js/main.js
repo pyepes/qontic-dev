@@ -62,7 +62,7 @@ const S = {
   bins: 100, detView: 'all', drawn: 25, pcolor: 'opening', countHistory: [], theory: new Map(), modelKey: '', ghost: null,
   carpet: new Carpet(ROWS, NF + 1), carpetC: null, gas: new GasField(), labelsOn: false, gasOn: true,
   dpr: Math.min(3, devicePixelRatio || 1), debug: params.get('debug') === '1', fps: 0, frames: 0,
-  treeBins: 8, treePhotons: 3, treeMode: 'followed', treeSel: null, bottom: null,
+  treeBins: 8, treeMolecules: 3, treeMode: 'followed', treeSel: null, bottom: null,
   carpetK0: new Carpet(ROWS, NF + 1), carpetK1: new Carpet(ROWS, NF + 1), mode3d: false, scene3d: null, renderMode: params.get('renderer') === 'video', rngState: 1,
   // the story: one molecule at a time, drawn from its computed wave (js/physics/story.js, js/render/story-stage.js)
   colorMode: 'crests', ensembleOn: false, arrowsOn: false, zoomOn: false, story: null, scale: params.get('scale') === 'lab' ? 'lab' : 'teaching', crests: true, cloudOn: true, twinOn: true, warp: 1, stopped: 0, skipped: 0,
@@ -181,7 +181,7 @@ function setPlaying(on) { S.playing = on; $('sharedControls')?.setAttribute('run
 function send(n, { instant = null } = {}) {
   if (!(n >= 1)) return;
   if (!Number.isFinite(S.queue)) S.queue = 0;
-  S.queue += n; S.instant = instant ?? ($('fastForward').checked && n >= 1000); setPlaying(true); S.pfHidden = false; opening?.hide();   // a visitor's action: the opening caption gives way
+  S.queue += n; S.instant = instant ?? ($('fastForward').checked && n >= 1000); setPlaying(true); S.pfHidden = false;
   if (!S.instant) S.mode = n === 1 && S.mode !== 'batch' ? 'story' : 'batch';   // one molecule: the story; more: many at once
   if (S.instant) { const first = !S.skipNoted; S.skipNoted = true;   // said once in full: these clicks are this run's molecules, not a separate sample
     caption(first ? `Skipped animation: these ${n.toLocaleString('en-US')} molecules are part of this run. Their clicks are computed without drawing each flight; they are not a separate sample. About ${pct(S.pred.transmission_G2)} pass G2 and leave a click.`
@@ -394,7 +394,6 @@ function advanceStory(F, dtSim) {
   while (st.seen < mol.collisions.length && mol.collisions[st.seen].s <= st.s) {
     const c = mol.collisions[st.seen++], first = !S.kickNoted; S.kickNoted = true;
     const ov = c.eta < 0.005 ? 'The two recoils do not overlap: a full record of the path. This molecule adds no fringes; those no ' + G() + ' struck still do.' : c.eta > 0.9 ? `The two recoils overlap ${pct(c.eta)}: almost no record.` : `The two recoils overlap ${pct(c.eta)}: a partial record.`;   // η, the overlap of the atom's recoil states for the two paths
-    if (first) opening?.event();
     const soft = first ? { text: 'The kick is drawn 30–50 times softer than a real one, so that it moves the wave visibly in this 10 µm window; a real kick records the path just as surely.' } : null;
     const rec = first ? 'A ' + G() + ' strikes. It recoils differently for the two paths of one fringe (blue, pink), so it records the path.' : 'Another ' + G() + ' strikes and records the path.';
     const mixNote = S.view === 'orthodox' && S.colorMode !== 'crests' && !S.mixNoted++ ? { text: `Grey: a mixture has no single phase, so ${S.colorMode === 'phase' ? 'phase as hue' : 'the interference colouring'} has nothing to show on it.` } : null;
@@ -406,7 +405,7 @@ function advanceStory(F, dtSim) {
     st.phase = 'landed'; st.tLanded = 0;
     { const w0 = S.setup.visWindow(), K = 16, hb = Math.min(K - 1, Math.max(0, Math.floor((F.e.hit + w0) / (2 * w0) * K))); (S.mwHist ??= []).push({ id: F.e.id, model: st.model, fol: followedPath(st.model, mol.collisions, 1, mol.track.alive, mol.track.alive ? hb : null) }); if (S.mwHist.length > 12) S.mwHist.shift(); S.mwWeightLog = (S.mwWeightLog ?? 0) + Math.log10(Math.max(1e-300, S.mwHist.at(-1).fol.weight)); S.mwDrawn = (S.mwDrawn ?? 0) + 1; (S.surprisal ??= []).push([S.mwDrawn, -S.mwWeightLog / Math.log10(2)]); }
     S.pastWakes = [{ st, view: S.view }, ...(S.pastWakes ?? [])].slice(0, 4);
-    if (!F.e.ghost) { S.record.land(F.e, S.time); noteCount(); opening?.event(); } else F.e.landed = true;
+    if (!F.e.ghost) { S.record.land(F.e, S.time); noteCount(); } else F.e.landed = true;
     const off = (S.offView ?? []).splice(0); for (const e of off) S.record.land(e, S.time); if (off.length) noteCount();
     const more = off.length && !S.moreNoted++ ? `Meanwhile the oven sent ${off.length} more molecule${off.length > 1 ? 's' : ''} outside this window; ${off.length > 1 ? 'their clicks are' : 'its click is'} added, not drawn.` : '';   // said once
     const view = S.view, struck = mol.collisions.length > 0;
@@ -479,7 +478,7 @@ function focusState() {
 let F_last = null;
 /** The G2 opening a particle crossed (index n of the opening at n·d on the stage), or null before G2 or when G2 stopped it. */
 const openingOf = F => F.flight.passed && F.flight.alive ? Math.round((F.flight.Xg + F.e.shift) / S.setup.d) : null;
-const OPENING_COLORS = ['#1ca1f7', '#e9733d', '#3fcf8e', '#c46cf2', '#f2c230'];   // neighbouring openings in different colours 
+const OPENING_COLORS = ['#1ca1f7', '#e9733d', '#3fcf8e', '#c46cf2', '#f2c230'];   // neighbouring openings in different colours
 const hslHex = (h, sat, l) => { const a = sat * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return `#${f(0)}${f(8)}${f(4)}`; };
 const START_COLORS = Array.from({ length: 25 }, (_, k) => hslHex((190 + 200 * k / 24) % 360, 0.85, 0.6));   // cyan → blue → magenta → orange across the window
 /** Particle colour (Display → Particle colour): by the G2 opening crossed (grey before G2), by start position across the window, or by gas records so far. */
@@ -623,7 +622,7 @@ const ctl = $('sharedControls');
 ctl.addEventListener('qontic:interpretation', e => changeInterpretation(VIEW_OF[e.detail.interpretation] ?? 'orthodox'));
 ctl.addEventListener('qontic:start', () => { if (S.queue <= 0 && !S.flights.size) runStory(); else { S.instant = false; setPlaying(true); } });
 ctl.addEventListener('qontic:stop', () => setPlaying(false));
-function clearScreen() { opening?.hide(); const was = S.playing, nr = S.record.detected; S.ghost = null; resetRecord(); status(''); if (was) runStory(); caption(`Reset: this run's ${nr.toLocaleString('en-US')} click${nr === 1 ? '' : 's'} cleared.`, 'sec-stage-screen'); }
+function clearScreen() { const was = S.playing, nr = S.record.detected; S.ghost = null; resetRecord(); status(''); if (was) runStory(); caption(`Reset: this run's ${nr.toLocaleString('en-US')} click${nr === 1 ? '' : 's'} cleared.`, 'sec-stage-screen'); }
 ctl.addEventListener('qontic:reset', clearScreen);
 ctl.addEventListener('qontic:speed', e => { S.speed = Math.max(0.1, Number(e.detail.speed) || 1); configureGas(); });
 ctl.addEventListener('qontic:tab', e => { for (const t of document.querySelectorAll('.qapp-tab')) t.hidden = t.dataset.tab !== e.detail.tab; });
@@ -817,7 +816,6 @@ function camState() {
 }
 /** 3D on demand. three.js is loaded with a time limit; without WebGL or three.js the page says why and stays in 2D. */
 async function setMode3d(on) {
-  if (on) opening?.hide();
   if (!on) { S.mode3d = false; S.scene3d?.show(false); overlay.hidden = false; sync3dControls(); return true; }
   if (!S.scene3d) {
     const probe = document.createElement('canvas');
@@ -856,9 +854,7 @@ function sync3dControls() {
   const want3d = S.mode3d || !!S.loading3d;   // while three.js loads the switch already shows 3D, disabled, 'loading…'
   for (const b of document.querySelectorAll('.dim-switch [data-dim]')) { const is3d = b.dataset.dim === '3d'; b.setAttribute('aria-pressed', String(is3d === want3d)); b.disabled = !!S.loading3d; if (is3d) b.textContent = S.loading3d ? '3D loading…' : '3D'; }
   $('cameraRow').hidden = !S.mode3d;
-  for (const b of document.querySelectorAll('#dimToggle [data-dim]')) b.setAttribute('aria-pressed', String((b.dataset.dim === '3d') === S.mode3d));
   const bar = $('shotBar'); if (bar) { bar.hidden = !S.mode3d; const cur = S.scene3d?.shot() ?? 'auto'; for (const b of bar.querySelectorAll('[data-shot]')) b.setAttribute('aria-pressed', String(b.dataset.shot === cur)); }
-  $('dimToggle')?.classList.toggle('loading', !!S.loading3d);
   if ($('camera3d') && S.scene3d) $('camera3d').value = S.scene3d.shot() === 'free' ? 'auto' : S.scene3d.shot();
   if ($('caption3d')) $('caption3d').hidden = !S.mode3d;
 }
@@ -1069,13 +1065,13 @@ const tree = new ForkTreeView($('treeCanvas'));
 const binText = b => { const w = S.setup.visWindow(), K = S.treeBins; return `x ${(-w + 2 * w * b / K).toFixed(1)}…${(-w + 2 * w * (b + 1) / K).toFixed(1)} µm`; };
 tree.setBinText(binText);
 function treeModel() {
-  const key = `${S.modelKey}/${S.treeBins}/${S.treePhotons}`;
-  if (S.treeKey !== key) { S.treeT = recordTree(S.setup, S.pred, recordH(), { bins: S.treeBins, molecules: S.treePhotons }); S.treeKey = key; tree.setTree(S.treeT); tree.setMolecules(S.treePhotons); tree.zoomTo([]); S.followKey = ''; }
+  const key = `${S.modelKey}/${S.treeBins}/${S.treeMolecules}`;
+  if (S.treeKey !== key) { S.treeT = recordTree(S.setup, S.pred, recordH(), { bins: S.treeBins, molecules: S.treeMolecules }); S.treeKey = key; tree.setTree(S.treeT); tree.setMolecules(S.treeMolecules); tree.zoomTo([]); S.followKey = ''; }
   return S.treeT;
 }
 /** The records of the last G detected molecules, [[gas-record class k, screen bin b], …], oldest first. */
 function followedRecords() {
-  const T = S.treeT, w = S.setup.visWindow(), hits = S.record.hits.slice(-S.treePhotons);
+  const T = S.treeT, w = S.setup.visWindow(), hits = S.record.hits.slice(-S.treeMolecules);
   return hits.map(id => { const e = S.record.events[id]; return [Math.min(T.classes.length - 1, e.ncol), Math.min(S.treeBins - 1, Math.max(0, Math.floor((e.hit + w) / (2 * w) * S.treeBins)))]; });
 }
 const followed = () => followedRecords().flat();
@@ -1084,7 +1080,7 @@ function renderTree() {
   const sel = S.treeSel ?? (S.treeMode === 'followed' && fol.length ? fol : null);
   if (stemMode) {   // a detection grows a new generation at the tip over 0.6 s of wall-clock time (the run may stop at that hit)
     const hits = S.record.hits, last = hits.at(-1), now = performance.now();
-    if (last !== S.stemLast) { S.stemSlid = S.stemLast !== undefined && hits.length > S.treePhotons; S.stemLast = last; S.stemT0 = now; }
+    if (last !== S.stemLast) { S.stemSlid = S.stemLast !== undefined && hits.length > S.treeMolecules; S.stemLast = last; S.stemT0 = now; }
     const older = hits.length - recs.length;
     tree.setStem({ records: recs, grow: Math.min(1, (now - (S.stemT0 ?? 0)) / 600), slid: !!S.stemSlid, older, number: i => older + i + 1 });
   } else tree.setStem(null);
@@ -1124,12 +1120,12 @@ function updateTreeText(T, node, stemRecs = null) {
       + (k !== null ? `<p><b>Records:</b> ${k}${T.classes[k].last ? ' or more' : ''}; fringe visibility ${(100 * visibility(recordH()[k].c)).toFixed(1)} %</p>` : '')
       + `<p><b>Fringe fraction:</b> R₁ = ${R1.toFixed(3)} (fork opening ${deg}°); one collision ⟨I₁⟩ = ${I1.toFixed(3)}</p>`;
   }
-  $('treeFoot').textContent = `The count above multiplies the outcomes each click could have had at this resolution; finer bins give a larger count. It says nothing about probabilities: those are the Born weights (branch thickness). The tree draws the last ${S.treePhotons === 1 ? 'click' : S.treePhotons + ' clicks'}, ${((4 * K) ** S.treePhotons).toLocaleString('en-US')} possible record histories at ${K} bins × 4 record classes.`;
+  $('treeFoot').textContent = `The count above multiplies the outcomes each click could have had at this resolution; finer bins give a larger count. It says nothing about probabilities: those are the Born weights (branch thickness). The tree draws the last ${S.treeMolecules === 1 ? 'click' : S.treeMolecules + ' clicks'}, ${((4 * K) ** S.treeMolecules).toLocaleString('en-US')} possible record histories at ${K} bins × 4 record classes.`;
 }
 function syncTreeMode() { for (const b of document.querySelectorAll('#treeMode [data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === S.treeMode)); }
 for (const b of document.querySelectorAll('#treeMode [data-mode]')) b.addEventListener('click', () => { S.treeMode = b.dataset.mode; S.treeSel = null; tree.zoomTo([]); syncTreeMode(); S.followKey = ''; });
 $('treeBins').addEventListener('change', e => { S.treeBins = Number(e.target.value); S.treeSel = null; });
-$('treeDepth').addEventListener('change', e => { S.treePhotons = Number(e.target.value); S.treeSel = null; });
+$('treeDepth').addEventListener('change', e => { S.treeMolecules = Number(e.target.value); S.treeSel = null; });
 $('treeCanvas').addEventListener('click', ev => {
   const r = $('treeCanvas').getBoundingClientRect(), hit = tree.hit(ev.clientX - r.left, ev.clientY - r.top);
   if (!hit) return; S.treeSel = hit.path; tree.zoomTo(hit.path.slice(0, Math.max(0, hit.path.length - 1))); S.followKey = '';
@@ -1289,7 +1285,7 @@ window.__qonticAudit = {
 };
 window.__deco.setMode3d = setMode3d;
 
-// ------------------------------------------------------------------ round 7 (stage gas-refresh): help, opening, About, walk-through
+// ------------------------------------------------------------------ the "?" help pop-ups (KaTeX loaded on demand)
 let katexLoading = null;
 function loadKatexForHelp() {
   if (window.katex) return Promise.resolve();
@@ -1298,8 +1294,6 @@ function loadKatexForHelp() {
 }
 const help = mountHelp({ pop: $('helpPop'), text: $('helpText'), eq: $('helpEq'), more: $('helpMore'), onMore: sec => { showPage(1); const go = () => document.getElementById(sec)?.scrollIntoView({ block: 'start' }); setTimeout(go, 300); } });
 if (!S.renderMode) loadKatexForHelp().then(() => typesetLeaves($('quiz'))).catch(() => {});
-let opening = null;
-window.__deco.round7 = { help, clearScreen };
 
 // ------------------------------------------------------------------ 2.0.0: levels, Restore default settings, shortcuts (shared template)
 // Basic: pressure, gas, Send, Sort in Core; Display holds only the 3D view (off by default; the shared controls cannot hide the Display tab by level). Standard: the Advanced and Display tabs, the plots and the legend in the right

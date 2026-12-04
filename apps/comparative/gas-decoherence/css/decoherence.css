@@ -330,7 +330,7 @@ body:not([data-view="pilot"]) [data-only="pilot"] { display: none !important; }
 .detector-cell .det-head { z-index: 1; }
 .theory .math-note { margin: 8px 0 14px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); font-size: 14px; color: var(--text-secondary); }
 
-/* ---- round 7 (stage gas-refresh): "?" help, walk-through, About card, opening caption, model against measurement ---- */
+/* ---- "?" help pop-ups, the model row (model against measurement) ---- */
 .help { flex: 0 0 auto; display: inline-block; width: 18px; height: 18px; padding: 0; margin-left: 4px; border-radius: 50%; border: 1px solid var(--gd-border-hi); background: transparent; color: var(--gd-text); font: 600 11.5px/16px Inter, sans-serif; text-align: center; cursor: pointer; vertical-align: middle; }
 .help::before { content: '?'; }   /* an icon, as the toolbar's: not a word of the page */
 .help:hover, .help:focus-visible { border-color: var(--gd-accent-line); color: var(--gd-text-hi); }
@@ -343,23 +343,6 @@ label .help { margin-left: 6px; }
 .help-pop p { margin: 0 0 6px; }
 .help-pop .help-eq { color: var(--gd-text-hi); font-size: 14px; overflow-x: auto; }
 .help-pop a { color: var(--gd-accent); font-size: 12.5px; }
-.stage-box > .card { position: absolute; z-index: 6; border: 1px solid var(--border-color); border-radius: 10px; background: rgba(var(--gd-overlay-rgb), 0.96); color: var(--gd-text-hi); padding: 12px 16px; font-size: 14px; line-height: 1.45; box-shadow: 0 8px 30px rgba(0,0,0,.45); }
-.stage-box > .card h2 { margin: 0 0 8px; font: 600 17px Inter, sans-serif; }
-.stage-box > .card p { margin: 0 0 8px; }
-.stage-box > .overview { left: 50%; top: 40px; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); max-height: calc(100% - 50px); overflow-y: auto; }
-.stage-box > .tour { right: 10px; top: 40px; width: min(360px, calc(100% - 20px)); max-height: calc(100% - 60px); overflow-y: auto; }
-.tour-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.tour-head h2 { font-size: 15px; }
-.tour-predict { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
-.tour-predict p { margin: 0 0 4px; }
-.tour-predict .qontic-app-toggle { text-align: left; font-size: 13px; padding: 5px 9px; white-space: normal; }
-.tour-predict .qontic-app-toggle[aria-pressed="true"] { border-color: var(--gd-accent-line); color: var(--gd-text-hi); }
-.tour-answer { color: var(--gd-green); font-size: 13.5px; }
-.stage-box > .tour.answered #tourText, .stage-box > .tour.answered .tour-predict p { display: none; }
-.opening-cap { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); top: 16%; width: min(640px, calc(100% - 140px)); margin: 0; padding: 8px 14px; font: 600 16px/1.4 Inter, sans-serif; color: var(--gd-text-hi); text-align: center; background: rgba(var(--gd-overlay-rgb), 0.82); border-radius: 4px; pointer-events: none; transition: opacity 0.9s ease; }
-.opening-cap span { display: block; font-weight: 400; font-size: 14.5px; color: var(--gd-text); }
-.opening-cap.fading { opacity: 0; }
-@media (max-width: 640px) { .opening-cap { width: calc(100% - 24px); font-size: 13px; top: 10px; } .opening-cap span { font-size: 12.5px; } }
 .detector-cell .model-row { position: absolute; left: 6px; right: 4px; bottom: 2px; margin: 0; font: 400 11.5px/1.3 Inter, sans-serif; color: var(--gd-text); }
 @media (max-width: 900px) { .detector-cell { margin-bottom: 34px; } .detector-cell .model-row { bottom: -32px; } }
 .model-row .help { width: 16px; height: 16px; font-size: 10.5px; line-height: 14px; }
