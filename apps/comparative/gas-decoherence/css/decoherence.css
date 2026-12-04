@@ -413,3 +413,4 @@ html.qontic-light #send.qontic-app-toggle:hover { background: #075c69; border-co
 .ctl-row.slider input[type=range] { flex: 1 1 0; }   /* wrap only when the minimum widths do not fit */
 .ctl-row.slider { column-gap: 6px; }
 .ctl-row.slider input[type=range] { margin: 0; }
+.rationale .guide li { margin: 8px 0; }   /* the How to use steps */
