@@ -44,8 +44,8 @@ All three views read these same histories. A fixed seed gives the same clicks in
 
 - **Simulation**: the experiment (below).
 - **Physics**: a Standard text of about 2,000 words for a student who knows the double slit and the wave function (the experiment and the fringe visibility, the gratings, what is drawn to scale, how many collisions, what one collision does, why the fringes fade and how sorting brings them back, what decoherence does not do, the three views); the full derivations at Expert level. Notes for teachers in `NOTES.md`.
-- **Rationale**: why this app, what the experiment decides, the three views.
-- **Quiz**: six predictions to make before watching (`?quiz=1` opens it first).
+- **Rationale**: why this app, a six-step guide (How to use this app), what the experiment decides and what it can test, the three views.
+- **Quiz**: ten questions (predict, read a number off the screen, explain, compare the views, misconceptions), each with why the right option is right and why each other option is tempting (`?quiz=1` opens it first). The text is in `js/quiz-text.js`.
 
 ## The stage
 
@@ -107,13 +107,14 @@ Render mode draws every label at regular weight (400); the live page keeps its m
 
 ## Tests
 
-All 15 test files run with plain `node` from the repository root, with no other files:
+All 16 test files run with plain `node` from the repository root, with no other files:
 
     for f in apps/comparative/gas-decoherence/tests/*.test.mjs; do node "$f" || exit 1; done
 
 - `hornberger2003.test.mjs`: independent checks against Hornberger et al. 2003 (p₀ from the Fig. 2 points, V/V₀ with the authors' theory p₀, the 39 % G3-scan visibility).
 - `recorded-numbers.test.mjs`: numbers the page shows, pinned (V₀ 56.5 %, V 30.5 % at 0.5 × 10⁻⁶ mbar methane, p₀ 0.81) and the fraction of collisions that wash the fringes out (0.86).
 - `gas-noun.test.mjs`: "gas molecule" or "gas atom" for each of the nine gases.
+- `quiz-numbers.test.mjs`: every number in the quiz recomputed from the engine; every percentage or decimal in a question is checked.
 - `engine`, `master-equation`: the engine against the Python reference (`tests/reference/`, fixtures in `tests/fixtures/`).
 - `decoherence`, `interpretations`, `particles`, `propagation`, `fork-tree`, `fields`, `flow`, `story` (with the branching-entropy split), `resize-state`, `versions`: the physics checks and the asset versions.
 

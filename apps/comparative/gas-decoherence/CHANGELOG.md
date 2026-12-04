@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1 — 2026-12-04
+
+- **Physics, Standard level.** Rewritten for a student who knows the double slit and the wave function but not density matrices: one idea per paragraph, each new term defined where it first appears, each formula followed by a sentence in words. New: the fringe visibility defined, the chance that a molecule meets no gas (49 % at 0.5 × 10⁻⁶ mbar methane), entanglement and decoherence named, and a section on what decoherence does not do (it removes no molecules and picks no outcome). The Expert derivations are unchanged.
+- **Quiz.** Ten questions instead of six: predict an outcome, read a number off the screen, explain why sorting brings the fringes back, compare the three views on the same clicks, and two common misconceptions. Each answer says why the right option is right and why each other option is tempting. Every number comes from the model.
+- **How to use this app**, in the Rationale tab: six steps, each with what to look for and why it matters.
+- **Detector views.** "No collision" and "At least one collision" show their own fringe visibility (57 % and 6 % at 0.5 × 10⁻⁶ mbar methane).
+
 ## 2.0.0 — 2026-11-30
 
 A simpler page with the controls, tabs and themes of the other Q-Ontic apps. The physics is unchanged: the page shows the same numbers as 1.3.0 (V₀ 56.5 %, V 30.5 % at 0.5 × 10⁻⁶ mbar methane, p₀ 0.81 × 10⁻⁶ mbar), pinned by `tests/recorded-numbers.test.mjs`; the one addition is a readout, the branching entropy split (below).
