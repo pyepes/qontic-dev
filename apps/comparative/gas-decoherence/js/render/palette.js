@@ -17,7 +17,8 @@ export const COLORS = DARK_COLORS;   // dark-theme values; the canvas context ma
 // canvases apply T to every fillStyle, strokeStyle, shadowColor and gradient stop, and to the pixels of putImageData (images built
 // from colour ramps: the wave, the mixture's grey, the phase hues; imageLUT, with a floor on the lightness), when they are drawn; so module constants, template colours and
 // cached ramps all follow the theme, while the render code keeps writing dark-theme colours (COLORS); DOM swatches use T. main.js calls applyTheme on the shell's qontic:theme event and drops its cached images.
-// Not themed: the shared quiz's canvas (js/quiz.js draws its own light picture) and the 3D view (WebGL; it stays dark).
+// Not themed here: the shared quiz's canvas (js/quiz.js draws its own light picture) and canvases marked __qNoTheme (the 3D view's
+// sprite masks, labels and screen glow; render/scene-3d.js sets its own colours for each theme).
 export const THEME = { light: false, version: 0 };
 const lin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const gam = v => { v = Math.min(1, Math.max(0, v)); return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055; };
@@ -105,11 +106,11 @@ export function applyTheme(light) {
   THEME.light = light; THEME.version++;
   return true;
 }
-// Every 2D context the app takes goes through themeContext, except the shared quiz's (inside #quiz).
+// Every 2D context the app takes goes through themeContext, except the shared quiz's (inside #quiz) and canvases marked __qNoTheme.
 if (typeof HTMLCanvasElement !== 'undefined' && !HTMLCanvasElement.prototype.__qTheme) {
   for (const C of [HTMLCanvasElement, typeof OffscreenCanvas !== 'undefined' ? OffscreenCanvas : null]) {
     if (!C) continue; const get = C.prototype.getContext;
-    C.prototype.getContext = function (type, ...rest) { const ctx = get.call(this, type, ...rest); return type === '2d' && !(this.closest && this.closest('#quiz')) ? themeContext(ctx) : ctx; };
+    C.prototype.getContext = function (type, ...rest) { const ctx = get.call(this, type, ...rest); return type === '2d' && !this.__qNoTheme && !(this.closest && this.closest('#quiz')) ? themeContext(ctx) : ctx; };
   }
   Object.defineProperty(HTMLCanvasElement.prototype, '__qTheme', { value: true });
 }

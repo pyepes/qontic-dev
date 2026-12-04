@@ -9,7 +9,7 @@
 // Pilot Wave particle, possible positions, paths and vacuum twin; Many Worlds kicked branches; Orthodox collapse.
 // Visual encodings, said in the caption: height is |ψ|; the lift of Many Worlds branch layers; the height of a click on the screen
 // (the model is one-dimensional across the gratings, so a click's height on the plate is drawn at random); gas particles' heights.
-import { COLORS, sequentialLUT, cyclicColor, hexToRgb } from './palette.js?v=2.0.0';
+import { COLORS, sequentialLUT, cyclicColor, hexToRgb, lightRGB } from './palette.js?v=2.0.0';
 import { NS, psiAt, atS } from '../physics/story.js?v=2.0.0';
 import { gPath } from '../physics/scattering.js?v=2.0.0';
 import { PACKET_SIGMA } from './story-stage.js?v=2.0.0';
@@ -22,8 +22,12 @@ export const SHOTS = { auto: 'Auto (director)', wide: 'Wide', side: 'Side', top:
 const hash = (i, k = 0) => { let h = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(k + 1, 0xc2b2ae35); h ^= h >>> 13; h = Math.imul(h, 0x27d4eb2f); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 const smooth = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
+// The 3D view's own canvases (sprite masks, labels, the screen glow) skip the 2D theme mapping of palette.js; setTheme colours them.
+const plainCanvas = (width, height) => Object.assign(document.createElement('canvas'), { width, height, __qNoTheme: true });
+const lightCss = c => { const v = parseInt(c.slice(1), 16), [r, g, b] = lightRGB(v >> 16 & 255, v >> 8 & 255, v & 255); return `rgb(${r}, ${g}, ${b})`; };
+
 function spriteTexture(THREE, draw, n = 64) {
-  const cv = document.createElement('canvas'); cv.width = cv.height = n; draw(cv.getContext('2d'), n);
+  const cv = plainCanvas(n, n); draw(cv.getContext('2d'), n);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const glowDraw = (c, n) => { const g = c.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(255,255,255,0.9)'); g.addColorStop(0.45, 'rgba(255,255,255,0.32)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, n, n); };
@@ -43,17 +47,18 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
   const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.01, 60); camera.up.set(0, 0, 1);
   const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.09; controls.minDistance = 0.3; controls.maxDistance = 12;
   controls.maxPolarAngle = Math.PI / 2 - 0.12;   // the camera stays above the floor
-  scene.add(new THREE.HemisphereLight(0xcfe6f0, 0x0a1620, 0.75));
+  const hemi = new THREE.HemisphereLight(0xcfe6f0, 0x0a1620, 0.75); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xffffff, 1.25); key.position.set(-1.6, -2.4, 3.2); scene.add(key);
   const rim = new THREE.DirectionalLight(0x9fd8ff, 0.5); rim.position.set(2.5, 2.0, 1.2); scene.add(rim);
   const sW = s => -SX / 2 + SX * s;
-  let w = 5, view = 'orthodox';
+  let w = 5, view = 'orthodox', light = false;
   const yW = X => X / w * SY / 2;
 
   // ---------------------------------------------------------------- floor, wake and backdrop
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(SX + 1.2, SY + 0.9), new THREE.MeshStandardMaterial({ color: 0x0a1824, roughness: 0.95, metalness: 0 }));
   floor.position.set(0.25, 0, -0.004); scene.add(floor);
-  const grid = new THREE.GridHelper(SX + 1.2, 26, 0x16303f, 0x10222e); grid.rotation.x = Math.PI / 2; grid.position.set(0.25, 0, -0.002); grid.material.transparent = true; grid.material.opacity = 0.5; scene.add(grid);
+  const mkGrid = (a, b) => { const g = new THREE.GridHelper(SX + 1.2, 26, a, b); g.rotation.x = Math.PI / 2; g.position.set(0.25, 0, -0.002); g.material.transparent = true; g.material.opacity = 0.5; scene.add(g); return g; };
+  let grid = mkGrid(0x16303f, 0x10222e);
   const wakeCv = Object.assign(document.createElement('canvas'), { width: 640, height: 300 }), wakeCtx = wakeCv.getContext('2d');
   const wakeTex = new THREE.CanvasTexture(wakeCv); wakeTex.colorSpace = THREE.SRGBColorSpace; wakeTex.anisotropy = 4;
   const wake = new THREE.Mesh(new THREE.PlaneGeometry(SX, SY), new THREE.MeshBasicMaterial({ map: wakeTex, transparent: true, depthWrite: false, toneMapped: false }));
@@ -68,7 +73,7 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
   oven.position.set(sW(-0.13), 0, 0.08); scene.add(oven);
   const mouth = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.06), new THREE.MeshBasicMaterial({ color: 0xcfe9f2, transparent: true, opacity: 0.55 })); mouth.rotation.y = Math.PI / 2; mouth.position.set(sW(-0.13) + 0.081, 0, 0.08); scene.add(mouth);
   // the plate glows with the accumulated density of the clicks (smoothed across, uniform up the plate), so the fringes read from every shot
-  const glowCv = Object.assign(document.createElement('canvas'), { width: 256, height: 4 }), glowCtx = glowCv.getContext('2d'), plateTex = new THREE.CanvasTexture(glowCv); plateTex.colorSpace = THREE.SRGBColorSpace;
+  const glowCv = plainCanvas(256, 4), glowCtx = glowCv.getContext('2d'), plateTex = new THREE.CanvasTexture(glowCv); plateTex.colorSpace = THREE.SRGBColorSpace;
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(SY + 0.06, PLATE_H), new THREE.MeshStandardMaterial({ color: 0x0f2533, metalness: 0.2, roughness: 0.7, transparent: true, opacity: 0.95, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: plateTex, emissiveIntensity: 0.9 }));
   plate.rotation.set(Math.PI / 2, -Math.PI / 2, 0); plate.position.set(sW(1) + 0.012, 0, PLATE_H / 2); scene.add(plate);
   const plateEdge = new THREE.LineSegments(new THREE.EdgesGeometry(plate.geometry), new THREE.LineBasicMaterial({ color: 0x3b5d70 })); plateEdge.rotation.copy(plate.rotation); plateEdge.position.copy(plate.position); scene.add(plateEdge);
@@ -121,16 +126,16 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
   flashBars.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(96), 3);
   // text labels
   const label = (text, size = 0.075, color = '#e3f2f8') => {
-    const cv = document.createElement('canvas'), c = cv.getContext('2d'), px = 64; c.font = `600 ${px}px Inter, sans-serif`; const tw = Math.ceil(c.measureText(text).width) + 16;
-    cv.width = tw; cv.height = px + 20; c.font = `600 ${px}px Inter, sans-serif`; c.fillStyle = color; c.textBaseline = 'middle'; c.fillText(text, 8, cv.height / 2);
+    const cv = plainCanvas(8, 8), c = cv.getContext('2d'), px = 64; c.font = `600 ${px}px Inter, sans-serif`; const tw = Math.ceil(c.measureText(text).width) + 16;
+    cv.width = tw; cv.height = px + 20; c.font = `600 ${px}px Inter, sans-serif`; c.fillStyle = light ? lightCss(color) : color; c.textBaseline = 'middle'; c.fillText(text, 8, cv.height / 2);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, sizeAttenuation: false })); const hS = 0.045; sp.scale.set(hS * cv.width / cv.height, hS, 1); sp.userData.aspect = cv.width / cv.height; sp.renderOrder = 9; scene.add(sp); return sp;   // one size on screen, readable on a projector
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, sizeAttenuation: false })); const hS = 0.045; sp.scale.set(hS * cv.width / cv.height, hS, 1); sp.userData.aspect = cv.width / cv.height; sp.renderOrder = 9; sp.userData.label = true; sp.userData.text = text; sp.userData.color = color; scene.add(sp); return sp;   // one size on screen, readable on a projector
   };
   const L1 = label('G1'), L2 = label('G2'), L3 = label('G3 · screen'), LO = label('C₇₀', 0.06), LG = label('γ', 0.042, '#c7dbe5');
   function setLabel(sp, text) {   // new text on a label sprite (the γ value changes only at collisions)
     sp.userData.text = text; const cv = sp.material.map.image, c = cv.getContext('2d'), px = 64; c.font = `600 ${px}px Inter, sans-serif`; cv.width = Math.max(8, Math.ceil(c.measureText(text).width) + 16); cv.height = px + 20;
-    c.font = `600 ${px}px Inter, sans-serif`; c.fillStyle = '#c7dbe5'; c.textBaseline = 'middle'; c.fillText(text, 8, cv.height / 2); sp.material.map.dispose(); sp.material.map = new THREE.CanvasTexture(cv); sp.material.map.colorSpace = THREE.SRGBColorSpace; sp.material.needsUpdate = true;
-    const h = sp.userData.screenH ?? sp.scale.y; sp.scale.set(h * cv.width / cv.height, h, 1);
+    c.font = `600 ${px}px Inter, sans-serif`; c.fillStyle = light ? lightCss(sp.userData.color) : sp.userData.color; c.textBaseline = 'middle'; c.fillText(text, 8, cv.height / 2); sp.material.map.dispose(); sp.material.map = new THREE.CanvasTexture(cv); sp.material.map.colorSpace = THREE.SRGBColorSpace; sp.material.needsUpdate = true;
+    const h = sp.userData.screenH ?? sp.scale.y; sp.scale.set(h * cv.width / cv.height, h, 1); sp.userData.aspect = cv.width / cv.height;
   }
   LG.visible = false;   // γ is named in the caption under the 3D picture (with its value), never floating off the frame
   L1.position.set(sW(0), SY / 2 + 0.12, BAR_H + 0.08); L2.position.set(sW(0.5), SY / 2 + 0.12, BAR_H + 0.08); L3.position.set(sW(1), SY / 2 + 0.12, PLATE_H + 0.32); LO.position.set(sW(-0.13), 0, 0.26);
@@ -364,8 +369,8 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
     // a batch of molecules (Pilot Wave): each one's path and its vacuum twin
     batchGlows.reset(); batchRings.reset();
     batchLines.forEach((l, i) => { const p = St.batch?.[i]; if (!p) { l.visible = false; batchTwins[i].visible = false; return; }
-      setLine(l, p.trail.map(([s, X]) => [sW(s), yW(X), 0.006])); l.material.color.set(p.struck ? COLORS.gas : '#ffffff'); l.material.opacity = p.stopped ? 0.18 : 0.45;
-      const [s, X] = p.trail.at(-1); if (!p.stopped) { const g = batchGlows.take(); if (g) { g.visible = true; g.position.set(sW(s), yW(X), 0.03); g.material.color.set(p.struck ? COLORS.gas : '#ffffff'); } }
+      setLine(l, p.trail.map(([s, X]) => [sW(s), yW(X), 0.006])); l.material.color.copy(ink(p.struck ? COLORS.gas : '#ffffff')); l.material.opacity = p.stopped ? 0.18 : 0.45;
+      const [s, X] = p.trail.at(-1); if (!p.stopped) { const g = batchGlows.take(); if (g) { g.visible = true; g.position.set(sW(s), yW(X), 0.03); g.material.color.copy(ink(p.struck ? COLORS.gas : '#ffffff')); } }
       if (p.twin) { setLine(batchTwins[i], p.twin.map(([s2, X2]) => [sW(s2), yW(X2), 0.005])); const t = p.twin.at(-1), r = batchRings.take(); if (r) { r.visible = true; r.position.set(sW(t[0]), yW(t[1]), 0.02); } } else batchTwins[i].visible = false; });
     batchGlows.end(); batchRings.end();
     // the screen: clicks; the newest flashes; Orthodox collapse; Many Worlds screen branches
@@ -376,13 +381,42 @@ export async function createScene3D(host, { reducedMotion = false } = {}) {
     if (St.branchFlash) {
       const F = St.branchFlash, K = F.p.length, top = Math.max(...F.p) || 1, fade = Math.min(1, F.left / 0.8), M = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(), cc = new THREE.Color();
       for (let b = 0; b < K; b++) { const X0 = -w + 2 * w * (b + 0.5) / K, len = 0.02 + 0.32 * F.p[b] / top; pos.set(sW(1) - len / 2 - 0.01, yW(X0), 0.02); sc.set(len, SY / K * 0.8, 0.02 + 0.0 * fade); M.compose(pos, q, sc); flashBars.setMatrixAt(b, M);
-        cc.set(b === F.hit ? '#ffffff' : '#8fe0d0').multiplyScalar(fade * (b === F.hit ? 1 : 0.25 + 0.5 * F.p[b] / top)); flashBars.setColorAt(b, cc); }
+        const col = b === F.hit ? '#ffffff' : '#8fe0d0', f = fade * (b === F.hit ? 1 : 0.25 + 0.5 * F.p[b] / top);   // weak branches fade into the floor
+        if (light) cc.copy(floor.material.color).lerp(ink(col), f); else cc.set(col).multiplyScalar(f); flashBars.setColorAt(b, cc); }
       flashBars.count = K; flashBars.instanceMatrix.needsUpdate = true; flashBars.instanceColor.needsUpdate = true;
     }
   }
 
+  // ---------------------------------------------------------------- theme
+  // Light theme: a light background, floor and grid, and dark ink for what is drawn over the floor (the particle, trails, paths,
+  // gas, arrows, labels). The wave's colour map, the screen plate with its glow and clicks, and the gratings keep their colours.
+  const onPlate = new Set([clickPts, hitGlow, collapseGlow, plateEdge]);
+  const inks = [];
+  scene.traverse(o => { if ((o.isSprite && !o.userData.label) || (o.isPoints && !onPlate.has(o)) || (o.isLine && o !== grid && !onPlate.has(o)) || o === bead || o.parent === bead)
+    inks.push({ mat: o.material, dark: o.material.color.clone(), blending: o.material.blending }); });
+  const inkMemo = new Map();
+  function ink(c) {   // a colour of the dark theme as drawn in the current theme
+    const key = `${light}|${c}`; let out = inkMemo.get(key); if (out) return out;
+    out = new THREE.Color(c);
+    if (light) { const h = out.getHex(), [r, g, b] = lightRGB(h >> 16 & 255, h >> 8 & 255, h & 255); out = new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace); }
+    inkMemo.set(key, out); return out;
+  }
+  const BG_LIGHT = (([r, g, b]) => new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace))(lightRGB(...hexToRgb(COLORS.bg).map(v => Math.round(v * 255))));
+  function setTheme(on) {
+    on = !!on; if (on === light) return; light = on;
+    const bg = light ? BG_LIGHT : new THREE.Color(COLORS.bg);
+    scene.background = bg; scene.fog.color.copy(bg);
+    floor.material.color.set(light ? 0xdde6eb : 0x0a1824); hemi.groundColor.set(light ? 0x8d9ca6 : 0x0a1620);
+    scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); grid = light ? mkGrid(0x9fb2bd, 0xbfcdd5) : mkGrid(0x16303f, 0x10222e);
+    for (const k of inks) {
+      k.mat.color.copy(light ? ink(`#${k.dark.getHexString()}`) : k.dark);
+      k.mat.blending = light ? THREE.NormalBlending : k.blending; k.mat.needsUpdate = true;
+    }
+    for (const L of [L1, L2, L3, LO, LG]) setLabel(L, L.userData.text);
+  }
+
   return {
-    canvas: renderer.domElement, SHOTS,
+    canvas: renderer.domElement, SHOTS, setTheme,
     setShot(name, { snap = false } = {}) { shot = SHOTS[name] ? name : 'auto'; free = false; if (snap) { haveCam = false; lastT = null; } },
     shot: () => (free ? 'free' : shot), directorShot: () => director,
     onFree(fn) { onFree = fn; },

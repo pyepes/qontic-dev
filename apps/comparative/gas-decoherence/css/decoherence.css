@@ -399,8 +399,6 @@ label .help { margin-left: 6px; }
 .detector-cell .gas-row .readout { margin: 0; flex: 1 1 auto; font-size: 12.5px; line-height: 17px; }
 .detector-cell .gas-row .help { flex: 0 0 auto; position: static; }
 #sendCount { font: 400 14px Inter, Arial, sans-serif; color: var(--text-primary); background: var(--gd-field); border: 1px solid var(--border-color); border-radius: 6px; padding: 4px 6px; }
-.note-3d-dark { display: none; margin: 4px 0; font-size: 12.5px; color: var(--gd-text-dim); }
-html.qontic-light .note-3d-dark { display: block; }
 /* the shared footer keeps its dark-theme grey (#829dad, 2.7:1 on a light page); use the light colour of shared/qontic-notebook.css */
 html.qontic-light .qontic-footer, html.qontic-light .qontic-footer span, html.qontic-light .qontic-footer [class*="contact"] { color: #4a6272; border-top-color: #aec2cb; }
 html.qontic-light .qontic-footer a { color: #0b5f73; }

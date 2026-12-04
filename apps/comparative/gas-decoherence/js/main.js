@@ -825,7 +825,7 @@ async function setMode3d(on) {
       const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000));
       const { createScene3D } = await Promise.race([import('./render/scene-3d.js?v=2.0.0'), timeout]);
       S.scene3d = await Promise.race([createScene3D($('stageBox'), { reducedMotion: !S.renderMode && matchMedia('(prefers-reduced-motion: reduce)').matches }), timeout]);
-      S.scene3d.onFree(() => sync3dControls());
+      S.scene3d.onFree(() => sync3dControls()); S.scene3d.setTheme(THEME.light);
       if (S.renderMode) S.scene3d.setShot(S.renderShot ?? 'auto', { snap: true });
     } catch (err) {
       S.loading3d = false;
@@ -844,7 +844,7 @@ const CAP3D = {   // longest first; the caption shows the first that fits on one
 function caption3d(St) {
   const el = $('caption3d'); if (!el) return; const max = (el.clientWidth || 260) * 2, free = S.scene3d?.shot() === 'free' ? ' · camera free: drag to orbit' : '';
   const sc = S.story?.s ?? -1; if (S.scene3d?.shot() === 'g2' && !(sc > 0.3 && sc < 0.8 && S.story?.phase !== 'landed')) { const t = fitVariant(['G2 shot: waiting for the next molecule to reach G2', 'G2 shot: waiting for a molecule'], max, '400 12px Inter, sans-serif'); if (el.textContent !== t) el.textContent = t; return; }   // the shot waits for the molecule at G2
-  const gm = S.scene3d?.gamma?.(), sup = k => String(k).replace(/-/g, '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]), gt = gm == null ? '' : `white line along the near edge: path coherence γ = ${gm >= 0.01 ? gm.toFixed(2) : gm > 0 ? '10' + sup(Math.round(Math.log10(gm))) : '0'} · `;
+  const gm = S.scene3d?.gamma?.(), sup = k => String(k).replace(/-/g, '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]), gt = gm == null ? '' : `${THEME.light ? 'dark' : 'white'} line along the near edge: path coherence γ = ${gm >= 0.01 ? gm.toFixed(2) : gm > 0 ? '10' + sup(Math.round(Math.log10(gm))) : '0'} · `;
   const t = fitVariant([...CAP3D[St.view].map(x => gt + x + free), ...CAP3D[St.view].map(x => gt + x), ...CAP3D[St.view]], max, '400 12px Inter, sans-serif'); if (el.textContent !== t) el.textContent = t;   // γ named in the caption, with its value
 }
 
@@ -1322,8 +1322,8 @@ const quiz = S.renderMode ? null : mountGasQuiz({ panel: $('quiz'), tab: $('quiz
 
 // ------------------------------------------------------------------ 2.0.0: light and dark theme, canvas included (render/palette.js)
 // The shell's switch (Display) puts qontic-light on html and body and fires qontic:theme. The palette changes, and every cached
-// image or sprite built in the other theme is dropped or rebuilt; the next frame draws the stage, the screen, the plots and
-// Under the hood in the new theme. The 3D view stays dark (Display says so).
+// image or sprite built in the other theme is dropped or rebuilt; the next frame draws the stage, the screen, the plots,
+// Under the hood and the 3D view in the new theme.
 function themeChanged(light) {
   if (!applyTheme(light)) return;
   S.images.clear(); S.backdropKey = null; S.ladderDrawn = null; S.accountKey = ''; S.noteKey = '';
@@ -1332,6 +1332,7 @@ function themeChanged(light) {
   const st = S.story;
   if (st?.mol && S.setup) { const w = S.setup.visWindow(); st.wake = carpetImage(S.setup, st.mol.wave, st.e.shift, w);
     st.sibWakes = st.mol.siblings.map(b => ({ s: b.s, img: carpetImage(S.setup, b.wave, st.e.shift, w, 220, { from: b.s }) })); st.wakeGrey = null; st.zoomData = null; }
+  S.scene3d?.setTheme(light);
   quiz?.redraw?.();
 }
 ctl.addEventListener('qontic:theme', e => themeChanged(e.detail?.theme === 'light'));
