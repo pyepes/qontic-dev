@@ -587,7 +587,7 @@ function setSorted(on) {
   const sc = sortedContrast();
   if (on) captionSeqAll(['Sorted into four groups by the shift each molecule\'s gas records wrote.', sc ? `Each group has fringes again: ${pct(sc.sorted)} on average, against ${pct(sc.all)} for the same clicks together.` : 'Each group has fringes again.',
     sc ? `A little under the ${pct(S.pred.V0)} without gas, as each group still spans a quarter period of shifts. The first group, the largest, holds the molecules no ${G()} struck.` : '', 'Dashed: the no-gas pattern, shifted. Reading the records brings the fringes back.'], 'sec-record', true);
-  else if (was) caption(sc ? `All clicks together again: fringe visibility V = ${pct(sc.all)}.` : 'All clicks together again.', 'sec-record');   // replaces the sorting sentences
+  else if (was) caption(`All clicks together again: fringe visibility V = ${pct(S.pred.V)}, as in the screen's heading.`, 'sec-record');   // replaces the sorting sentences
 }
 $('sortBtn').addEventListener('click', () => setSorted(S.detView !== 'sorted'));
 $('scale').addEventListener('change', e => { S.scale = e.target.value; shareState(); });
