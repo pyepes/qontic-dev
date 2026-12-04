@@ -317,7 +317,7 @@ function startStory(e, dr, { replay = false } = {}) {
   S.flights.set(e.id, F); S.story = st;
   setFocus(e, dr);
   st.first = S.storyCount === 0;   // the run's first molecule goes slowly (js/ui/pace.js)
-  if (!S.storyCount++) captionHold('C₇₀ molecules (cages of 70 carbon atoms, 1 nm wide) fly one at a time from the oven through three gratings to the screen. Orange dots: ' + G(true) + '.', 'sec-paper', 4);
+  if (!S.storyCount++) captionHold('C₇₀ molecules (cages of 70 carbon atoms, 1 nm wide) fly one at a time from the oven through three gratings to the screen. Amber dots: ' + G(true) + '.', 'sec-paper', 4);
 }
 /** One plain sentence at the moment it applies, with a link to the paragraph of the Physics page that explains it. */
 function caption(text, sec) { S.captionUntil = -Infinity; S.captionNext = null; S.heldQ = []; captionNow(text, sec); }   // a user's action speaks at once
@@ -479,7 +479,7 @@ function focusState() {
 let F_last = null;
 /** The G2 opening a particle crossed (index n of the opening at n·d on the stage), or null before G2 or when G2 stopped it. */
 const openingOf = F => F.flight.passed && F.flight.alive ? Math.round((F.flight.Xg + F.e.shift) / S.setup.d) : null;
-const OPENING_COLORS = ['#1ca1f7', '#e9733d', '#3fcf8e', '#c46cf2', '#f2c230'];   // neighbouring openings in different colours (blue and orange as the eraser's paths)
+const OPENING_COLORS = ['#1ca1f7', '#e9733d', '#3fcf8e', '#c46cf2', '#f2c230'];   // neighbouring openings in different colours 
 const hslHex = (h, sat, l) => { const a = sat * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return `#${f(0)}${f(8)}${f(4)}`; };
 const START_COLORS = Array.from({ length: 25 }, (_, k) => hslHex((190 + 200 * k / 24) % 360, 0.85, 0.6));   // cyan → blue → magenta → orange across the window
 /** Particle colour (Display → Particle colour): by the G2 opening crossed (grey before G2), by start position across the window, or by gas records so far. */
