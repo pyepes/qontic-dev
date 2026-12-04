@@ -1,6 +1,6 @@
 """Downsample the precomputed collision-lab presets for the static app.
 
-    python3 reference/decoherence/make_collisionlab_data.py <data/collisionlab.json of the earlier stand-alone app>
+    python3 tests/reference/make_collisionlab_data.py <data/collisionlab.json of the earlier stand-alone app>
 
 The presets were computed by qontic_gas/collisionlab.py (two-body split-operator run, 61 frames). For GitHub Pages the
 app keeps every third frame (0, 3, …, 60: the first and last frames are kept) and rounds the float lists to 4

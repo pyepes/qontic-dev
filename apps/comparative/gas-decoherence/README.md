@@ -8,9 +8,9 @@ Location in the Q-Ontic repository: `apps/comparative/gas-decoherence/` (catalog
 
 ## Physics
 
-The engine (`js/physics/`) is a JavaScript port of the Python package `qontic_gas` of the earlier stand-alone version of this simulation. The Python package is kept in `reference/decoherence/` of the hand-off package, and `tests/engine.mjs` compares the two through `tests/fixtures/python-reference.json` (agreement to about 1e-15 for rates and p₀, 1e-13 for the van der Waals η table and 5e-6 for the predicted patterns).
+The engine (`js/physics/`) is a JavaScript port of the Python package `qontic_gas` of the earlier stand-alone version of this simulation. The Python package is kept in `tests/reference/qontic_gas/`, and `tests/engine.test.mjs` compares the two through `tests/fixtures/python-reference.json` (agreement to about 1e-15 for rates and p₀, 1e-13 for the van der Waals η table and 5e-6 for the predicted patterns).
 
-**Collision rate and p₀.** For gas species g at pressure p and temperature T, a molecule of speed v meets n σ_eff v_rel collisions per unit time; over the flight time 2L/v the mean number is n̄ = p/p₀. Three models for p₀ are offered:
+**Collision rate and p₀.** For gas species g at pressure p and temperature T, a molecule of speed v meets n σ_eff v_rel collisions per unit time; over the flight time 2L/v this gives the mean number n̄ (0.72 at 0.5 × 10⁻⁶ mbar methane). Not every collision washes the fringes out: the visibility falls as exp(−p/p₀), and p/p₀ = 0.62 at that pressure, so a fraction 0.62/0.72 = 0.86 of the collisions decohere. Three models for p₀ are offered:
 - **Measured p₀**, calibrated on the 2003 data;
 - **Full theory p₀**, the authors' values;
 - **van der Waals (Eq. 6)**, computed here from the C₆ coefficient of each gas with the confluent hypergeometric function ₁F₁ (a C₆ factor scales it).

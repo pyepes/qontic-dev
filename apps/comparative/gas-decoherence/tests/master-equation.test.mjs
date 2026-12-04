@@ -13,7 +13,7 @@ const say = (ok, id, text) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${id}: ${t
 const SMALL = { N: 256, W: 5.45 };   // 11 periods, 43 nm points: fast, and the same grid as the Python fixture
 
 const CHECKS = {
-  // JS ρ against reference/decoherence/master.py (same equation and scheme, written independently in NumPy)
+  // JS ρ against tests/reference/master.py (same equation and scheme, written independently in NumPy)
   'P2-reference'() {
     const ref = JSON.parse(fs.readFileSync(new URL('./fixtures/master-reference.json', import.meta.url), 'utf8')), st = ref.stride, out = [];
     let worst = 0;

@@ -1,5 +1,5 @@
 // The JS engine against the Python reference (tests/fixtures/python-reference.json, written by
-// reference/decoherence/make_fixtures.py).   node tests/engine.mjs
+// tests/reference/make_fixtures.py).   node tests/engine.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { hyp1f1 } from '../js/physics/numerics.js';

@@ -1,5 +1,5 @@
 // Two-body collision model (1-D): one molecule (x) and one gas particle (y) as one two-body wave Ψ(x, y, t), computed
-// by reference/decoherence/qontic_gas/collisionlab.py (split-operator, exact kinetic step) and shipped precomputed in
+// by tests/reference/qontic_gas/collisionlab.py (split-operator, exact kinetic step) and shipped precomputed in
 // data/collisionlab.json (every third frame). The card draws |Ψ|² with the phase as hue, the molecule's reduced
 // density matrix ρ(x, x′) = ∫ Ψ(x, y) Ψ*(x′, y) dy, and the coherence γ between its two packets, purity and entropy.
 import { COLORS, cyclicColor, sequentialLUT } from './palette.js?v=2.0.0';

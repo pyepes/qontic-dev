@@ -70,7 +70,7 @@ def pack(rho):
 
 
 def main():
-    out = {'generator': 'reference/decoherence/master.py', 'steps': STEPS, 'stride': STRIDE, 'cases': []}
+    out = {'generator': 'tests/reference/master.py', 'steps': STEPS, 'stride': STRIDE, 'cases': []}
     for c in CASES:
         S = Setup(**c['setup'])
         rho, trans, snaps = evolve(S, c['nbar'], c['ell'], snapshots=(STEPS // 4,))

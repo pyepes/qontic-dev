@@ -3,7 +3,7 @@
 //   node tests/versions.test.mjs            check (exit 0 pass, 1 fail)
 //   node tests/versions.test.mjs --write    set every app URL's ?v= to APP_VERSION (run after changing APP_VERSION)
 // App URLs: relative module specifiers, workers, fetches and new URL(…, import.meta.url) in js/ (not js/vendor/), and the CSS, script,
-// importmap and KaTeX URLs of index.html and theory.html. The site's shared/ files keep their own ?v= (the site owns them).
+// importmap and KaTeX URLs of index.html. The site's shared/ files keep their own ?v= (the site owns them).
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
