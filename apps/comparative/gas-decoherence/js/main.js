@@ -404,7 +404,7 @@ function advanceStory(F, dtSim) {
   if (!st.g2seen && prev < 0.5 && st.s >= 0.5) { st.g2seen = true; caption(`G2 stops ${pct(1 - S.pred.transmission_G2)} of molecules. ` + (S.view === 'pilot' ? 'The wave passes several slits and its parts overlap into fringes. The particle goes through one slit, guided by the whole wave.' : mol.collisions.some(c => c.s < 0.5 && c.eta < 0.2) ? 'This one\'s wave passes several slits. The gas has already recorded its path, so the parts no longer make fringes.' : 'This one\'s wave passes several slits at once; the parts overlap and make fringes.'), 'sec-g2'); }
   if (st.s >= 1) {
     st.phase = 'landed'; st.tLanded = 0;
-    { const w0 = S.setup.visWindow(), K = 16, hb = Math.min(K - 1, Math.max(0, Math.floor((F.e.hit + w0) / (2 * w0) * K))); (S.mwHist ??= []).push({ model: st.model, fol: followedPath(st.model, mol.collisions, 1, mol.track.alive, mol.track.alive ? hb : null) }); if (S.mwHist.length > 12) S.mwHist.shift(); S.mwWeightLog = (S.mwWeightLog ?? 0) + Math.log10(Math.max(1e-300, S.mwHist.at(-1).fol.weight)); S.mwDrawn = (S.mwDrawn ?? 0) + 1; (S.surprisal ??= []).push([S.mwDrawn, -S.mwWeightLog / Math.log10(2)]); }
+    { const w0 = S.setup.visWindow(), K = 16, hb = Math.min(K - 1, Math.max(0, Math.floor((F.e.hit + w0) / (2 * w0) * K))); (S.mwHist ??= []).push({ id: F.e.id, model: st.model, fol: followedPath(st.model, mol.collisions, 1, mol.track.alive, mol.track.alive ? hb : null) }); if (S.mwHist.length > 12) S.mwHist.shift(); S.mwWeightLog = (S.mwWeightLog ?? 0) + Math.log10(Math.max(1e-300, S.mwHist.at(-1).fol.weight)); S.mwDrawn = (S.mwDrawn ?? 0) + 1; (S.surprisal ??= []).push([S.mwDrawn, -S.mwWeightLog / Math.log10(2)]); }
     S.pastWakes = [{ st, view: S.view }, ...(S.pastWakes ?? [])].slice(0, 4);
     if (!F.e.ghost) { S.record.land(F.e, S.time); noteCount(); opening?.event(); } else F.e.landed = true;
     const off = (S.offView ?? []).splice(0); for (const e of off) S.record.land(e, S.time); if (off.length) noteCount();
@@ -916,7 +916,14 @@ function detHead(text, o) {
 /** Many Worlds panel: the records of the molecule in view (sunburst, sector angle = Born weight) and the amount of branching. */
 function renderBurst(now) {
   const st = S.story, cv = $('burst'); if (!cv) return;
-  if (!st) { drawSunburst(cv, S.lastModel ?? (S.lastModel = branchingModel(S.setup, S.pred, S.pred.nbar, { bins: 16 })), { path: [], rings: 0 }, S.dpr); $('burstNote').textContent = 'Waiting for a molecule.'; return; }
+  if (!st) {
+    const last = mwFromRecord();
+    if (!last) { drawSunburst(cv, S.lastModel ?? (S.lastModel = branchingModel(S.setup, S.pred, S.pred.nbar, { bins: 16 })), { path: [], rings: 0 }, S.dpr); $('burstNote').textContent = 'Waiting for a molecule.'; if (!$('branchCard').hidden) { drawBranchZoom($('branchZoom'), [], S.dpr); $('branchAccount').textContent = 'Waiting for a molecule.'; S.accountKey = ''; } return; }
+    S.lastModel = last.model; drawSunburst(cv, last.model, last.fol, S.dpr, 1);
+    if (!$('branchCard').hidden) { drawBranchZoom($('branchZoom'), S.mwHist, S.dpr); branchAccount(last, last.fol); }
+    $('burstNote').innerHTML = `<b>Last molecule recorded:</b> ${last.fol.rings} rings written. Press Start to follow one molecule on the stage.`;
+    return;
+  }
   const sc = st.phase === 'landed' ? 1 : Math.max(0, st.s), fol = followedPath(st.model, st.mol.collisions, sc, st.mol.track.alive, st.phase === 'landed' ? st.hitBin ?? null : null);
   if (fol.rings !== st.rings) { st.rings = fol.rings; st.ringT = now; }
   S.lastModel = st.model;
@@ -928,6 +935,24 @@ function renderBurst(now) {
   if (key !== st.noteKey) { st.noteKey = key;
     $('burstNote').innerHTML = `<b>This molecule:</b> ${fol.rings} of ${st.mol.track.alive ? 6 : 3} rings written (a quarter with no collision is a record too); the branch we follow has ${pc(fol.weight)} % of its weight.`;
     $('treeBits').textContent = `Branching entropy: ${H.toFixed(1)} bits per molecule (gas records ${st.model.Hgas.toFixed(1)}, G2 and the screen ${st.model.Hrest.toFixed(1)}) at 16 screen bins and 5 kick bins; ${Nmol.toLocaleString('en-US')} sent, ${S.record.detected.toLocaleString('en-US')} on the screen: ${tot.toFixed(0)} bits.`; }
+}
+/** With no molecule on the stage (after a batch Send), the rings of the last 12 molecules of the record, rebuilt from their own
+ *  draws as the stage would follow them; returns the newest, or null when the record is empty. */
+function mwFromRecord() {
+  const ev = S.record.events.filter(e => !e.ghost); if (!ev.length) return null;
+  const key = `${S.batchId}/${ev.length}/${S.modelKey}`;
+  if (S.mwRecKey !== key) { S.mwRecKey = key;
+    if (S.mwHist?.at(-1)?.id !== ev.at(-1).id) {
+      const w0 = S.setup.visWindow(), K = 16;
+      S.mwHist = ev.slice(-12).map(e => {
+        const dr = draws(S.setup, S.seed, e.index, S.nfun, S.prm.dv), mol = storyMolecule(S.setup, dr, { seed: S.seed, ell: S.setup.ell, cloud: 1, siblings: false });
+        const model = branchingModel(S.setup, S.pred, dr.nbar ?? S.pred.nbar, { T: mol.g2pass, bins: 16 }), alive = mol.track.alive;
+        const hb = alive ? Math.min(K - 1, Math.max(0, Math.floor((e.hit + w0) / (2 * w0) * K))) : null;
+        return { id: e.id, model, fol: followedPath(model, mol.collisions, 1, alive, hb) };
+      });
+    }
+  }
+  return S.mwHist?.at(-1) ?? null;
 }
 /** Many Worlds account: the entropy written so far (Born weights), 2^H, the followed branch, the allowed branches, a count at its resolution. */
 function branchAccount(st, fol) {
