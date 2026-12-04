@@ -1,6 +1,6 @@
 // The Talbot–Lau carpet and the contrast along the flight (js/physics/carpet.js). One id per check:
-//   node tests/propagation.mjs P7-vacuum-contrast | P7-pressure-contrast   (no id: all)
-// Exit 0: pass; 1: fail; 3: unknown id. (P7-gas-fps is a browser check: tests/browser-gas.cjs.)
+//   node tests/propagation.test.mjs P7-vacuum-contrast | P7-pressure-contrast   (no id: all)
+// Exit 0: pass; 1: fail; 3: unknown id.
 import { parseParams, setupFrom, predict, nsimFn } from '../js/physics/engine.js';
 import { draws, history } from '../js/physics/simulate.js';
 import { ensembleCarpet } from '../js/physics/carpet.js';

@@ -6,7 +6,7 @@
 //      by G2 has no click;
 //   4. Many Worlds: kick-branch weights and record-tree weights sum to 1, and the record branches add up to the global
 //      prediction (so following or selecting a branch cannot change it); the record classes match the observed counts.
-//   node tests/interpretations.mjs
+//   node tests/interpretations.test.mjs
 import assert from 'node:assert/strict';
 import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, binProbabilities } from '../js/physics/engine.js';
 import { draws, history, kickBranches } from '../js/physics/simulate.js';

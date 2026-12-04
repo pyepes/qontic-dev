@@ -1,5 +1,5 @@
 // Panel layout: drag splitters (double-click resets), stage aspect ratio, full screen and presentation mode.
-// Layout changes only resize canvases; they never touch the detector record (see tests/resize-state.mjs).
+// Layout changes only resize canvases; they never touch the detector record (see tests/resize-state.test.mjs).
 
 export const LAYOUT_DEFAULTS = Object.freeze({ left: 300, right: 280, bottom: 260 });
 const KEY = 'qontic-gas-decoherence-layout';

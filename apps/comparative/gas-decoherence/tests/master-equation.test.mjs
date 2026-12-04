@@ -1,5 +1,5 @@
 // The master equation for the molecule's density matrix ρ(x, x′, s) (js/physics/master.js). One id per check:
-//   node tests/master-equation.mjs P2-reference | P2-positivity | P2-localisation | P2-p0 | P2-histories   (no id: all)
+//   node tests/master-equation.test.mjs P2-reference | P2-positivity | P2-localisation | P2-p0 | P2-histories   (no id: all)
 // Exit 0: pass; 1: fail; 3: unknown id. Each check prints PASS or FAIL with the measured numbers.
 import fs from 'node:fs';
 import { Setup } from '../js/physics/apparatus.js';

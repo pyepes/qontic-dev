@@ -1,4 +1,4 @@
-// Decoherence checks.   node tests/decoherence.mjs
+// Decoherence checks.   node tests/decoherence.test.mjs
 // 1. The localisation rate Γ(Δx) grows as Δx² when Δx is small compared with the gas thermal wavelength and saturates
 //    at the total scattering rate Γ_tot when Δx is large (isotropic-scattering limit; also the Gaussian teaching model).
 // 2. With a fixed seed, the molecules' histories (shared by all three views) reproduce the predicted G3-plane pattern.

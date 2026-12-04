@@ -10,7 +10,7 @@ const DARK_COLORS = Object.freeze({
 });
 export const COLORS = DARK_COLORS;   // dark-theme values; the canvas context maps every colour to the theme when it is set (T)
 
-// ------------------------------------------------------------------ theme (2.0.0)
+// ------------------------------------------------------------------ theme
 // One palette for the stage, the screen, the plots and Under the hood. The render code is written for the dark theme; T(c) returns
 // a colour as is in the dark theme and, in the light theme, the same hue with its OKLab lightness turned over (L' = 1.162 − 1.074 L):
 // the dark ground (#07131d) becomes near-white, pale ink becomes dark ink, so text and lines keep their contrast. The app's 2D

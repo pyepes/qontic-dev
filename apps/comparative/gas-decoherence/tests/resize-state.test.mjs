@@ -1,6 +1,6 @@
 // Resizing never resets the experiment (as in the eraser app). Layout code may only resize canvases and redraw; the
 // detector record changes only through the physics controls.
-//   node tests/resize-state.mjs
+//   node tests/resize-state.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { clampLayout, LAYOUT_DEFAULTS } from '../js/ui/layout.js';

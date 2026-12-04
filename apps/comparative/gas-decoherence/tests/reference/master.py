@@ -8,7 +8,7 @@ Molecules entering one G1 slit (all entry places, incoherent): ρ₀ = Σ_u w_u 
 
 with n̄ collisions per flight, and G2 multiplies ρ by T₂(x) T₂(x′) at s = ½. Strang splitting: ½ flight (exact, FFT),
 the localisation factor exp(−n̄ Δs [1 − η]) (exact in x), ½ flight. The same scheme is written independently in NumPy
-here and in JavaScript in the app; tests/master-equation.mjs compares them through
+here and in JavaScript in the app; tests/master-equation.test.mjs compares them through
 apps/comparative/gas-decoherence/tests/fixtures/master-reference.json.
 """
 import json, math, sys

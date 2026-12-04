@@ -1,4 +1,4 @@
-// Quiz tab (shared qontic-quiz.js): the six predictions of the former walk-through, asked before the student watches.
+// Quiz tab (shared qontic-quiz.js): six predictions, asked before the student watches.
 // The numbers in the answers are the model's: visibility 57 % without gas, 30 % at 0.5 × 10⁻⁶ mbar methane, 5 % at 2.
 // Each still picture is drawn from the model (gratings, gas density ∝ pressure, predicted screen curves) and does not show the answer;
 // the Many Worlds picture would (separate branches), so it appears only after an answer.

@@ -1,5 +1,5 @@
-// The three numbers the 1.3.0 page showed before the port to qontic-dev (30 Nov 2026), at the precision the page displayed.
-// The port must not change them.   node tests/recorded-numbers.test.mjs
+// Three numbers the page shows, pinned at the precision it displays, so a change to the code cannot move them unnoticed.
+//   node tests/recorded-numbers.test.mjs
 //   no-gas contrast V₀ (Advanced readout, one decimal):           56.5 %
 //   contrast at 0.5 × 10⁻⁶ mbar methane (quiz question 2):          30.5 %  (V/V₀ 0.539, three decimals)
 //   p₀ for methane, measured-p₀ model (readout, two decimals):    0.81 × 10⁻⁶ mbar

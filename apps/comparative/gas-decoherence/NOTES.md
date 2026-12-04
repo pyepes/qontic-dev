@@ -1,6 +1,6 @@
-# Gas Decoherence: notes (moved out of the Physics tab in 2.0.0)
+# Gas Decoherence: notes
 
-The readouts, worked examples and glossary of the 1.3.0 Physics page. The 1.x cold-viewer and review logs (AUDIENCE.md, REVIEW.md) and the sections that described controls removed in 2.0.0 are in the git history (commit d02b340).
+The readouts, worked examples and glossary that go with the Physics tab.
 
 ## The readouts
 

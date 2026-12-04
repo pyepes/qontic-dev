@@ -1,5 +1,5 @@
-// Checks of the round-2 fields (js/physics/fields.js) against the story's own wave and track.
-//   node tests/fields.mjs [id …]   ids: P12-parts P12-velocity P12-qpot P12-wigner
+// Checks of the fields (js/physics/fields.js) against the story's own wave and track.
+//   node tests/fields.test.mjs [id …]   ids: P12-parts P12-velocity P12-qpot P12-wigner
 // Exit 0: pass; 1: fail; 3: unknown id.
 import { parseParams, setupFrom, nsimFn } from '../js/physics/engine.js';
 import { draws } from '../js/physics/simulate.js';

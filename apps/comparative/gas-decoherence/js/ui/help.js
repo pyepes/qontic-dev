@@ -1,6 +1,6 @@
 // "?" help (Gas Decoherence): one plain sentence and one equation for every control and for the stage's words a first-year student has
 // not met (γ, Talbot ratio, record). Opened by any element with class "help" and a data-help key: buttons beside
-// the Advanced and Display controls, "?" marks inside the Core labels (the Core tab keeps its seven controls, check P3-d-shell), and the
+// the Advanced and Display controls, "?" marks inside the Core labels (so the Core tab keeps its seven controls), and the
 // "?" overlays beside the stage's words. The equation is typeset by KaTeX (kept with the app) when it has loaded.
 export const HELP = {
   twin: ['Each twin is the same molecule from the same start, quantile and G2 draw, without its collisions. Twins are drawn only for molecules that left a click, so there are fewer of them: without its kicks a molecule can reach G2 at a bar, or land outside the counted window, where its kicked self got through.', '', 'sec-pilot'],

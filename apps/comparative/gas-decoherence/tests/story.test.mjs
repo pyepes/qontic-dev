@@ -1,5 +1,5 @@
 // Checks of the computed pictures of the story stage (js/physics/story.js, js/physics/branching.js, the screens).
-//   node tests/story.mjs [id …]   ids: P11-track P11-cloud P11-records P11-siblings P11-teach P11-branching P11-pace P11-gas P11-sorted P11-sorted-curve P11-prefill
+//   node tests/story.test.mjs [id …]   ids: P11-track P11-cloud P11-records P11-siblings P11-teach P11-branching P11-pace P11-gas P11-sorted P11-sorted-curve P11-prefill
 // Exit 0: pass; 1: fail; 3: unknown id.
 import { parseParams, setupFrom, nsimFn, predict } from '../js/physics/engine.js';
 import { draws, history } from '../js/physics/simulate.js';
@@ -74,7 +74,7 @@ const CHECKS = {
     for (const s of [0.25, 0.5, 0.75, 1]) { const a = run(S, s), b = run(T, s), ma = Math.max(...a), mb = Math.max(...b); for (let i = 0; i < S.N; i++) worst = Math.max(worst, Math.abs(a[i] / ma - b[i] / mb)); }
     return say(worst < 1e-6 && Math.abs(ts.tau - S.lam * S.L * 1e6 / S.d ** 2) < 1e-12, 'P11-teach', `scaled apparatus d = 300 nm, L = ${(ts.LTeach).toFixed(2)} µm, λ = ${(ts.lamTeach * 1000).toFixed(1)} nm (τ = ${ts.tau.toFixed(4)}): |ψ(x/d, s)|² equal to the real one at s = ¼, ½, ¾, 1 within ${worst.toExponential(1)} of the peak; crests ${ts.lamPx.toFixed(1)} px apart on a 69 px period`);
   },
-  // review item 7: the branching entropy splits into the gas records (the decoherence) and G2 plus the screen; with no gas the
+  // the branching entropy splits into the gas records (the decoherence) and G2 plus the screen; with no gas the
   // gas-record part is exactly zero and all of H is G2 and the screen
   'P11-entropy-split'() {
     const m = branchingModel(S, pred, pred.nbar, { bins: 16 }), m0 = branchingModel(S, pred, 0, { bins: 16 });
@@ -90,7 +90,7 @@ const CHECKS = {
     return say(ok, 'P11-branching', `ring weights sum to 1 (${Math.max(...sums.map(x => Math.abs(x - 1))).toExponential(0)}); H per molecule ${m0.H.toFixed(2)} bits without gas, ${m.H.toFixed(2)} at p = ${prm.p}, ${m2.H.toFixed(2)} at twice the collisions; followed branch: 6 rings, weight ${fol.weight.toExponential(3)} = product of its records`);
   },
   // the story clock: no particle moves more than 2 px per frame at 1× on a 713 px stage (the clock slows near G1, G2, the screen, collisions)
-  'P11-pace'() {   // round 3: the app's own pace (js/ui/pace.js): the first molecule slow, the later ones faster; the same 2 px limit
+  'P11-pace'() {   // the app's own pace (js/ui/pace.js): the first molecule slow, the later ones faster; the same 2 px limit
     const STORY = 9, H = 713 - 96 - 24, pxPerUm = H / (2 * S.visWindow());
     let worst = 0, at = null; const time = { first: [], later: [] };
     for (let i = 0; i < 120; i++) {

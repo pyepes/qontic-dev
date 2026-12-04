@@ -46,7 +46,7 @@ export function statusBox(W, H) {
   const narrow = W < 560, lines = W >= 700 ? 3 : narrow ? 5 : 4, lh = narrow ? 17 : 19, h = lines * lh + 2, x = narrow ? 8 : SMARGIN.left;
   return { x, w: W - x - 10, lines, lh, h, top: H - 2 - h, font: `400 ${narrow ? 11.5 : 12.5}px Inter, sans-serif`, bold: `600 ${narrow ? 11.5 : 12.5}px Inter, sans-serif` };
 }
-export function storyGeometry(W, H, statusOnStage = true) {   // 2.0.0: the sentences sit in the right column (statusOnStage false); render mode keeps them on the frame
+export function storyGeometry(W, H, statusOnStage = true) {   // the sentences sit in the right column (statusOnStage false); render mode keeps them on the frame
   const narrow = W < 560, status = statusOnStage ? statusBox(W, H) : { ...statusBox(W, H), h: 0, top: H - 2 }, top = SMARGIN.top, bottom = status.top - 36, g1X = narrow ? 50 : SMARGIN.left, g3X = W - SMARGIN.right;   // a phone: narrower margins
   return { W, H, top, bottom, mid: (top + bottom) / 2, half: (bottom - top) / 2, g1X, g3X, sourceX: narrow ? 8 : 16, narrow, status, sX: s => g1X + (g3X - g1X) * s, sOf: x => (x - g1X) / (g3X - g1X) };
 }

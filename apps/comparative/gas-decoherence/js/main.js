@@ -66,10 +66,10 @@ const S = {
   carpetK0: new Carpet(ROWS, NF + 1), carpetK1: new Carpet(ROWS, NF + 1), mode3d: false, scene3d: null, renderMode: params.get('renderer') === 'video', rngState: 1,
   // the story: one molecule at a time, drawn from its computed wave (js/physics/story.js, js/render/story-stage.js)
   colorMode: 'crests', ensembleOn: false, arrowsOn: false, zoomOn: false, story: null, scale: params.get('scale') === 'lab' ? 'lab' : 'teaching', crests: true, cloudOn: true, twinOn: true, warp: 1, stopped: 0, skipped: 0,
-  prefill: null, caption: null, pfOn: false,   // 2.0.0: no earlier molecules on the screen (every click is from this run)
+  prefill: null, caption: null, pfOn: false,   // every click on the screen is from this run
 };
-// ------------------------------------------------------------------ 2.0.0: the share link carries the model, the seed, the scale, the level
-// and the view (standard, Part 2). Keys are those of DEFAULTS; parseParams clamps every value to LIMITS, so a bad link gives the
+// ------------------------------------------------------------------ the share link carries the model, the seed, the scale, the level
+// and the view. Keys are those of DEFAULTS; parseParams clamps every value to LIMITS, so a bad link gives the
 // nearest allowed setting. Only values that differ from the defaults are written, so a plain link stays plain.
 const URL_KEYS = ['p', 'gas', 'T', 'model', 'd', 'v', 'dv', 'L', 'a', 'g2', 'ell', 'mass', 'strength', 'det', 'screen'];
 const EXPERT_KEYS = ['d', 'v', 'dv', 'L', 'a', 'g2', 'ell', 'mass', 'strength', 'det', 'screen'];
@@ -169,7 +169,7 @@ function requestReduced(e,dr){
   worker.postMessage({kind:'molecule',params:S.prm,u:dr.u,times:dr.times,v:dr.v,w:S.setup.visWindow(),M:128});
 }
 
-function requestPrefill() { S.prefill = null; S.trio = null; }   // 2.0.0: no earlier molecules, no extra screens
+function requestPrefill() { S.prefill = null; S.trio = null; }   // every click is from this run: nothing is prefilled
 /** Screen theory per bin over the counted window: 'gas' (with this gas) or 'vac' (no gas), normalised to 1. */
 function screenTheory(kind, bins) {
   if (kind === 'gas') return theoryBins('all', bins);
@@ -355,7 +355,7 @@ function captionNow(text, sec) {
 function showCaption(text, sec) {
   S.caption = { text, sec, t: performance.now() }; const el = $('eventText'); if (!el || S.renderMode) return;
   el.textContent = text; el.dataset.sec = sec || ''; el.classList.remove('fresh'); void el.offsetWidth; el.classList.add('fresh');
-  const box = $('stageStatus'); if (box.scrollHeight > box.clientHeight + 1) (S.capOverflow ??= []).push(text);   // checked by tests/browser-text.cjs
+  const box = $('stageStatus'); if (box.scrollHeight > box.clientHeight + 1) (S.capOverflow ??= []).push(text);   // a caption taller than its box is logged here
 }
 const readTime = t => Math.min(5, Math.max(1.8, 0.24 * t.split(' ').length));   // s of the run clock
 let measureCtx = null;
@@ -637,10 +637,10 @@ function showPage(i) {
   if ((i === 1 || i === 2) && !physicsLoaded) loadPhysics();
   if (i === 0) requestAnimationFrame(layoutChanged);
 }
-/** The Physics tab: its text is in index.html (2.0.0); KaTeX is kept with the app (js/vendor/katex). The page always
+/** The Physics tab: its text is in index.html; KaTeX is kept with the app (js/vendor/katex). The page always
  *  load, the formulas stay as TeX source and a line says why. */
 const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(`could not load ${src}`)); document.head.append(s); });
-async function loadPhysics() {   // 2.0.0: the Physics text is in index.html; only KaTeX is loaded here
+async function loadPhysics() {   // only KaTeX is loaded here
   physicsLoaded = true;
   const art = $('physicsContent');
   try {
@@ -874,7 +874,7 @@ function render(now) {
     const p = S.prm, on = p.gas !== 'none' && p.p > 0;
     $('gasLine').textContent = on ? `${S.pred.nbar.toFixed(2)} collisions per molecule · ${G(true)} ${(vThermal(p.gas, p.T) / p.v).toFixed(1)}× faster than C₇₀ · kicks drawn 30–50× smaller than real` : 'No gas: no collisions';
     $('gasLine').title = 'Rate: the measured decoherence rate p₀ (Advanced tab). Each collision: the teaching kick, a Gaussian momentum kick 30 to 50 times softer than a real van der Waals collision, so the molecule stays in the 10 µm window; the fringes wash out just as completely. Physics page: Which interaction acts.'; }
-  const sb = $('stageBox').getBoundingClientRect(), db = $('detector').getBoundingClientRect(), aligned = false;   // 2.0.0: the sentence line sits above the screen in the right column, so the screen has its own vertical scale
+  const sb = $('stageBox').getBoundingClientRect(), db = $('detector').getBoundingClientRect(), aligned = false;   // the sentence line sits above the screen in the right column, so the screen has its own vertical scale
   const top = aligned ? sb.top - db.top + geom.top : 30, bottom = aligned ? sb.top - db.top + geom.bottom : db.height - 30;
   drawDetector({ dpr: S.dpr, wallTime: now / 1000 }, top, bottom);
   if (!$('dock').hidden) renderHood();
@@ -892,7 +892,7 @@ function drawDetector(o, top, bottom) {
   const base = { record: S.record, w: S.setup.visWindow(), bins: S.bins, detView: S.detView, theoryBins, ghost: S.ghost, labelsOn: S.labelsOn, ...o };
   if (S.detView === 'all' || S.detView === 'sorted') {
     const mode = S.detView === 'sorted' ? 'sorted' : S.view === 'pilot' && S.twinOn ? 'pair' : S.trio && !S.pfHidden ? 'trio' : 'single';
-    const tn = $('twinNote'); if (tn && tn.hidden !== (mode !== 'pair')) tn.hidden = mode !== 'pair';   // review item 8: what a twin is, and why the counts differ
+    const tn = $('twinNote'); if (tn && tn.hidden !== (mode !== 'pair')) tn.hidden = mode !== 'pair';   // what a twin is, and why the counts differ
     const sn = $('sortNote'); if (sn && sn.hidden !== (mode !== 'sorted')) sn.hidden = mode !== 'sorted';   // why group 0/4 holds most clicks
     const trio = mode === 'trio' ? S.trio.map(col => ({ ...col, pf: col.current ? S.prefill : col.pf, theory: bins => trioTheory(col, bins) })) : null;
     renderScreens(detector, { ...base, mode, trio, prefill: S.pfHidden ? null : S.prefill, d: S.setup.d, theory: screenTheory, V: S.pred.V, V0: S.pred.V0 }, top, bottom, detLabels);
@@ -1295,7 +1295,7 @@ function loadKatexForHelp() {
 const help = mountHelp({ pop: $('helpPop'), text: $('helpText'), eq: $('helpEq'), more: $('helpMore'), onMore: sec => { showPage(1); const go = () => document.getElementById(sec)?.scrollIntoView({ block: 'start' }); setTimeout(go, 300); } });
 if (!S.renderMode) loadKatexForHelp().then(() => typesetLeaves($('quiz'))).catch(() => {});
 
-// ------------------------------------------------------------------ 2.0.0: levels, Restore default settings, shortcuts (shared template)
+// ------------------------------------------------------------------ levels, Restore default settings, shortcuts (shared modules)
 // Basic: pressure, gas, Send, Sort in Core; Display holds only the 3D view (off by default; the shared controls cannot hide the Display tab by level). Standard: the Advanced and Display tabs, the plots and the legend in the right
 // column. Expert: the apparatus, replay, the Pilot Wave ensemble options, Under the hood, the collision lab, the derivations.
 const ctlValue = el => el.type === 'checkbox' ? el.checked : el.value;
@@ -1331,7 +1331,7 @@ mountQonticShortcuts({
   screenshot: () => document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]')?.click(),
 });
 
-// ------------------------------------------------------------------ 2.0.0: the Quiz tab (the former walk-through's six predictions)
+// ------------------------------------------------------------------ the Quiz tab (js/quiz.js)
 const quiz = S.renderMode ? null : mountGasQuiz({ panel: $('quiz'), tab: $('quizTab'), simulationTab: document.querySelector('button[data-page="0"]'), app: {
   setView: v => { changeInterpretation(v); ctl.setAttribute('interpretation', CODE_OF[v]); },
   setGas: g => { S.raw.gas = g; $('gas').value = g; rebuild(); },
@@ -1341,7 +1341,7 @@ const quiz = S.renderMode ? null : mountGasQuiz({ panel: $('quiz'), tab: $('quiz
   predict: q => predict(S.setup, parseParams({ ...S.prm, ...q }), 241),
 } });
 
-// ------------------------------------------------------------------ 2.0.0: light and dark theme, canvas included (render/palette.js)
+// ------------------------------------------------------------------ light and dark theme, canvas included (render/palette.js)
 // The shell's switch (Display) puts qontic-light on html and body and fires qontic:theme. The palette changes, and every cached
 // image or sprite built in the other theme is dropped or rebuilt; the next frame draws the stage, the screen, the plots,
 // Under the hood and the 3D view in the new theme.

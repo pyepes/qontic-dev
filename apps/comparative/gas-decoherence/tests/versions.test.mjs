@@ -1,4 +1,4 @@
-// Asset versions (round 3): every file of the app that a page loads carries ?v=APP_VERSION, so a returning visitor never mixes
+// Asset versions: every file of the app that a page loads carries ?v=APP_VERSION, so a returning visitor never mixes
 // cached old CSS or modules with new ones; the footer shows the version and date of js/release.js, which match CHANGELOG.md's top entry.
 //   node tests/versions.test.mjs            check (exit 0 pass, 1 fail)
 //   node tests/versions.test.mjs --write    set every app URL's ?v= to APP_VERSION (run after changing APP_VERSION)
