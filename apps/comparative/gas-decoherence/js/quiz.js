@@ -40,7 +40,11 @@ const central = (arr, n = 90) => { const a = Array.from(arr), m = a.length, lo =
 
 export function mountGasQuiz({ panel, tab, simulationTab, app }) {
   let watch = () => {};
-  const set = ({ view = 'orthodox', p, sorted = false }, then) => { app.setView(view); app.setGas('CH4'); app.setPressure(p); app.setSorted(sorted); app.clear(); watch = then; };
+  // Opening or answering a question changes nothing in the simulation; "Watch it in the simulation" sets the question's view,
+  // gas and pressure, clears the screen and sends the molecules.
+  const set = ({ view = 'orthodox', p, sorted = false }, then) => {
+    watch = () => { app.setView(view); app.setGas('CH4'); app.setPressure(p); app.setSorted(sorted); app.clear(); then(); };
+  };
   const questions = [
     {
       question: 'No gas in the chamber. C₇₀ molecules fly one at a time through G1, G2 and G3 to the screen. Will the clicks make fringes?',
