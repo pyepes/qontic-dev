@@ -103,7 +103,7 @@ body.dragging-split { user-select: none; cursor: col-resize; }
 
 /* Bottom panel */
 .plots-head { display: flex; align-items: center; gap: 10px; padding: 6px 10px; flex-wrap: wrap; }
-.bottom-tabs { display: flex; gap: 6px; }
+.bottom-tabs { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .bottom-tabs .qontic-app-toggle, .plot-tools .qontic-app-toggle { font-size: 14px; padding: 3px 9px; }
 .bottom-tabs .qontic-app-toggle[aria-pressed="true"] { border-color: var(--gd-accent-line); color: var(--gd-text-hi); }
 .plot-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
@@ -315,8 +315,14 @@ body:not([data-view="pilot"]) [data-only="pilot"] { display: none !important; }
 
 .branch-account details summary { cursor: pointer; color: var(--gd-text); font-size: 12.5px; margin: 2px 0 6px; }
 
-/* Under the hood takes the screens' column on a wide page (the stage keeps its width); on a narrow page it is a sheet over the page. */
+/* Under the hood: a column right of the screen, full height (the bottom panel stays under the stage and never covers it). From
+   1360 px the screen stays in view beside it; between 901 and 1359 px it takes the screen's column so the stage keeps its width;
+   on a narrow page it sits under the stage. */
 @media (min-width: 901px) {
+  body.hood-open .qapp-dock { grid-row: 1 / span 2; }
+  body.hood-open .qapp-bottom { grid-column: 3; }
+}
+@media (min-width: 901px) and (max-width: 1359px) {
   body.hood-open .qapp-stage { grid-template-columns: minmax(0, 1fr) 0 0; }
   body.hood-open #detectorCell, body.hood-open #splitRight { display: none; }
 }
