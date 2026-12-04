@@ -43,7 +43,7 @@ All three views read these same histories. A fixed seed gives the same clicks in
 ## Pages
 
 - **Simulation**: the experiment (below).
-- **Physics**: a Standard summary (the experiment, the gratings, what is drawn to scale and every exaggeration with its factor, collisions and records, the three views); the full derivations at Expert level. Notes for teachers in `NOTES.md`.
+- **Physics**: a Standard text of about 2,000 words for a student who knows the double slit and the wave function (the experiment and the fringe visibility, the gratings, what is drawn to scale, how many collisions, what one collision does, why the fringes fade and how sorting brings them back, what decoherence does not do, the three views); the full derivations at Expert level. Notes for teachers in `NOTES.md`.
 - **Rationale**: why this app, what the experiment decides, the three views.
 - **Quiz**: six predictions to make before watching (`?quiz=1` opens it first).
 
