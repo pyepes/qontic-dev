@@ -60,6 +60,7 @@ export class DetectorView {
       c.strokeStyle = COLORS.axis; c.lineWidth = 1; c.beginPath(); c.moveTo(col.hx0, bottom + 0.5); c.lineTo(col.hx1, bottom + 0.5); c.stroke();
       if (col === columns.at(-1)) labels.add('peak', String(Math.round(peak / 1.08)), col.hx1, bottom + 11, { priority: 10, align: 'right', color: COLORS.dim, offsets: [[0, 0]] });
       labels.add('n-' + col.subset, columns.length > 1 ? `${info.short} ${col.n.toLocaleString('en-US')}` : `${col.n.toLocaleString('en-US')} click${col.n === 1 ? '' : 's'}`, col.x0, top - 11, { priority: 40, color: info.color, weight: 600, offsets: [[0, 0]] });
+      if (columns.length === 1 && col.subset !== 'all' && S.subsetV?.[col.subset] != null) labels.add('v-' + col.subset, `${info.label}: V = ${pct(S.subsetV[col.subset])}`, col.hx1, top - 11, { priority: 38, align: 'right', color: COLORS.text, weight: 600, offsets: [[0, 0]] });   // the model's visibility of this subset
       out.push({ subset: col.subset, counts: Array.from(col.counts), expected: col.expected, n: col.n });
     }
     if (S.labelsOn) labels.add('theory', '— theory N∫P dx', W - 6, top - 11, { priority: 30, align: 'right', color: COLORS.theory, offsets: [[0, 0], [0, 14]] });

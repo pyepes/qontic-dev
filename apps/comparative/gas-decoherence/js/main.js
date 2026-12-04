@@ -107,6 +107,11 @@ function resetRecord({ keepRunning = false } = {}) {
   if (!keepRunning) { S.queue = 0; setPlaying(false); }
 }
 function recordH() { if (!S.recordH) S.recordH = recordHarmonics(S.setup, S.prm, 4); return S.recordH; }
+/** The model's fringe visibility of the molecules with no collision (k0) and with at least one (k1): 2|c₁|/c₀ of their summed harmonics. */
+function subsetVisibility() {
+  const R = recordH(), vis = cls => { let c0 = 0, re = 0, im = 0; for (const r of cls) { c0 += r.c[0][0]; re += r.c[1][0]; im += r.c[1][1]; } return c0 > 0 ? 2 * Math.hypot(re, im) / c0 : 0; };
+  return { k0: vis(R.filter(r => r.k === 0)), k1: vis(R.filter(r => r.k > 0)) };
+}
 function theoryBins(subset, bins) {
   const key = `${subset}/${bins}`;
   if (!S.theory.has(key)) S.theory.set(key, binProbabilities(S.setup, S.pred, recordH(), subset, bins));
@@ -897,7 +902,7 @@ function drawDetector(o, top, bottom) {
     const trio = mode === 'trio' ? S.trio.map(col => ({ ...col, pf: col.current ? S.prefill : col.pf, theory: bins => trioTheory(col, bins) })) : null;
     renderScreens(detector, { ...base, mode, trio, prefill: S.pfHidden ? null : S.prefill, d: S.setup.d, theory: screenTheory, V: S.pred.V, V0: S.pred.V0 }, top, bottom, detLabels);
     detHead(DET_HEAD[mode] ?? '', o);
-  } else { detector.render(base, top, bottom, detLabels); detHead(["this run's clicks only, sorted by their gas records", "this run's clicks, sorted by record"], o); }
+  } else { detector.render({ ...base, subsetV: subsetVisibility() }, top, bottom, detLabels); detHead(["this run's clicks, by the number of collisions", "by number of collisions"], o); }
 }
 /** The line over the screens (a DOM line, so it counts as page words, not as a stage label; drawn on the canvas in render mode). */
 const DET_HEAD = { trio: ['gas pressure (10⁻⁶ mbar) · fringe visibility', 'pressure (10⁻⁶ mbar) · visibility'], pair: ['the same molecules from the same start, without collisions', 'same start, no collisions'], sorted: ['clicks grouped by the shift their gas record wrote', 'grouped by their gas-record shift'] };
@@ -1337,6 +1342,7 @@ const quiz = S.renderMode ? null : mountGasQuiz({ panel: $('quiz'), tab: $('quiz
   setGas: g => { S.raw.gas = g; $('gas').value = g; rebuild(); },
   setPressure: p => { S.raw.p = p; $('pressure').value = String(p); rebuild(); },
   setSorted, send: n => send(n), showPage,
+  setDetView: v => { S.detView = v; $('detView').value = v; $('sortBtn').setAttribute('aria-pressed', String(v === 'sorted')); },
   clear: () => { S.ghost = null; resetRecord(); S.queue = 0; setPlaying(false); },
   predict: q => predict(S.setup, parseParams({ ...S.prm, ...q }), 241),
 } });

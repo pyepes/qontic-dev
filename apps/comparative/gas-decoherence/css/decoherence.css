@@ -377,6 +377,7 @@ label .help { margin-left: 6px; }
 
 /* The quiz card: centred, at most 1100 px wide */
 .qapp #quiz { max-width: 1100px; margin: 15px auto; }
+#quiz .qontic-quiz-detail { white-space: pre-line; }   /* the explanation: why the answer is right, then one line per other option */
 /* The rows under the screen are in the column's flow, so the model row never covers the legend */
 .detector-cell .model-row { position: static; font: 400 12px/1.35 Inter, sans-serif; }
 .detector-cell .help-host { height: auto; position: static; }
