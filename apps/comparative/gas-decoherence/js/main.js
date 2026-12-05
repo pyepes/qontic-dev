@@ -1356,7 +1356,7 @@ const quiz = S.renderMode ? null : mountGasQuiz({ panel: $('quiz'), tab: $('quiz
   setView: v => { changeInterpretation(v); ctl.setAttribute('interpretation', CODE_OF[v]); },
   setGas: g => { S.raw.gas = g; $('gas').value = g; rebuild(); },
   setPressure: p => { S.raw.p = p; $('pressure').value = String(p); rebuild(); },
-  setSorted, send: n => send(n), start: () => runStory(), showPage,
+  setSorted, send: n => send(n), start: () => { runStory(); caption('One molecule after another: watch for a gas molecule striking it on the way to the screen.', 'sec-kicks'); }, showPage,
   setDetView: v => { S.detView = v; $('detView').value = v; $('sortBtn').setAttribute('aria-pressed', String(v === 'sorted')); },
   clear: () => { S.ghost = null; resetRecord(); S.queue = 0; setPlaying(false); },
   predict: q => predict(S.setup, parseParams({ ...S.prm, ...q }), 241),
