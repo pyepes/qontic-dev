@@ -3,8 +3,8 @@
 // Each still picture is drawn from the model (gratings, gas density ∝ pressure, predicted screen curves) and does not show the answer;
 // the Many Worlds picture would (separate branches), so it appears only after an answer.
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=10';
-import { typesetLeaves } from './ui/math.js?v=2.0.1';
-import { QUESTIONS, QUIZ_INTRO } from './quiz-text.js?v=2.0.1';
+import { typesetLeaves } from './ui/math.js?v=2.0.2';
+import { QUESTIONS, QUIZ_INTRO } from './quiz-text.js?v=2.0.2';
 
 const light = () => document.body.classList.contains('qontic-light');
 const ink = () => light()
@@ -64,7 +64,8 @@ export function mountGasQuiz({ panel, tab, simulationTab, app }) {
   // gas, pressure and detector view, clears the screen and sends the molecules.
   const run = ({ view = 'orthodox', p, detView = 'all', sorted = false, send }) => {
     app.setView(view); app.setGas('CH4'); app.setPressure(p); app.setSorted(false); app.setDetView(detView); app.clear();
-    app.send(send); if (sorted) app.setSorted(true);
+    if (send === 'start') app.start(); else app.send(send);   // 'start': one molecule after another, so a struck one is soon on the stage
+    if (sorted) app.setSorted(true);
   };
   const questions = QUESTIONS.map(q => ({ ...q, prepare: () => { watch = () => run(q.setup); }, draw: DRAW[q.id] }));
   new MutationObserver(() => typesetLeaves(panel)).observe(panel, { childList: true, subtree: true, characterData: true });

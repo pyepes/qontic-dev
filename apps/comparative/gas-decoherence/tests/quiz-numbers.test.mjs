@@ -41,7 +41,7 @@ for (const q of QUESTIONS) {
   const bad = [];
   assert.ok(q.answers.some(a => a.id === q.answer), `${q.id}: the answer is one of the options`);
   assert.equal(q.explain.split('\n').length, q.answers.length, `${q.id}: one line for the right answer and one per wrong answer`);
-  assert.ok(['orthodox', 'pilot', 'mw', undefined].includes(q.setup.view) && q.setup.send > 0, `${q.id}: a valid setup`);
+  assert.ok(['orthodox', 'pilot', 'mw', undefined].includes(q.setup.view) && (q.setup.send > 0 || q.setup.send === 'start'), `${q.id}: a valid setup`);
   for (const [text, key] of q.facts) {
     assert.ok(VALUE[key], `${q.id}: unknown quantity ${key}`);
     const v = VALUE[key](); if (v !== text) bad.push(`${key} is ${v}, the text says ${text}`);

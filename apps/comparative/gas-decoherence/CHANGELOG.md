@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2 — 2026-12-05
+
+- **One molecule at a time.** When a molecule sent alone is stopped by G2 (64 % are) or enters too near the edge of the window, the status line says so and suggests sending another or pressing Start; before, it only said "Done". Molecules recorded but not shown are counted when the run ends.
+- **Quiz.** "Watch it in the simulation" for the Pilot Wave and Many Worlds questions starts one molecule after another, so a struck molecule is soon on the stage; before, it could show a single molecule that G2 stopped, and nothing to watch.
+- **Help links.** Below Expert level, "More on the Physics page" and the status line's link open the Physics section that covers the same idea; before, links to sections of the Expert notes opened the top of the page.
+- **New settings.** When a new pressure, gas or other setting clears the screen, the status line says so and points to the faint outline of the previous run. The guide's step 3 says the same.
+
 ## 2.0.1 — 2026-12-04
 
 - **Physics, Standard level.** Rewritten for a student who knows the double slit and the wave function but not density matrices: one idea per paragraph, each new term defined where it first appears, each formula followed by a sentence in words. New: the fringe visibility defined, the chance that a molecule meets no gas (49 % at 0.5 × 10⁻⁶ mbar methane), entanglement and decoherence named, and a section on what decoherence does not do (it removes no molecules and picks no outcome). The Expert derivations are unchanged.

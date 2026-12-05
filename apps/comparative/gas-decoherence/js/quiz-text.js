@@ -2,7 +2,7 @@
 // js/quiz.js adds the pictures and the run each question sets up. Every question is for methane at room temperature.
 // facts: each number the text takes from the model, as written, with the name of the quantity it shows; the test recomputes
 // each from the engine. setup: the run that "Watch it in the simulation" starts (view, pressure, detector view, sorting,
-// molecules sent). explain: why the right answer is right, then why each wrong answer is tempting, one per line.
+// molecules sent, or 'start' for one molecule after another, as the Start button). explain: why the right answer is right, then why each wrong answer is tempting, one per line.
 
 export const QUIZ_INTRO = 'C₇₀ molecules at 117 m/s through three gratings; the gas is methane at room temperature.';
 
@@ -120,7 +120,7 @@ export const QUESTIONS = [
     explain: 'The kick tilts the conditional wave, the wave that guides this particle given where the gas molecule actually is, and the particle follows it. Each struck molecule is shifted by a different amount, so together they wash the fringes out. The ring on the stage shows the same molecule without gas.\n'
       + 'Why “where it would have landed anyway” is tempting: the particle already has a definite position, so a small change to the wave seems not to matter. But in Pilot Wave the wave sets the particle’s velocity at every moment.',
     facts: [],
-    setup: { view: 'pilot', p: 0.5, send: 1 },
+    setup: { view: 'pilot', p: 0.5, send: 'start' },
   },
   {
     id: 'outcome', kind: 'misconception',
@@ -133,7 +133,7 @@ export const QUESTIONS = [
       + 'Why “picked one branch” is tempting: after decoherence the world looks as if one result happened. But that look comes from the branches no longer interfering, not from the others disappearing.\n'
       + 'Why “nothing, since nobody has looked” is tempting: in the double slit a measurement seems to need an observer. But the record exists in the gas whether or not anyone reads it, and the fringes fade either way.',
     facts: [],
-    setup: { view: 'mw', p: 0.5, send: 1 },
+    setup: { view: 'mw', p: 0.5, send: 'start' },
     drawAfterAnswer: true,
   },
 ];
